@@ -1,18 +1,20 @@
 import { index, layout, route, type RouteConfig } from "@react-router/dev/routes";
 
-// Screens that aren't built yet all point at one placeholder page.
-const comingSoon = (path: string) => route(path, "routes/coming-soon.tsx", { id: path });
-
 export default [
   layout("layouts/CustomerLayout.tsx", [
     index("routes/home.tsx"),
-    comingSoon("categories"),
-    comingSoon("nearby"),
-    comingSoon("cart"),
-    comingSoon("account"),
-    comingSoon("search"),
-    comingSoon("location"),
-    comingSoon("shops/:slug"),
-    comingSoon("products/:id"),
+    route("categories", "routes/categories.tsx"),
+    route("categories/:slug", "routes/category.tsx"),
+    route("nearby", "routes/nearby.tsx"),
+    route("search", "routes/search.tsx"),
+    route("location", "routes/location.tsx"),
+    route("shops/:slug", "routes/shop.tsx"),
+    route("products/:id", "routes/product.tsx"),
+    route("cart", "routes/cart.tsx"),
+    route("checkout/:shopSlug", "routes/checkout.tsx"),
+    route("orders", "routes/orders.tsx"),
+    route("orders/:id", "routes/order-detail.tsx"),
+    route("notifications", "routes/notifications.tsx"),
+    route("account", "routes/account.tsx"),
   ]),
 ] satisfies RouteConfig;

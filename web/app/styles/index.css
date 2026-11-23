@@ -3,6 +3,7 @@
 @import "./tones.css";
 @import "./base.css";
 @import "./layout.css";
+@import "./pages.css";
 
 @import "./components/button.css";
 @import "./components/icon-button.css";
@@ -12,9 +13,16 @@
 @import "./components/top-app-bar.css";
 @import "./components/navigation.css";
 @import "./components/empty-state.css";
+@import "./components/stepper.css";
+@import "./components/text-field.css";
+@import "./components/segmented.css";
+@import "./components/option-card.css";
+@import "./components/page-header.css";
 
 @import "./features/hero.css";
 @import "./features/category-tile.css";
 @import "./features/promo-banner.css";
 @import "./features/shop-card.css";
 @import "./features/product-card.css";
+@import "./features/detail.css";
+@import "./features/orders.css";

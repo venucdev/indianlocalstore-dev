@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 export type ThemePreference = "system" | "light" | "dark";
 
@@ -29,27 +29,41 @@ function applyTheme(theme: ThemePreference) {
  */
 export const themeBootScript = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})();`;
 
-export function useTheme() {
-  const [theme, setTheme] = useState<ThemePreference>("system");
+// One shared value, so every component showing the theme (top bar, profile page) stays in step.
+let current: ThemePreference | null = null;
+const listeners = new Set<() => void>();
 
-  useEffect(() => {
-    setTheme(readStoredTheme());
-  }, []);
+function getSnapshot(): ThemePreference {
+  current ??= readStoredTheme();
+  return current;
+}
 
-  const cycleTheme = useCallback(() => {
-    const next = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
-    setTheme(next);
-    applyTheme(next);
-    try {
-      if (next === "system") {
-        localStorage.removeItem(STORAGE_KEY);
-      } else {
-        localStorage.setItem(STORAGE_KEY, next);
-      }
-    } catch {
-      // Private mode or blocked storage: the choice just won't survive a reload.
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function setTheme(next: ThemePreference) {
+  current = next;
+  applyTheme(next);
+  try {
+    if (next === "system") {
+      localStorage.removeItem(STORAGE_KEY);
+    } else {
+      localStorage.setItem(STORAGE_KEY, next);
     }
-  }, [theme]);
+  } catch {
+    // Private mode or blocked storage: the choice just won't survive a reload.
+  }
+  listeners.forEach((listener) => listener());
+}
 
-  return { theme, cycleTheme };
+function cycleTheme() {
+  setTheme(ORDER[(ORDER.indexOf(getSnapshot()) + 1) % ORDER.length]);
+}
+
+export function useTheme() {
+  // The server (and the first hydration render) always sees "system"; the stored choice follows.
+  const theme = useSyncExternalStore(subscribe, getSnapshot, () => "system" as const);
+  return { theme, setTheme, cycleTheme };
 }

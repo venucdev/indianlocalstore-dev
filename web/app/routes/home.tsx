@@ -8,41 +8,43 @@ import { CategoryTile } from "~/features/home/CategoryTile";
 import { Hero } from "~/features/home/Hero";
 import { PromoBanner } from "~/features/home/PromoBanner";
 import { ProductCard } from "~/features/products/ProductCard";
-import { sampleDeals } from "~/features/products/sample-data";
+import { discountPercent, topDeals } from "~/features/catalog/sample-catalog";
+import { useLocationContext } from "~/features/location/location-context";
 import { ShopCard } from "~/features/shops/ShopCard";
+import { useShops, type ShopView } from "~/features/shops/shop-view";
 import {
   sampleCategories,
   samplePromos,
-  sampleShops,
-  type SampleShop,
 } from "~/features/shops/sample-data";
+
+const SEARCH_RADIUS_KM = 5;
 
 type ShopFilter = "open" | "free-delivery" | "top-rated";
 
-const SHOP_FILTERS: { id: ShopFilter; label: string; matches: (shop: SampleShop) => boolean }[] = [
+const SHOP_FILTERS: { id: ShopFilter; label: string; matches: (shop: ShopView) => boolean }[] = [
   { id: "open", label: "Open now", matches: (shop) => shop.isOpen },
-  { id: "free-delivery", label: "Free delivery", matches: (shop) => shop.canDeliver && shop.freeDelivery },
+  { id: "free-delivery", label: "Free delivery", matches: (shop) => shop.canDeliver && shop.deliveryFee === 0 },
   { id: "top-rated", label: "Rated 4.5+", matches: (shop) => (shop.rating ?? 0) >= 4.5 },
 ];
 
 export default function Home() {
+  const { place } = useLocationContext();
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
   const [activeFilters, setActiveFilters] = useState<ShopFilter[]>([]);
 
   const selectedCategory = sampleCategories.find((category) => category.slug === categorySlug);
-  const shops = sampleShops
-    .filter((shop) => !selectedCategory || shop.icon === selectedCategory.icon)
+  const nearbyShops = useShops().filter((shop) => shop.distanceKm <= SEARCH_RADIUS_KM);
+  const shops = nearbyShops
+    .filter((shop) => !selectedCategory || shop.categorySlug === selectedCategory.slug)
     .filter((shop) =>
       SHOP_FILTERS.every((filter) => !activeFilters.includes(filter.id) || filter.matches(shop)),
     );
 
-  const openShops = sampleShops.filter((shop) => shop.isOpen);
-  const fastestMinutes = Math.min(
-    ...openShops.filter((shop) => shop.canDeliver).map((shop) => shop.prepMinutes),
-  );
-  const bestDiscount = Math.max(
-    ...sampleDeals.map((deal) => Math.round(((deal.mrp - deal.price) / deal.mrp) * 100)),
-  );
+  const openShops = nearbyShops.filter((shop) => shop.isOpen);
+  const deliveryMinutes = openShops.filter((shop) => shop.canDeliver).map((shop) => shop.prepMinutes);
+  const fastestMinutes = deliveryMinutes.length > 0 ? Math.min(...deliveryMinutes) : null;
+  const deals = topDeals(8);
+  const bestDiscount = Math.max(...deals.map(({ variant }) => discountPercent(variant)));
 
   function toggleFilter(id: ShopFilter) {
     setActiveFilters((current) =>
@@ -94,7 +96,7 @@ export default function Home() {
             <h2 className="section__title" id="nearby-heading">
               {selectedCategory ? `${selectedCategory.name} shops near you` : "Shops around you"}
             </h2>
-            <p className="section__subtitle">Within 5 km of Koramangala</p>
+            <p className="section__subtitle">Within 5 km of {place.area}</p>
           </div>
           <Link to="/nearby" className="section__link">
             See all
@@ -138,8 +140,8 @@ export default function Home() {
           </div>
         </div>
         <div className="scroller scroller--cards">
-          {sampleDeals.map((deal) => (
-            <ProductCard key={deal.id} deal={deal} />
+          {deals.map((listing) => (
+            <ProductCard key={listing.variant.id} listing={listing} />
           ))}
         </div>
       </section>

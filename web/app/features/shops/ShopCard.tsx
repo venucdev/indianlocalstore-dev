@@ -5,10 +5,10 @@ import { formatDistance } from "@ils/shared";
 
 import { Icon } from "~/components/ui/Icon";
 import { toneClassName } from "~/lib/tone";
-import type { SampleShop } from "./sample-data";
+import type { ShopView } from "./shop-view";
 
 interface ShopCardProps {
-  shop: SampleShop;
+  shop: ShopView;
 }
 
 export function ShopCard({ shop }: ShopCardProps) {
@@ -70,7 +70,7 @@ export function ShopCard({ shop }: ShopCardProps) {
               Pickup only
             </span>
           )}
-          {shop.canDeliver && shop.freeDelivery && (
+          {shop.canDeliver && shop.deliveryFee === 0 && (
             <span className="shop-card__meta-item shop-card__meta-item--highlight">
               <Icon name="local_shipping" />
               Free delivery

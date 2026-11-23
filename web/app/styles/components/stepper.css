@@ -1,0 +1,84 @@
+/* Add button and quantity stepper */
+.add-button {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 36px;
+  padding-inline: var(--app-space-4);
+  border: 1.5px solid var(--md-sys-color-primary);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 35%, var(--app-card-container));
+  color: var(--md-sys-color-primary);
+  font: var(--md-sys-typescale-emphasized-label-large);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-spring-fast);
+}
+
+.add-button:active {
+  transform: scale(0.94);
+}
+
+.stepper {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-width: 72px;
+  height: 36px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font: var(--md-sys-typescale-emphasized-label-large);
+}
+
+.stepper__button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stepper__button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stepper__button .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.stepper__count {
+  min-width: 16px;
+  text-align: center;
+}
+
+.add-button--large,
+.stepper--large {
+  height: 48px;
+  min-width: 120px;
+  border-radius: var(--md-sys-shape-corner-large);
+  font-size: 1rem;
+}
+
+.stepper--large {
+  justify-content: space-between;
+}
+
+.stepper--large .stepper__button {
+  width: 44px;
+  height: 48px;
+}
+
+.stepper--large .stepper__button .material-symbols-rounded {
+  font-size: 22px;
+}

@@ -1,0 +1,81 @@
+.option-card {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-3);
+  padding: var(--app-space-4);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--app-card-container);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+  cursor: pointer;
+  transition:
+    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.option-card:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 4%, var(--app-card-container));
+}
+
+.option-card--checked {
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 35%, var(--app-card-container));
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+}
+
+.option-card:has(input:focus-visible) {
+  outline: 3px solid var(--md-sys-color-secondary);
+  outline-offset: 2px;
+}
+
+.option-card__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.option-card--checked .option-card__icon {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.option-card__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.option-card__title {
+  font: var(--md-sys-typescale-emphasized-title-medium);
+}
+
+.option-card__description {
+  font: var(--md-sys-typescale-body-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.option-card__radio {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-outline);
+}
+
+.option-card--checked .option-card__radio {
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+}
+
+.option-card--checked .option-card__radio::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--md-sys-color-primary);
+}

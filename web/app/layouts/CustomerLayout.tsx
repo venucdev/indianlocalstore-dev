@@ -1,4 +1,4 @@
-import { Link, Outlet } from "react-router";
+import { Link, Outlet, useNavigate } from "react-router";
 
 import { Badge } from "~/components/ui/Badge";
 import { Icon } from "~/components/ui/Icon";
@@ -6,20 +6,29 @@ import { IconButton } from "~/components/ui/IconButton";
 import { NavigationBar, NavigationRail, type NavigationItem } from "~/components/ui/Navigation";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
 import { CartProvider, useCart } from "~/features/cart/cart-context";
-
-// TODO(T-5.5): read the real location once the location picker exists.
-const currentPlace = { area: "Koramangala", city: "Bengaluru" };
+import { LocationProvider, useLocationContext } from "~/features/location/location-context";
+import { NotificationsProvider, useNotifications } from "~/features/notifications/notifications-context";
+import { OrdersProvider } from "~/features/orders/orders-context";
 
 export default function CustomerLayout() {
   return (
-    <CartProvider>
-      <CustomerShell />
-    </CartProvider>
+    <LocationProvider>
+      <CartProvider>
+        <NotificationsProvider>
+          <OrdersProvider>
+            <CustomerShell />
+          </OrdersProvider>
+        </NotificationsProvider>
+      </CartProvider>
+    </LocationProvider>
   );
 }
 
 function CustomerShell() {
   const { itemCount } = useCart();
+  const { place } = useLocationContext();
+  const { unreadCount } = useNotifications();
+  const navigate = useNavigate();
 
   const navigation: NavigationItem[] = [
     { to: "/", label: "Home", icon: "home" },
@@ -42,7 +51,7 @@ function CustomerShell() {
               <Link
                 to="/location"
                 className="location-button"
-                aria-label={`Delivering to ${currentPlace.area}, ${currentPlace.city}. Change location.`}
+                aria-label={`Delivering to ${place.area}, ${place.city}. Change location.`}
               >
                 <span className="location-button__icon">
                   <Icon name="location_on" filled />
@@ -51,7 +60,7 @@ function CustomerShell() {
                   <span className="location-button__label">Delivering to</span>
                   <span className="location-button__place">
                     <span>
-                      {currentPlace.area}, {currentPlace.city}
+                      {place.area}, {place.city}
                     </span>
                     <Icon name="expand_more" />
                   </span>
@@ -61,7 +70,12 @@ function CustomerShell() {
 
             <div className="top-app-bar__actions">
               <ThemeToggle />
-              <IconButton icon="notifications" label="Notifications" badge={<Badge />} />
+              <IconButton
+                icon="notifications"
+                label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+                badge={unreadCount > 0 ? <Badge count={unreadCount} /> : undefined}
+                onClick={() => navigate("/notifications")}
+              />
             </div>
           </div>
         </header>

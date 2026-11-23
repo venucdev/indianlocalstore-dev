@@ -4,11 +4,12 @@ import { Icon } from "./Icon";
 
 interface SearchBarProps {
   placeholder: string;
+  initialValue?: string;
   onSearch: (query: string) => void;
 }
 
-export function SearchBar({ placeholder, onSearch }: SearchBarProps) {
-  const [query, setQuery] = useState("");
+export function SearchBar({ placeholder, initialValue = "", onSearch }: SearchBarProps) {
+  const [query, setQuery] = useState(initialValue);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();

@@ -5,7 +5,7 @@ import { SearchBar } from "~/components/ui/SearchBar";
 
 interface HeroProps {
   openShopCount: number;
-  fastestMinutes: number;
+  fastestMinutes: number | null;
 }
 
 export function Hero({ openShopCount, fastestMinutes }: HeroProps) {
@@ -33,10 +33,12 @@ export function Hero({ openShopCount, fastestMinutes }: HeroProps) {
           <Icon name="storefront" />
           {openShopCount} shops open now
         </span>
-        <span className="hero__fact">
-          <Icon name="bolt" />
-          Delivery from {fastestMinutes} min
-        </span>
+        {fastestMinutes !== null && (
+          <span className="hero__fact">
+            <Icon name="bolt" />
+            Delivery from {fastestMinutes} min
+          </span>
+        )}
       </div>
     </section>
   );

@@ -4,86 +4,61 @@ import { Link } from "react-router";
 import { formatINR } from "@ils/shared";
 
 import { Icon } from "~/components/ui/Icon";
+import { QuantityControl } from "~/components/ui/Stepper";
 import { useCart } from "~/features/cart/cart-context";
+import { discountPercent, type Listing } from "~/features/catalog/sample-catalog";
+import { findShop } from "~/features/shops/sample-data";
 import { toneClassName } from "~/lib/tone";
-import type { SampleDeal } from "./sample-data";
 
 interface ProductCardProps {
-  deal: SampleDeal;
+  listing: Listing;
+  showShop?: boolean;
 }
 
-export function ProductCard({ deal }: ProductCardProps) {
-  const discount = Math.round(((deal.mrp - deal.price) / deal.mrp) * 100);
+export function ProductCard({ listing: { product, variant }, showShop = true }: ProductCardProps) {
+  const { quantityOf, setQuantity } = useCart();
+  const discount = discountPercent(variant);
+  const shop = findShop(product.shopSlug);
+  const soldOut = variant.stock === 0;
 
   return (
-    <article className={clsx("product-card", toneClassName(deal.tone))}>
+    <article className={clsx("product-card", toneClassName(product.tone))}>
       <div className="product-card__media">
-        <span className="product-card__discount">{discount}% OFF</span>
-        <Icon name={deal.icon} />
+        {discount > 0 && <span className="product-card__discount">{discount}% OFF</span>}
+        <Icon name={product.icon} />
       </div>
 
       <div className="product-card__body">
-        <span className="product-card__variant">{deal.variant}</span>
+        <span className="product-card__variant">{variant.name}</span>
         <h3 className="product-card__name">
-          <Link to={`/products/${deal.id}`} className="product-card__link">
-            {deal.name}
+          <Link to={`/products/${product.id}`} className="product-card__link">
+            {product.name}
           </Link>
         </h3>
-        <span className="product-card__shop">{deal.shopName}</span>
+        {showShop && shop && <span className="product-card__shop">{shop.name}</span>}
 
         <div className="product-card__footer">
           <div className="product-card__price">
-            <span className="product-card__sale">{formatINR(deal.price)}</span>
-            <span className="product-card__mrp">
-              <span className="visually-hidden">was </span>
-              {formatINR(deal.mrp)}
-            </span>
+            <span className="product-card__sale">{formatINR(variant.price)}</span>
+            {discount > 0 && (
+              <span className="product-card__mrp">
+                <span className="visually-hidden">was </span>
+                {formatINR(variant.mrp)}
+              </span>
+            )}
           </div>
-          <AddToCart productId={deal.id} productName={deal.name} />
+          {soldOut || !shop?.isOpen ? (
+            <span className="product-card__unavailable">{soldOut ? "Sold out" : "Closed"}</span>
+          ) : (
+            <QuantityControl
+              quantity={quantityOf(variant.id)}
+              label={`${product.name} ${variant.name}`}
+              max={variant.stock}
+              onChange={(quantity) => setQuantity(variant.id, quantity)}
+            />
+          )}
         </div>
       </div>
     </article>
-  );
-}
-
-function AddToCart({ productId, productName }: { productId: string; productName: string }) {
-  const { quantityOf, setQuantity } = useCart();
-  const quantity = quantityOf(productId);
-
-  if (quantity === 0) {
-    return (
-      <button
-        type="button"
-        className="add-button"
-        onClick={() => setQuantity(productId, 1)}
-        aria-label={`Add ${productName} to cart`}
-      >
-        Add
-      </button>
-    );
-  }
-
-  return (
-    <div className="stepper" role="group" aria-label={`${productName} quantity`}>
-      <button
-        type="button"
-        className="stepper__button"
-        onClick={() => setQuantity(productId, quantity - 1)}
-        aria-label="Remove one"
-      >
-        <Icon name="remove" />
-      </button>
-      <span className="stepper__count" aria-live="polite">
-        {quantity}
-      </span>
-      <button
-        type="button"
-        className="stepper__button"
-        onClick={() => setQuantity(productId, quantity + 1)}
-        aria-label="Add one more"
-      >
-        <Icon name="add" />
-      </button>
-    </div>
   );
 }

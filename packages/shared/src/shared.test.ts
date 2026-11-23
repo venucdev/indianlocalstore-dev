@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDistance, formatINR, formatRelativeTime } from "./format";
+import { formatDateTime, formatDistance, formatINR, formatRelativeTime } from "./format";
 import { nextStatusesFor } from "./order-status";
 
 describe("formatINR", () => {
@@ -34,6 +34,12 @@ describe("formatRelativeTime", () => {
   it("uses minutes and hours", () => {
     expect(formatRelativeTime("2026-11-23T09:55:00Z", now)).toBe("5 minutes ago");
     expect(formatRelativeTime("2026-11-23T07:00:00Z", now)).toBe("3 hours ago");
+  });
+});
+
+describe("formatDateTime", () => {
+  it("shows day, month and time", () => {
+    expect(formatDateTime("2026-11-23T10:35:00Z")).toMatch(/^23 Nov, \d{1,2}:\d{2}\s?(am|pm)$/i);
   });
 });
 

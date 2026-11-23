@@ -35,3 +35,15 @@ export function formatRelativeTime(iso: string, now: Date = new Date()): string 
   }
   return "just now";
 }
+
+const dateTime = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** "23 Nov, 4:05 pm" in the viewer's time zone. */
+export function formatDateTime(iso: string): string {
+  return dateTime.format(new Date(iso));
+}
