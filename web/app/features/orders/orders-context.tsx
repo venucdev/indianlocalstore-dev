@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, typ
 
 import { TERMINAL_STATUSES, type OrderStatus } from "@ils/shared";
 
+import { useAuth } from "~/features/auth/auth-context";
 import { useNotifications } from "~/features/notifications/notifications-context";
 import { findShop } from "~/features/shops/sample-data";
 import { newId } from "~/lib/id";
@@ -118,7 +119,12 @@ function remainingSteps(order: Order): OrderStatus[] {
 
 export function OrdersProvider({ children }: { children: ReactNode }) {
   const { notify } = useNotifications();
-  const [orders, setOrders, loaded] = usePersistedState<Order[]>("ils.orders", seedOrders);
+  const { user } = useAuth();
+  // One list per account, so a shared browser never shows one person's orders to another.
+  const [orders, setOrders, loaded] = usePersistedState<Order[]>(
+    `ils.orders.${user?.id ?? "guest"}`,
+    seedOrders,
+  );
 
   // Timers read the latest orders through a ref so a cancelled order is never advanced.
   const ordersRef = useRef(orders);

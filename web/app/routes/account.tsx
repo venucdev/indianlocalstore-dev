@@ -1,15 +1,17 @@
 import { Link } from "react-router";
 
+import { Button, ButtonLink } from "~/components/ui/Button";
 import { Icon } from "~/components/ui/Icon";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { SegmentedButton } from "~/components/ui/SegmentedButton";
+import { useAuth } from "~/features/auth/auth-context";
 import { useLocationContext } from "~/features/location/location-context";
 import { useTheme } from "~/lib/theme";
 
-// TODO(T-5.4): replace the guest card with the signed-in profile once login exists.
 export default function Account() {
   const { place } = useLocationContext();
   const { theme, setTheme } = useTheme();
+  const { status, user, logout } = useAuth();
 
   return (
     <div className="page page--medium">
@@ -20,10 +22,26 @@ export default function Account() {
         <span className="profile-card__avatar">
           <Icon name="person" filled />
         </span>
-        <div>
-          <h2 className="profile-card__name">Welcome</h2>
-          <p className="profile-card__hint">Sign in to track orders and save addresses. Coming soon.</p>
-        </div>
+
+        {user ? (
+          <div className="profile-card__identity">
+            <h2 className="profile-card__name">{user.full_name}</h2>
+            <p className="profile-card__email">{user.email}</p>
+          </div>
+        ) : (
+          <div>
+            <h2 className="profile-card__name">Welcome</h2>
+            <p className="profile-card__hint">Sign in to track orders and save your details.</p>
+            {status === "anonymous" && (
+              <div className="profile-card__actions">
+                <ButtonLink to="/login">Sign in</ButtonLink>
+                <ButtonLink to="/register" variant="outlined">
+                  Create account
+                </ButtonLink>
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       <nav className="menu-list" aria-label="Account">
@@ -74,6 +92,12 @@ export default function Account() {
           </p>
         </div>
       </section>
+
+      {user && (
+        <Button variant="outlined" icon="logout" block onClick={logout}>
+          Sign out
+        </Button>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 
+import { useAuth } from "~/features/auth/auth-context";
 import { newId } from "~/lib/id";
 import { usePersistedState } from "~/lib/storage";
 
@@ -62,7 +63,11 @@ const seedNotifications: AppNotification[] = [
 ];
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
-  const [notifications, setNotifications] = usePersistedState("ils.notifications", seedNotifications);
+  const { user } = useAuth();
+  const [notifications, setNotifications] = usePersistedState(
+    `ils.notifications.${user?.id ?? "guest"}`,
+    seedNotifications,
+  );
 
   const value = useMemo<NotificationsContextValue>(
     () => ({

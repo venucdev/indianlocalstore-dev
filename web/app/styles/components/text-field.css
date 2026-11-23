@@ -82,3 +82,13 @@
 .text-field--error .text-field__input:focus-visible {
   box-shadow: inset 0 0 0 2px var(--md-sys-color-error);
 }
+
+.text-field__input--has-trailing {
+  padding-inline-end: 52px;
+}
+
+.text-field__trailing {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+}

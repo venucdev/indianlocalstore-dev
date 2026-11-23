@@ -2,6 +2,7 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration }
 
 import type { Route } from "./+types/root";
 import { EmptyState } from "~/components/ui/EmptyState";
+import { AuthProvider } from "~/features/auth/auth-context";
 import { themeBootScript } from "~/lib/theme";
 import "./styles/index.css";
 
@@ -47,6 +48,7 @@ const ICON_NAMES = [
   "local_pharmacy",
   "local_shipping",
   "location_on",
+  "logout",
   "medication",
   "my_location",
   "near_me",
@@ -70,6 +72,8 @@ const ICON_NAMES = [
   "storefront",
   "thermostat",
   "two_wheeler",
+  "visibility",
+  "visibility_off",
   "water_drop",
   "work",
 ].join(",");
@@ -110,7 +114,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <AuthProvider>
+      <Outlet />
+    </AuthProvider>
+  );
 }
 
 export function HydrateFallback() {

@@ -20,15 +20,17 @@ export function writeStored(key: string, value: unknown): void {
 
 /**
  * State that survives a reload. The stored value is read after mount so the server-rendered
- * page and the first client render match; `loaded` turns true once it has been applied.
+ * page and the first client render match. `loaded` is true once the value for the *current*
+ * key has been read, so a changed key can never be saved with the previous key's data.
  */
 export function usePersistedState<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(initial);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loaded = loadedKey === key;
 
   useEffect(() => {
     setValue(readStored(key, initial));
-    setLoaded(true);
+    setLoadedKey(key);
     // `initial` is only the fallback for a first visit, so it is deliberately not a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

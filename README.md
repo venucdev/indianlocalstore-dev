@@ -39,9 +39,22 @@ py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 copy .env.example .env
+python manage.py migrate
+python manage.py createcachetable
+python manage.py createsuperuser      # optional, for /admin/
+python manage.py runserver            # http://localhost:8000
 ```
 
-The Django project itself is still being set up, so there is nothing to run yet.
+Locally, emails (such as sign-up codes) are printed in the terminal running the server. The API docs
+are at `http://localhost:8000/api/docs/`.
+
+Backend checks:
+
+```powershell
+pytest                    # tests
+ruff check .              # lint
+ruff format --check .     # formatting
+```
 
 ## Design system
 

@@ -1,6 +1,12 @@
 import { index, layout, route, type RouteConfig } from "@react-router/dev/routes";
 
 export default [
+  layout("layouts/AuthLayout.tsx", [
+    route("login", "routes/login.tsx"),
+    route("register", "routes/register.tsx"),
+    route("verify-email", "routes/verify-email.tsx"),
+    route("forgot-password", "routes/forgot-password.tsx"),
+  ]),
   layout("layouts/CustomerLayout.tsx", [
     index("routes/home.tsx"),
     route("categories", "routes/categories.tsx"),
@@ -11,10 +17,12 @@ export default [
     route("shops/:slug", "routes/shop.tsx"),
     route("products/:id", "routes/product.tsx"),
     route("cart", "routes/cart.tsx"),
-    route("checkout/:shopSlug", "routes/checkout.tsx"),
-    route("orders", "routes/orders.tsx"),
-    route("orders/:id", "routes/order-detail.tsx"),
     route("notifications", "routes/notifications.tsx"),
     route("account", "routes/account.tsx"),
+    layout("layouts/RequireAuth.tsx", [
+      route("checkout/:shopSlug", "routes/checkout.tsx"),
+      route("orders", "routes/orders.tsx"),
+      route("orders/:id", "routes/order-detail.tsx"),
+    ]),
   ]),
 ] satisfies RouteConfig;
