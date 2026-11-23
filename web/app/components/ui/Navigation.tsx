@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 
 import { Badge } from "./Badge";
 import { Icon } from "./Icon";
@@ -30,7 +30,7 @@ function NavigationLink({ item }: { item: NavigationItem }) {
   );
 }
 
-/** Bottom bar for phones. */
+/** Floating bottom bar for phones. */
 export function NavigationBar({ items }: NavigationProps) {
   return (
     <nav className="navigation-bar" aria-label="Main">
@@ -41,10 +41,13 @@ export function NavigationBar({ items }: NavigationProps) {
   );
 }
 
-/** Side rail for tablets and desktops. */
+/** Side rail for tablets and desktops, with the brand mark on top. */
 export function NavigationRail({ items }: NavigationProps) {
   return (
     <nav className="navigation-rail" aria-label="Main">
+      <Link to="/" className="navigation-rail__brand brand-mark" aria-label="IndianLocalStore home">
+        <Icon name="storefront" filled />
+      </Link>
       {items.map((item) => (
         <NavigationLink key={item.to} item={item} />
       ))}

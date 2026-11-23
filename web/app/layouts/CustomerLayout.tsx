@@ -6,19 +6,30 @@ import { IconButton } from "~/components/ui/IconButton";
 import { NavigationBar, NavigationRail, type NavigationItem } from "~/components/ui/Navigation";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
 
-// Placeholders until the cart and location features exist (tracker T-5.5, T-5.8).
-const cartItemCount = 0;
+import { CartProvider, useCart } from "~/features/cart/cart-context";
+
+// Placeholder until the location feature exists (tracker T-5.5).
 const currentPlace = { area: "Koramangala", city: "Bengaluru" };
 
-const navigation: NavigationItem[] = [
-  { to: "/", label: "Home", icon: "home" },
-  { to: "/categories", label: "Categories", icon: "category" },
-  { to: "/nearby", label: "Nearby", icon: "near_me" },
-  { to: "/cart", label: "Cart", icon: "shopping_cart", badgeCount: cartItemCount },
-  { to: "/account", label: "Profile", icon: "person" },
-];
-
 export default function CustomerLayout() {
+  return (
+    <CartProvider>
+      <CustomerShell />
+    </CartProvider>
+  );
+}
+
+function CustomerShell() {
+  const { itemCount } = useCart();
+
+  const navigation: NavigationItem[] = [
+    { to: "/", label: "Home", icon: "home" },
+    { to: "/categories", label: "Categories", icon: "category" },
+    { to: "/nearby", label: "Nearby", icon: "near_me" },
+    { to: "/cart", label: "Cart", icon: "shopping_cart", badgeCount: itemCount },
+    { to: "/account", label: "Profile", icon: "person" },
+  ];
+
   return (
     <div className="app-shell">
       <div className="app-shell__rail">
@@ -27,24 +38,32 @@ export default function CustomerLayout() {
 
       <div className="app-shell__main">
         <header className="top-app-bar">
-          <div className="top-app-bar__title">
-            <Link to="/location" className="location-button" aria-label={`Delivering to ${currentPlace.area}, ${currentPlace.city}. Change location.`}>
-              <Icon name="location_on" filled className="location-button__icon" />
-              <span className="location-button__text">
-                <span className="location-button__label">Delivering to</span>
-                <span className="location-button__place">
-                  <span>
-                    {currentPlace.area}, {currentPlace.city}
-                  </span>
-                  <Icon name="expand_more" />
+          <div className="top-app-bar__inner">
+            <div className="top-app-bar__title">
+              <Link
+                to="/location"
+                className="location-button"
+                aria-label={`Delivering to ${currentPlace.area}, ${currentPlace.city}. Change location.`}
+              >
+                <span className="location-button__icon">
+                  <Icon name="location_on" filled />
                 </span>
-              </span>
-            </Link>
-          </div>
+                <span className="location-button__text">
+                  <span className="location-button__label">Delivering to</span>
+                  <span className="location-button__place">
+                    <span>
+                      {currentPlace.area}, {currentPlace.city}
+                    </span>
+                    <Icon name="expand_more" />
+                  </span>
+                </span>
+              </Link>
+            </div>
 
-          <div className="top-app-bar__actions">
-            <ThemeToggle />
-            <IconButton icon="notifications" label="Notifications" badge={<Badge />} />
+            <div className="top-app-bar__actions">
+              <ThemeToggle />
+              <IconButton icon="notifications" label="Notifications" badge={<Badge />} />
+            </div>
           </div>
         </header>
 

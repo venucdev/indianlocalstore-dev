@@ -32,6 +32,9 @@ export function SearchBar({ placeholder, onSearch }: SearchBarProps) {
         autoComplete="off"
         enterKeyHint="search"
       />
+      <button type="submit" className="search-bar__submit" aria-label="Search">
+        <Icon name="arrow_forward" />
+      </button>
     </form>
   );
 }

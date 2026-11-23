@@ -8,9 +8,10 @@ import "./styles/index.css";
 // Material Symbols is loaded as a subset. Add a name here (alphabetical order is required
 // by Google Fonts) whenever a new icon is used anywhere in the app.
 const ICON_NAMES = [
+  "add",
   "arrow_forward",
   "bakery_dining",
-  "bedtime",
+  "bolt",
   "brightness_auto",
   "category",
   "check",
@@ -28,20 +29,21 @@ const ICON_NAMES = [
   "lightbulb",
   "local_grocery_store",
   "local_pharmacy",
+  "local_shipping",
   "location_on",
   "near_me",
   "notifications",
   "nutrition",
   "oil_barrel",
   "person",
+  "remove",
   "rice_bowl",
-  "schedule",
   "search",
+  "sell",
   "shopping_bag",
   "shopping_cart",
   "star",
   "storefront",
-  "two_wheeler",
 ].join(",");
 
 export const links: Route.LinksFunction = () => [
@@ -50,7 +52,7 @@ export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,400..800,0..100&display=swap",
   },
   {
     rel: "stylesheet",
@@ -60,12 +62,13 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN">
+    // The boot script sets data-theme before React loads, so the attribute is expected to differ.
+    <html lang="en-IN" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#0F7B5F" />
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+        <meta name="theme-color" content="#006C53" />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <Meta />
         <Links />
       </head>

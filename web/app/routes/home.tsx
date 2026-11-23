@@ -1,42 +1,90 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 
-import { EmptyState } from "~/components/ui/EmptyState";
 import { FilterChip } from "~/components/ui/Chip";
-import { SearchBar } from "~/components/ui/SearchBar";
+import { EmptyState } from "~/components/ui/EmptyState";
+import { Icon } from "~/components/ui/Icon";
+import { CategoryTile } from "~/features/home/CategoryTile";
+import { Hero } from "~/features/home/Hero";
+import { PromoBanner } from "~/features/home/PromoBanner";
 import { ProductCard } from "~/features/products/ProductCard";
 import { sampleDeals } from "~/features/products/sample-data";
 import { ShopCard } from "~/features/shops/ShopCard";
-import { sampleCategories, sampleShops } from "~/features/shops/sample-data";
+import {
+  sampleCategories,
+  samplePromos,
+  sampleShops,
+  type SampleShop,
+} from "~/features/shops/sample-data";
+
+type ShopFilter = "open" | "free-delivery" | "top-rated";
+
+const SHOP_FILTERS: { id: ShopFilter; label: string; matches: (shop: SampleShop) => boolean }[] = [
+  { id: "open", label: "Open now", matches: (shop) => shop.isOpen },
+  { id: "free-delivery", label: "Free delivery", matches: (shop) => shop.canDeliver && shop.freeDelivery },
+  { id: "top-rated", label: "Rated 4.5+", matches: (shop) => (shop.rating ?? 0) >= 4.5 },
+];
 
 export default function Home() {
-  const navigate = useNavigate();
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
+  const [activeFilters, setActiveFilters] = useState<ShopFilter[]>([]);
 
   const selectedCategory = sampleCategories.find((category) => category.slug === categorySlug);
-  const shops = selectedCategory
-    ? sampleShops.filter((shop) => shop.icon === selectedCategory.icon)
-    : sampleShops;
+  const shops = sampleShops
+    .filter((shop) => !selectedCategory || shop.icon === selectedCategory.icon)
+    .filter((shop) =>
+      SHOP_FILTERS.every((filter) => !activeFilters.includes(filter.id) || filter.matches(shop)),
+    );
+
+  const openShops = sampleShops.filter((shop) => shop.isOpen);
+  const fastestMinutes = Math.min(
+    ...openShops.filter((shop) => shop.canDeliver).map((shop) => shop.prepMinutes),
+  );
+  const bestDiscount = Math.max(
+    ...sampleDeals.map((deal) => Math.round(((deal.mrp - deal.price) / deal.mrp) * 100)),
+  );
+
+  function toggleFilter(id: ShopFilter) {
+    setActiveFilters((current) =>
+      current.includes(id) ? current.filter((filter) => filter !== id) : [...current, id],
+    );
+  }
 
   return (
     <div className="page">
       <title>IndianLocalStore · Shops near you</title>
 
-      <SearchBar
-        placeholder="Search groceries, medicines, electronics…"
-        onSearch={(query) => navigate(`/search?q=${encodeURIComponent(query)}`)}
-      />
+      <Hero openShopCount={openShops.length} fastestMinutes={fastestMinutes} />
 
-      <div className="scroller" role="group" aria-label="Categories">
-        <FilterChip label="All" selected={categorySlug === null} onClick={() => setCategorySlug(null)} />
-        {sampleCategories.map((category) => (
-          <FilterChip
-            key={category.slug}
-            label={category.name}
-            icon={category.icon}
-            selected={categorySlug === category.slug}
-            onClick={() => setCategorySlug(category.slug)}
-          />
+      <section className="section" aria-labelledby="categories-heading">
+        <div className="section__header">
+          <h2 className="section__title" id="categories-heading">
+            Shop by category
+          </h2>
+          <Link to="/categories" className="section__link">
+            All
+            <Icon name="arrow_forward" />
+          </Link>
+        </div>
+        <div className="category-grid">
+          {sampleCategories.map((category) => (
+            <CategoryTile
+              key={category.slug}
+              name={category.name}
+              icon={category.icon}
+              tone={category.tone}
+              selected={categorySlug === category.slug}
+              onToggle={() =>
+                setCategorySlug((current) => (current === category.slug ? null : category.slug))
+              }
+            />
+          ))}
+        </div>
+      </section>
+
+      <div className="scroller scroller--cards promo-row" role="region" aria-label="Offers">
+        {samplePromos.map((promo) => (
+          <PromoBanner key={promo.id} promo={promo} />
         ))}
       </div>
 
@@ -44,13 +92,25 @@ export default function Home() {
         <div className="section__header">
           <div>
             <h2 className="section__title" id="nearby-heading">
-              Shops around you
+              {selectedCategory ? `${selectedCategory.name} shops near you` : "Shops around you"}
             </h2>
             <p className="section__subtitle">Within 5 km of Koramangala</p>
           </div>
-          <Link to="/nearby" className="label-large">
+          <Link to="/nearby" className="section__link">
             See all
+            <Icon name="arrow_forward" />
           </Link>
+        </div>
+
+        <div className="scroller" role="group" aria-label="Filter shops">
+          {SHOP_FILTERS.map((filter) => (
+            <FilterChip
+              key={filter.id}
+              label={filter.label}
+              selected={activeFilters.includes(filter.id)}
+              onClick={() => toggleFilter(filter.id)}
+            />
+          ))}
         </div>
 
         {shops.length > 0 ? (
@@ -62,17 +122,20 @@ export default function Home() {
         ) : (
           <EmptyState
             icon="storefront"
-            title="No shops here yet"
-            body="We're adding more local shops every week. Try another category."
+            title="No shops match yet"
+            body="We're adding local shops every week. Try another category or clear a filter."
           />
         )}
       </section>
 
       <section className="section" aria-labelledby="deals-heading">
         <div className="section__header">
-          <h2 className="section__title" id="deals-heading">
-            Local deals near you
-          </h2>
+          <div>
+            <h2 className="section__title" id="deals-heading">
+              Deals near you
+            </h2>
+            <p className="section__subtitle">Save up to {bestDiscount}% at shops nearby</p>
+          </div>
         </div>
         <div className="scroller scroller--cards">
           {sampleDeals.map((deal) => (

@@ -3,9 +3,8 @@ import { Link } from "react-router";
 
 import { formatDistance } from "@ils/shared";
 
-import { cardClassName } from "~/components/ui/Card";
-import { StatusChip } from "~/components/ui/Chip";
 import { Icon } from "~/components/ui/Icon";
+import { toneClassName } from "~/lib/tone";
 import type { SampleShop } from "./sample-data";
 
 interface ShopCardProps {
@@ -13,41 +12,70 @@ interface ShopCardProps {
 }
 
 export function ShopCard({ shop }: ShopCardProps) {
-  const deliveryNote = shop.canDeliver ? `Delivers in ~${shop.prepMinutes} min` : "Pickup only";
-
   return (
     <Link
       to={`/shops/${shop.slug}`}
-      className={clsx(cardClassName("outlined", true), "shop-card", !shop.isOpen && "shop-card--closed")}
+      className={clsx("shop-card", toneClassName(shop.tone), !shop.isOpen && "shop-card--closed")}
     >
-      <div className="shop-card__logo">
-        <Icon name={shop.icon} filled />
-      </div>
+      <div className="shop-card__cover">
+        <span className="shop-card__art">
+          <Icon name={shop.icon} />
+        </span>
 
-      <div className="shop-card__body">
-        <div className="shop-card__head">
-          <h3 className="shop-card__name">{shop.name}</h3>
-          {shop.rating !== null && (
-            <span className="shop-card__rating">
+        <span className="shop-card__rating">
+          {shop.rating === null ? (
+            <span className="shop-card__badge-new">New</span>
+          ) : (
+            <>
               <Icon name="star" filled />
               {shop.rating.toFixed(1)}
               <span className="shop-card__rating-count">({shop.ratingCount})</span>
-            </span>
+            </>
           )}
-        </div>
+        </span>
 
-        <p className="shop-card__locality">{shop.locality}</p>
+        {!shop.isOpen && (
+          <span className="shop-card__closed">
+            <span>
+              Closed now
+              {shop.opensAt && <small>Opens at {shop.opensAt}</small>}
+            </span>
+          </span>
+        )}
+
+        <span className="shop-card__logo">
+          <Icon name={shop.icon} filled />
+        </span>
+      </div>
+
+      <div className="shop-card__body">
+        <h3 className="shop-card__name">{shop.name}</h3>
+        <p className="shop-card__tagline">
+          {shop.tagline} · {shop.locality}
+        </p>
 
         <div className="shop-card__meta">
-          <StatusChip tone={shop.isOpen ? "success" : "muted"} icon={shop.isOpen ? "schedule" : "bedtime"}>
-            {shop.isOpen ? "Open" : "Closed"}
-          </StatusChip>
-          <StatusChip tone="muted" icon="near_me">
+          <span className="shop-card__meta-item">
+            <Icon name="near_me" />
             {formatDistance(shop.distanceKm)}
-          </StatusChip>
-          <StatusChip tone="muted" icon={shop.canDeliver ? "two_wheeler" : "shopping_bag"}>
-            {deliveryNote}
-          </StatusChip>
+          </span>
+          {shop.canDeliver ? (
+            <span className="shop-card__meta-item">
+              <Icon name="bolt" />
+              {shop.prepMinutes} min
+            </span>
+          ) : (
+            <span className="shop-card__meta-item">
+              <Icon name="shopping_bag" />
+              Pickup only
+            </span>
+          )}
+          {shop.canDeliver && shop.freeDelivery && (
+            <span className="shop-card__meta-item shop-card__meta-item--highlight">
+              <Icon name="local_shipping" />
+              Free delivery
+            </span>
+          )}
         </div>
       </div>
     </Link>

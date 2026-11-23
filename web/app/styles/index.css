@@ -1,5 +1,6 @@
 @import "./tokens.css";
 @import "./tokens-static.css";
+@import "./tones.css";
 @import "./base.css";
 @import "./layout.css";
 
@@ -14,5 +15,8 @@
 @import "./components/empty-state.css";
 @import "./components/skeleton.css";
 
+@import "./features/hero.css";
+@import "./features/category-tile.css";
+@import "./features/promo-banner.css";
 @import "./features/shop-card.css";
 @import "./features/product-card.css";

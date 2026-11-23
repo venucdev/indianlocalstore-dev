@@ -26,6 +26,24 @@ const tokensCssPath = resolve(here, "../../../web/app/styles/tokens.css");
 
 const roles = new MaterialDynamicColors();
 
+// Accent roles come from the Expressive scheme (vivid green with a saffron tertiary),
+// everything neutral from Tonal Spot so backgrounds stay calm and close to white.
+const accentRoles = new Set([
+  "primary",
+  "onPrimary",
+  "primaryContainer",
+  "onPrimaryContainer",
+  "secondary",
+  "onSecondary",
+  "secondaryContainer",
+  "onSecondaryContainer",
+  "tertiary",
+  "onTertiary",
+  "tertiaryContainer",
+  "onTertiaryContainer",
+  "inversePrimary",
+]);
+
 // One entry per role we expose. The key is the camelCase name used in tokens.json.
 const roleReaders = {
   primary: roles.primary(),
@@ -76,17 +94,42 @@ const warning = customColor(argbFromHex(SEED), {
   blend: true,
 });
 
-function buildPalette(isDark: boolean): Palette {
-  const scheme = new DynamicScheme({
+function scheme(variant: Variant, isDark: boolean): DynamicScheme {
+  return new DynamicScheme({
     sourceColorHct: sourceHct,
-    variant: Variant.TONAL_SPOT,
+    variant,
     isDark,
     contrastLevel: 0,
+    specVersion: "2025",
   });
+}
+
+function buildPalette(isDark: boolean): Palette {
+  const accent = scheme(Variant.EXPRESSIVE, isDark);
+  const neutral = scheme(Variant.TONAL_SPOT, isDark);
 
   const palette = {} as Palette;
   for (const [name, reader] of Object.entries(roleReaders)) {
-    palette[name as RoleName] = hexFromArgb(reader.getArgb(scheme));
+    const source = accentRoles.has(name) ? accent : neutral;
+    palette[name as RoleName] = hexFromArgb(reader.getArgb(source));
+  }
+
+  // The 2025 Expressive dark scheme uses bright containers on near-black, which reads oddly
+  // for a shopping app. Keep its hues but use classic dark tones: role 80, container 30.
+  if (isDark) {
+    const families = [
+      ["primary", accent.primaryPalette],
+      ["secondary", accent.secondaryPalette],
+      ["tertiary", accent.tertiaryPalette],
+    ] as const;
+    for (const [family, tonal] of families) {
+      const on = `on${family[0].toUpperCase()}${family.slice(1)}` as RoleName;
+      palette[family] = hexFromArgb(tonal.tone(80));
+      palette[on] = hexFromArgb(tonal.tone(20));
+      palette[`${family}Container`] = hexFromArgb(tonal.tone(30));
+      palette[`${on}Container` as RoleName] = hexFromArgb(tonal.tone(90));
+    }
+    palette.inversePrimary = hexFromArgb(accent.primaryPalette.tone(40));
   }
 
   const custom = isDark ? warning.dark : warning.light;

@@ -1,0 +1,49 @@
+/* Accent families for tiles, banners and card covers. Pair with lib/tone.ts. */
+.tone-primary {
+  --tone: var(--md-sys-color-primary);
+  --on-tone: var(--md-sys-color-on-primary);
+  --tone-container: var(--md-sys-color-primary-container);
+  --on-tone-container: var(--md-sys-color-on-primary-container);
+}
+
+.tone-secondary {
+  --tone: var(--md-sys-color-secondary);
+  --on-tone: var(--md-sys-color-on-secondary);
+  --tone-container: var(--md-sys-color-secondary-container);
+  --on-tone-container: var(--md-sys-color-on-secondary-container);
+}
+
+.tone-tertiary {
+  --tone: var(--md-sys-color-tertiary);
+  --on-tone: var(--md-sys-color-on-tertiary);
+  --tone-container: var(--md-sys-color-tertiary-container);
+  --on-tone-container: var(--md-sys-color-on-tertiary-container);
+}
+
+/*
+ * Surfaces that need a different role per theme:
+ * - hero: deep green in light mode, dark green container in dark mode
+ * - cards and search: white in light mode, a raised surface (not pure black) in dark mode
+ */
+:root {
+  --app-hero-container: var(--md-sys-color-primary);
+  --app-on-hero: var(--md-sys-color-on-primary);
+  --app-card-container: var(--md-sys-color-surface-container-lowest);
+  --app-search-container: var(--md-sys-color-surface-container-lowest);
+}
+
+:root[data-theme="dark"] {
+  --app-hero-container: var(--md-sys-color-primary-container);
+  --app-on-hero: var(--md-sys-color-on-primary-container);
+  --app-card-container: var(--md-sys-color-surface-container);
+  --app-search-container: var(--md-sys-color-surface-container-highest);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --app-hero-container: var(--md-sys-color-primary-container);
+    --app-on-hero: var(--md-sys-color-on-primary-container);
+    --app-card-container: var(--md-sys-color-surface-container);
+    --app-search-container: var(--md-sys-color-surface-container-highest);
+  }
+}

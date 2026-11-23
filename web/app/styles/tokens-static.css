@@ -1,6 +1,6 @@
 :root {
-  --md-ref-typeface-brand: "Roboto Flex", Roboto, system-ui, sans-serif;
-  --md-ref-typeface-plain: "Roboto Flex", Roboto, system-ui, sans-serif;
+  --md-ref-typeface-brand: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
+  --md-ref-typeface-plain: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
 
   /* Type scale: weight size/line-height family */
   --md-sys-typescale-display-large: 400 3.5625rem/4rem var(--md-ref-typeface-brand);
@@ -19,6 +19,15 @@
   --md-sys-typescale-label-medium: 500 0.75rem/1rem var(--md-ref-typeface-plain);
   --md-sys-typescale-label-small: 500 0.6875rem/1rem var(--md-ref-typeface-plain);
 
+  /* Emphasized styles (M3 Expressive) for headings and key numbers */
+  --md-sys-typescale-emphasized-display-small: 700 2.25rem/2.75rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-headline-medium: 700 1.75rem/2.25rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-headline-small: 700 1.5rem/2rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-title-large: 600 1.375rem/1.75rem var(--md-ref-typeface-brand);
+  --md-sys-typescale-emphasized-title-medium: 600 1rem/1.5rem var(--md-ref-typeface-plain);
+  --md-sys-typescale-emphasized-label-large: 600 0.875rem/1.25rem var(--md-ref-typeface-plain);
+
+  --md-sys-typescale-headline-tracking: -0.02em;
   --md-sys-typescale-title-medium-tracking: 0.009375rem;
   --md-sys-typescale-title-small-tracking: 0.00625rem;
   --md-sys-typescale-body-large-tracking: 0.03125rem;
@@ -28,30 +37,34 @@
   --md-sys-typescale-label-medium-tracking: 0.03125rem;
   --md-sys-typescale-label-small-tracking: 0.03125rem;
 
-  /* Shape */
+  /* Shape (M3 Expressive scale) */
   --md-sys-shape-corner-none: 0;
   --md-sys-shape-corner-extra-small: 4px;
   --md-sys-shape-corner-small: 8px;
   --md-sys-shape-corner-medium: 12px;
   --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-large-increased: 20px;
   --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-extra-large-increased: 32px;
+  --md-sys-shape-corner-extra-extra-large: 48px;
   --md-sys-shape-corner-full: 9999px;
 
-  /* Elevation levels 1-5 */
-  --md-sys-elevation-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
-  --md-sys-elevation-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
-  --md-sys-elevation-3: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
-  --md-sys-elevation-4: 0 2px 3px rgb(0 0 0 / 0.3), 0 6px 10px 4px rgb(0 0 0 / 0.15);
-  --md-sys-elevation-5: 0 4px 4px rgb(0 0 0 / 0.3), 0 8px 12px 6px rgb(0 0 0 / 0.15);
+  /* Elevation levels 1-5, softer and more diffuse than the classic spec */
+  --md-sys-elevation-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.08);
+  --md-sys-elevation-2: 0 2px 4px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.08);
+  --md-sys-elevation-3: 0 4px 8px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.1);
+  --md-sys-elevation-4: 0 6px 12px rgb(0 0 0 / 0.08), 0 12px 32px rgb(0 0 0 / 0.12);
+  --md-sys-elevation-5: 0 8px 16px rgb(0 0 0 / 0.1), 0 16px 48px rgb(0 0 0 / 0.14);
 
   /* State layers */
   --md-sys-state-hover-opacity: 0.08;
   --md-sys-state-focus-opacity: 0.1;
   --md-sys-state-pressed-opacity: 0.1;
 
-  /* Motion */
+  /* Motion: Expressive spatial springs approximated with cubic-bezier */
   --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-spring-fast: cubic-bezier(0.42, 1.67, 0.21, 0.9);
   --md-sys-motion-duration-short2: 100ms;
   --md-sys-motion-duration-short4: 200ms;
   --md-sys-motion-duration-medium2: 300ms;
@@ -70,14 +83,21 @@
 
   --app-content-max-width: 1200px;
   --app-top-bar-height: 64px;
-  --app-nav-bar-height: 80px;
-  --app-nav-rail-width: 80px;
+  --app-nav-bar-height: 72px;
+  --app-nav-bar-offset: 96px;
+  --app-nav-rail-width: 96px;
   --app-gutter: var(--app-space-4);
 }
 
 @media (width >= 600px) {
   :root {
     --app-gutter: var(--app-space-6);
+  }
+}
+
+@media (width >= 1200px) {
+  :root {
+    --app-gutter: var(--app-space-8);
   }
 }
 
