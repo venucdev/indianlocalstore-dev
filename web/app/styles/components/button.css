@@ -1,0 +1,122 @@
+.button {
+  --_container: transparent;
+  --_label: var(--md-sys-color-primary);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-2);
+  min-height: 40px;
+  padding-inline: var(--app-space-6);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  overflow: hidden;
+  background: var(--_container);
+  color: var(--_label);
+  font: var(--md-sys-typescale-label-large);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-duration-short2) linear;
+}
+
+.button:hover::before {
+  opacity: var(--md-sys-state-hover-opacity);
+}
+
+.button:focus-visible::before,
+.button:active::before {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+.button--filled {
+  --_container: var(--md-sys-color-primary);
+  --_label: var(--md-sys-color-on-primary);
+}
+
+.button--filled:hover {
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+.button--tonal {
+  --_container: var(--md-sys-color-secondary-container);
+  --_label: var(--md-sys-color-on-secondary-container);
+}
+
+.button--elevated {
+  --_container: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+.button--outlined {
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
+}
+
+.button--text {
+  padding-inline: var(--app-space-3);
+}
+
+.button--has-icon:not(.button--text) {
+  padding-inline-start: var(--app-space-4);
+}
+
+.button--block {
+  width: 100%;
+}
+
+.button .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.button:disabled {
+  --_container: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  --_label: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  box-shadow: none;
+  cursor: default;
+}
+
+.button--text:disabled,
+.button--outlined:disabled {
+  --_container: transparent;
+}
+
+.button--outlined:disabled {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+}
+
+.button:disabled::before {
+  display: none;
+}
+
+.button__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: button-spin 0.8s linear infinite;
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button__spinner {
+    animation-duration: 2s;
+  }
+}

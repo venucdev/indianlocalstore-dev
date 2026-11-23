@@ -1,0 +1,115 @@
+/* App shell: bottom bar on compact, rail from 600px up. */
+.app-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.app-shell__main {
+  min-width: 0;
+  padding-bottom: var(--app-nav-bar-height);
+}
+
+.app-shell__rail {
+  display: none;
+}
+
+.app-shell__bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+}
+
+@media (width >= 600px) {
+  .app-shell {
+    grid-template-columns: var(--app-nav-rail-width) minmax(0, 1fr);
+  }
+
+  .app-shell__main {
+    padding-bottom: 0;
+  }
+
+  .app-shell__rail {
+    display: block;
+  }
+
+  .app-shell__bar {
+    display: none;
+  }
+}
+
+.page {
+  width: 100%;
+  max-width: var(--app-content-max-width);
+  margin-inline: auto;
+  padding: var(--app-space-4) var(--app-gutter) var(--app-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-6);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-3);
+}
+
+.section__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--app-space-4);
+}
+
+.section__title {
+  font: var(--md-sys-typescale-title-large);
+}
+
+.section__subtitle {
+  font: var(--md-sys-typescale-body-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Horizontal scroller that bleeds to the screen edge on small screens. */
+.scroller {
+  display: flex;
+  gap: var(--app-space-2);
+  overflow-x: auto;
+  margin-inline: calc(var(--app-gutter) * -1);
+  padding-inline: var(--app-gutter);
+  padding-block: var(--app-space-1);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.scroller > * {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+.scroller--cards {
+  gap: var(--app-space-3);
+}
+
+.shop-grid {
+  display: grid;
+  gap: var(--app-space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (width >= 840px) {
+  .shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1200px) {
+  .shop-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

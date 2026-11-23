@@ -1,0 +1,80 @@
+/* Shared item: icon in a pill indicator with a label underneath. */
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--app-space-1);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  text-align: center;
+}
+
+.nav-item__indicator {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border-radius: var(--md-sys-shape-corner-full);
+  transition: background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+.nav-item__badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 4px;
+}
+
+.nav-item:hover .nav-item__indicator {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.nav-item[aria-current="page"] {
+  color: var(--md-sys-color-on-surface);
+}
+
+.nav-item[aria-current="page"] .nav-item__indicator {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* Bottom navigation bar (compact) */
+.navigation-bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  height: var(--app-nav-bar-height);
+  padding-block: var(--app-space-3) var(--app-space-4);
+  background: var(--md-sys-color-surface-container);
+}
+
+.navigation-bar .nav-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.navigation-bar .nav-item__indicator {
+  width: 64px;
+}
+
+/* Navigation rail (medium and up) */
+.navigation-rail {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--app-space-3);
+  height: 100dvh;
+  padding-block: var(--app-space-12) var(--app-space-4);
+  background: var(--md-sys-color-surface);
+}
+
+.navigation-rail .nav-item {
+  width: 100%;
+  padding-block: var(--app-space-1);
+}
+
+.navigation-rail .nav-item__indicator {
+  width: 56px;
+}

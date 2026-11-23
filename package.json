@@ -1,0 +1,20 @@
+{
+  "name": "indian-local-store",
+  "private": true,
+  "workspaces": [
+    "web",
+    "mobile",
+    "packages/*"
+  ],
+  "scripts": {
+    "tokens": "npm run build-tokens --workspace @ils/shared",
+    "api-types": "npm run generate-api-types --workspace @ils/shared",
+    "dev:web": "npm run dev --workspace web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

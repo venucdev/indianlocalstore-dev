@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+build/
+.expo/
+web-build/
+staticfiles/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# local data and secrets
+.env
+.env.*
+!.env.example
+db.sqlite3
+*.sqlite3
+*.pem
+*.jks
+*.keystore
+google-services.json
+pincode*.csv
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+npm-debug.log*
+
+# react router generated types
+.react-router/

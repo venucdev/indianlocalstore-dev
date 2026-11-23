@@ -1,0 +1,76 @@
+.icon-button {
+  --_container: transparent;
+  --_icon: var(--md-sys-color-on-surface-variant);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--_icon);
+  cursor: pointer;
+}
+
+/* The visible 40px circle sits inside the 48px touch target. */
+.icon-button::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--_container);
+}
+
+.icon-button::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-duration-short2) linear;
+}
+
+.icon-button:hover::after {
+  opacity: var(--md-sys-state-hover-opacity);
+}
+
+.icon-button:focus-visible::after,
+.icon-button:active::after {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+.icon-button--filled {
+  --_container: var(--md-sys-color-primary);
+  --_icon: var(--md-sys-color-on-primary);
+}
+
+.icon-button--tonal {
+  --_container: var(--md-sys-color-secondary-container);
+  --_icon: var(--md-sys-color-on-secondary-container);
+}
+
+.icon-button--standard-primary {
+  --_icon: var(--md-sys-color-primary);
+}
+
+.icon-button:disabled {
+  --_icon: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  cursor: default;
+}
+
+.icon-button:disabled::after {
+  display: none;
+}
+
+.icon-button__badge {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+}

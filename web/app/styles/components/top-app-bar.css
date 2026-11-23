@@ -1,0 +1,69 @@
+.top-app-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-1);
+  min-height: var(--app-top-bar-height);
+  padding-inline: var(--app-space-1) var(--app-space-1);
+  padding-inline-start: var(--app-gutter);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}
+
+.top-app-bar__title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.top-app-bar__actions {
+  display: flex;
+  align-items: center;
+}
+
+/* Location switcher shown in the customer top bar. */
+.location-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-1);
+  max-width: 100%;
+  min-height: 48px;
+  padding: 0 var(--app-space-2) 0 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  cursor: pointer;
+  text-align: start;
+}
+
+.location-button__icon {
+  color: var(--md-sys-color-primary);
+}
+
+.location-button__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.location-button__label {
+  font: var(--md-sys-typescale-label-medium);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.location-button__place {
+  display: flex;
+  align-items: center;
+  font: var(--md-sys-typescale-title-medium);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+}
+
+.location-button__place span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
