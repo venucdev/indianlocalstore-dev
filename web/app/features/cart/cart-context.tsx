@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
-// In-memory cart so the UI can be tried end to end. Replaced by the cart API in T-5.8.
+// TODO(T-5.8): in-memory cart so the UI can be tried end to end; replace with the cart API.
 
 interface CartContextValue {
   quantityOf: (productId: string) => number;

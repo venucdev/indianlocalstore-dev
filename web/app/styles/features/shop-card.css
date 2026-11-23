@@ -94,7 +94,7 @@
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--md-sys-color-scrim) 45%, transparent);
-  color: #fff;
+  color: var(--app-on-scrim);
   font: var(--md-sys-typescale-emphasized-title-medium);
   text-align: center;
 }

@@ -1,4 +1,4 @@
-// Placeholder data until the nearby-shops API exists (tracker T-2.5, T-5.6).
+// TODO(T-2.5, T-5.6): sample data, replace with the nearby-shops API.
 import type { Tone } from "~/lib/tone";
 
 export interface SampleShop {

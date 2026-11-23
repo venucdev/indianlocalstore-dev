@@ -1,4 +1,4 @@
-// Placeholder data until the deals API exists (tracker T-2.8, T-5.6).
+// TODO(T-2.8, T-5.6): sample data, replace with the deals API.
 import type { Tone } from "~/lib/tone";
 
 export interface SampleDeal {

@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes } from "react";
 
 import { Icon } from "./Icon";
 
@@ -9,7 +9,7 @@ interface FilterChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   selected?: boolean;
 }
 
-/** Selectable chip for filters, such as the category strip on Home. */
+/** Selectable chip for filters, such as the quick filters above the shop list. */
 export function FilterChip({
   label,
   icon,
@@ -34,23 +34,5 @@ export function FilterChip({
       {leadingIcon && <Icon name={leadingIcon} />}
       {label}
     </button>
-  );
-}
-
-type StatusTone = "success" | "muted" | "warning";
-
-interface StatusChipProps {
-  tone: StatusTone;
-  icon?: string;
-  children: ReactNode;
-}
-
-/** Small read-only chip for open/closed, pickup-only and similar facts. */
-export function StatusChip({ tone, icon, children }: StatusChipProps) {
-  return (
-    <span className={clsx("chip chip--static", `chip--${tone}`, icon && "chip--has-icon")}>
-      {icon && <Icon name={icon} />}
-      {children}
-    </span>
   );
 }

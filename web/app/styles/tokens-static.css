@@ -87,6 +87,7 @@
   --app-nav-bar-offset: 96px;
   --app-nav-rail-width: 96px;
   --app-gutter: var(--app-space-4);
+  --app-on-scrim: #fff;
 }
 
 @media (width >= 600px) {

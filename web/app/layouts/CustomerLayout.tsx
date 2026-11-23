@@ -5,10 +5,9 @@ import { Icon } from "~/components/ui/Icon";
 import { IconButton } from "~/components/ui/IconButton";
 import { NavigationBar, NavigationRail, type NavigationItem } from "~/components/ui/Navigation";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
-
 import { CartProvider, useCart } from "~/features/cart/cart-context";
 
-// Placeholder until the location feature exists (tracker T-5.5).
+// TODO(T-5.5): read the real location once the location picker exists.
 const currentPlace = { area: "Koramangala", city: "Bengaluru" };
 
 export default function CustomerLayout() {

@@ -7,13 +7,11 @@
 @import "./components/button.css";
 @import "./components/icon-button.css";
 @import "./components/chip.css";
-@import "./components/card.css";
 @import "./components/search-bar.css";
 @import "./components/badge.css";
 @import "./components/top-app-bar.css";
 @import "./components/navigation.css";
 @import "./components/empty-state.css";
-@import "./components/skeleton.css";
 
 @import "./features/hero.css";
 @import "./features/category-tile.css";
