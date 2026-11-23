@@ -42,3 +42,6 @@ npm-debug.log*
 
 # react router generated types
 .react-router/
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
