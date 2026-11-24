@@ -148,7 +148,7 @@ class InventoryLog(BaseModel):
     change = models.IntegerField()
     quantity_after = models.PositiveIntegerField()
     reason = models.CharField(max_length=20, choices=Reason.choices)
-    # TODO(T-3.2): make this a real foreign key to Order once orders exist.
+    # A plain id, not a foreign key: orders depend on products, and this keeps it one-way.
     order_id = models.UUIDField(null=True, blank=True)
     actor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     note = models.CharField(max_length=200, blank=True)

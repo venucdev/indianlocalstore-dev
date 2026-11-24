@@ -1,0 +1,468 @@
+from decimal import Decimal
+
+from django.conf import settings
+from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+
+from apps.core.exceptions import DomainError
+from apps.core.geo import haversine_km
+from apps.products.models import InventoryLog, ProductVariant
+from apps.products.services import change_stock
+from apps.shops.models import Shop
+from apps.users.models import Address, User
+
+from .models import MAX_QUANTITY_PER_ITEM, Cart, CartItem, Order, OrderItem, OrderStatusEvent
+from .state import (
+    RESTOCKING,
+    SELLER_NEEDS_REASON,
+    TERMINAL,
+    Actor,
+    Status,
+    is_allowed,
+)
+
+TWO_PLACES = Decimal("0.01")
+
+
+# --- Errors ------------------------------------------------------------------------------------
+
+
+class VariantUnavailable(DomainError):
+    code = "variant_unavailable"
+    status_code = 409
+    message = "This item isn't available right now."
+
+
+class OwnShop(DomainError):
+    code = "own_shop"
+    status_code = 403
+    message = "You can't order from your own shop."
+
+
+class CartEmpty(DomainError):
+    code = "cart_empty"
+    status_code = 409
+    message = "Your cart has nothing from this shop."
+
+
+class ShopNotAccepting(DomainError):
+    code = "shop_closed"
+    status_code = 409
+    message = "This shop isn't taking orders right now."
+
+
+class FulfillmentNotOffered(DomainError):
+    code = "fulfillment_not_offered"
+    status_code = 400
+
+
+class AddressProblem(DomainError):
+    code = "invalid_address"
+    status_code = 400
+
+
+class MinimumNotMet(DomainError):
+    code = "minimum_not_met"
+    status_code = 409
+
+
+class CheckoutInvalid(DomainError):
+    code = "checkout_invalid"
+    status_code = 409
+    message = "Some items need your attention."
+
+
+class OnlinePaymentUnavailable(DomainError):
+    code = "online_payment_unavailable"
+    status_code = 400
+    message = "Online payment isn't available yet. Please choose cash."
+
+
+class InvalidTransition(DomainError):
+    code = "invalid_transition"
+    status_code = 409
+
+
+class ReasonRequired(DomainError):
+    code = "reason_required"
+    status_code = 400
+    message = "Tell the customer why."
+
+
+# --- Cart --------------------------------------------------------------------------------------
+
+
+def is_buyable(variant: ProductVariant) -> bool:
+    """Something a shopper may buy right now: switched on, shown, and from an approved shop."""
+    product = variant.product
+    return (
+        variant.is_active
+        and product.is_available
+        and not product.is_archived
+        and product.shop.status == Shop.Status.ACTIVE
+    )
+
+
+def get_cart(user: User) -> Cart:
+    cart, _ = Cart.objects.get_or_create(user=user)
+    return cart
+
+
+def add_to_cart(*, user: User, variant_id, quantity: int) -> CartItem:
+    """Put more of a size in the cart. Adding what is already there adds to it."""
+    variant = ProductVariant.objects.select_related("product__shop").filter(pk=variant_id).first()
+    if variant is None or not is_buyable(variant):
+        raise VariantUnavailable()
+    if variant.product.shop.owner_id == user.id:
+        raise OwnShop()
+
+    cart = get_cart(user)
+    with transaction.atomic():
+        item, created = CartItem.objects.select_for_update().get_or_create(
+            cart=cart, variant=variant, defaults={"quantity": min(quantity, MAX_QUANTITY_PER_ITEM)}
+        )
+        if not created:
+            item.quantity = min(item.quantity + quantity, MAX_QUANTITY_PER_ITEM)
+            item.save(update_fields=["quantity", "updated_at"])
+    return item
+
+
+def set_cart_quantity(*, user: User, item_id, quantity: int) -> CartItem | None:
+    """Set a line's quantity. Zero takes it out."""
+    item = get_object_or_404(CartItem, pk=item_id, cart__user=user)
+    if quantity == 0:
+        item.delete()
+        return None
+    item.quantity = quantity
+    item.save(update_fields=["quantity", "updated_at"])
+    return item
+
+
+def remove_cart_item(*, user: User, item_id) -> None:
+    get_object_or_404(CartItem, pk=item_id, cart__user=user).delete()
+
+
+def clear_cart_shop(*, user: User, shop_id) -> None:
+    CartItem.objects.filter(cart__user=user, variant__product__shop_id=shop_id).delete()
+
+
+# --- Pricing -----------------------------------------------------------------------------------
+
+
+def delivery_fee_for(shop: Shop, subtotal: Decimal, fulfillment_type: str) -> Decimal:
+    """Pickup is free; so is delivery above the shop's free-delivery amount."""
+    if fulfillment_type == Order.Fulfillment.PICKUP:
+        return Decimal("0.00")
+    if shop.free_delivery_above is not None and subtotal >= shop.free_delivery_above:
+        return Decimal("0.00")
+    return shop.delivery_fee
+
+
+def commission_for(shop: Shop, subtotal: Decimal) -> tuple[Decimal, Decimal]:
+    percent = (
+        shop.commission_percent
+        if shop.commission_percent is not None
+        else settings.PLATFORM_COMMISSION_PERCENT
+    )
+    return percent, (subtotal * percent / 100).quantize(TWO_PLACES)
+
+
+# --- Checkout ----------------------------------------------------------------------------------
+
+
+def _address_snapshot(address: Address) -> dict:
+    return {
+        "label": address.label,
+        "recipient_name": address.recipient_name,
+        "phone": address.phone,
+        "line1": address.line1,
+        "line2": address.line2,
+        "landmark": address.landmark,
+        "locality": address.locality,
+        "city": address.city,
+        "district": address.district,
+        "state": address.state,
+        "pincode": address.pincode,
+        "latitude": str(address.latitude),
+        "longitude": str(address.longitude),
+    }
+
+
+def _check_delivery_address(customer: User, shop: Shop, address_id) -> Address:
+    if address_id is None:
+        raise AddressProblem("Choose a delivery address.", fields={"address_id": ["Required."]})
+    address = Address.objects.filter(pk=address_id, user=customer).first()
+    if address is None:
+        raise AddressProblem("That address wasn't found.", fields={"address_id": ["Not found."]})
+    if address.latitude is None or address.longitude is None:
+        raise AddressProblem(
+            "Add a location to this address so the shop can confirm it delivers to you.",
+            fields={"address_id": ["No location."]},
+        )
+    distance = haversine_km(
+        float(address.latitude),
+        float(address.longitude),
+        float(shop.latitude),
+        float(shop.longitude),
+    )
+    if distance > float(shop.delivery_radius_km):
+        raise AddressProblem(
+            f"{shop.name} delivers within {shop.delivery_radius_km} km, and this address is "
+            f"{distance:.1f} km away.",
+            fields={"address_id": ["Out of range."]},
+        )
+    return address
+
+
+def _lock_variants(variant_ids) -> dict:
+    """Lock the rows in a fixed order, so two checkouts can never wait on each other in a circle."""
+    locked = (
+        ProductVariant.objects.select_for_update(of=("self",))
+        .select_related("product__shop")
+        .filter(pk__in=variant_ids)
+        .order_by("id")
+    )
+    return {variant.pk: variant for variant in locked}
+
+
+def _find_problems(items: list[CartItem], variants: dict) -> list[dict]:
+    problems = []
+    for item in items:
+        variant = variants.get(item.variant_id)
+        if variant is None or not is_buyable(variant):
+            problems.append({"variant_id": str(item.variant_id), "problem": "unavailable"})
+        elif variant.stock_quantity < item.quantity:
+            problems.append(
+                {
+                    "variant_id": str(item.variant_id),
+                    "problem": "out_of_stock",
+                    "available": variant.stock_quantity,
+                }
+            )
+    return problems
+
+
+def place_order(
+    *,
+    customer: User,
+    shop_id,
+    fulfillment_type: str,
+    payment_method: str,
+    address_id=None,
+    note: str = "",
+    idempotency_key=None,
+) -> Order:
+    """Turn one shop's part of the cart into an order. Sending the same key again returns it."""
+    if idempotency_key:
+        existing = Order.objects.filter(customer=customer, idempotency_key=idempotency_key).first()
+        if existing:
+            return existing
+    try:
+        with transaction.atomic():
+            return _place_order(
+                customer=customer,
+                shop_id=shop_id,
+                fulfillment_type=fulfillment_type,
+                payment_method=payment_method,
+                address_id=address_id,
+                note=note,
+                idempotency_key=idempotency_key,
+            )
+    except IntegrityError:
+        # Two taps of the same button raced; the other one won, so hand back its order.
+        existing = Order.objects.filter(customer=customer, idempotency_key=idempotency_key).first()
+        if existing is None:
+            raise
+        return existing
+
+
+def _place_order(
+    *, customer, shop_id, fulfillment_type, payment_method, address_id, note, idempotency_key
+) -> Order:
+    shop = Shop.objects.filter(pk=shop_id, status=Shop.Status.ACTIVE).first()
+    if shop is None:
+        raise ShopNotAccepting("This shop isn't available.")
+    if shop.owner_id == customer.id:
+        raise OwnShop()
+    if payment_method == Order.PaymentMethod.ONLINE:
+        raise OnlinePaymentUnavailable()
+    if not shop.accepts_orders():
+        raise ShopNotAccepting(f"{shop.name} isn't taking orders right now.")
+
+    offered = (
+        shop.offers_delivery
+        if fulfillment_type == Order.Fulfillment.DELIVERY
+        else shop.offers_pickup
+    )
+    if not offered:
+        raise FulfillmentNotOffered(
+            f"{shop.name} doesn't offer {fulfillment_type}.",
+            fields={"fulfillment_type": ["Not offered."]},
+        )
+    address = None
+    if fulfillment_type == Order.Fulfillment.DELIVERY:
+        address = _check_delivery_address(customer, shop, address_id)
+
+    items = list(
+        CartItem.objects.filter(cart__user=customer, variant__product__shop=shop).order_by(
+            "created_at"
+        )
+    )
+    if not items:
+        raise CartEmpty()
+
+    variants = _lock_variants([item.variant_id for item in items])
+    problems = _find_problems(items, variants)
+    if problems:
+        raise CheckoutInvalid(fields={"items": problems})
+
+    subtotal = sum(
+        (variants[i.variant_id].effective_price * i.quantity for i in items), Decimal("0")
+    )
+    if subtotal < shop.min_order_amount:
+        raise MinimumNotMet(
+            f"The minimum order at {shop.name} is ₹{shop.min_order_amount}.",
+            fields={"subtotal": [str(subtotal)]},
+        )
+    delivery_fee = delivery_fee_for(shop, subtotal, fulfillment_type)
+    percent, commission = commission_for(shop, subtotal)
+
+    now = timezone.now()
+    order = Order.objects.create(
+        customer=customer,
+        shop=shop,
+        status=Status.PENDING,
+        fulfillment_type=fulfillment_type,
+        payment_method=payment_method,
+        subtotal=subtotal,
+        delivery_fee=delivery_fee,
+        total_amount=subtotal + delivery_fee,
+        commission_percent=percent,
+        commission_amount=commission,
+        delivery_address=_address_snapshot(address) if address else None,
+        customer_note=note,
+        idempotency_key=idempotency_key,
+        placed_at=now,
+    )
+    _record_event(order, from_status="", to_status=Status.PENDING, actor=customer)
+
+    for item in items:
+        variant = variants[item.variant_id]
+        OrderItem.objects.create(
+            order=order,
+            variant=variant,
+            product_name=variant.product.name,
+            variant_name=variant.name,
+            unit_price=variant.effective_price,
+            quantity=item.quantity,
+            line_total=variant.effective_price * item.quantity,
+        )
+        change_stock(
+            variant=variant,
+            change=-item.quantity,
+            reason=InventoryLog.Reason.SALE,
+            actor=customer,
+            order_id=order.id,
+        )
+
+    CartItem.objects.filter(pk__in=[item.pk for item in items]).delete()
+
+    # TODO(T-4.4): tell the seller about the new order once notifications exist.
+    if shop.auto_accept_orders:
+        transition_order(order, Status.ACCEPTED, actor=Actor.SYSTEM)
+        order.refresh_from_db()
+    return order
+
+
+# --- Moving an order along ---------------------------------------------------------------------
+
+
+def _record_event(
+    order: Order, *, from_status: str, to_status: str, actor: User | None, note: str = ""
+):
+    OrderStatusEvent.objects.create(
+        order=order,
+        from_status=from_status,
+        to_status=to_status,
+        actor=actor,
+        note=note,
+        position=order.events.count(),
+    )
+
+
+def _give_stock_back(order: Order, reason: str) -> None:
+    lines = list(order.items.exclude(variant=None))
+    variants = _lock_variants([line.variant_id for line in lines])
+    for line in lines:
+        change_stock(
+            variant=variants[line.variant_id],
+            change=line.quantity,
+            reason=reason,
+            order_id=order.id,
+        )
+
+
+def transition_order(
+    order: Order,
+    to_status: str,
+    *,
+    actor: Actor,
+    actor_user: User | None = None,
+    reason: str = "",
+) -> Order:
+    """Move an order to its next status, if this actor may. Everything happens under one lock."""
+    with transaction.atomic():
+        locked = Order.objects.select_for_update(of=("self",)).get(pk=order.pk)
+        current = Status(locked.status)
+        target = Status(to_status)
+
+        if not is_allowed(current, target, actor):
+            if current in TERMINAL:
+                raise InvalidTransition(f"This order is already {current.value.replace('_', ' ')}.")
+            raise InvalidTransition(
+                f"An order that is {current.value.replace('_', ' ')} can't become "
+                f"{target.value.replace('_', ' ')}."
+            )
+        if (
+            target == Status.OUT_FOR_DELIVERY
+            and locked.fulfillment_type != Order.Fulfillment.DELIVERY
+        ):
+            raise InvalidTransition("Pickup orders are never out for delivery.")
+        if (
+            target == Status.READY_FOR_PICKUP
+            and locked.fulfillment_type != Order.Fulfillment.PICKUP
+        ):
+            raise InvalidTransition("Delivery orders aren't picked up.")
+        reason = reason.strip()
+        if actor == Actor.SELLER and target in SELLER_NEEDS_REASON and not reason:
+            raise ReasonRequired(fields={"reason": ["Required."]})
+
+        now = timezone.now()
+        locked.status = target
+        if target == Status.ACCEPTED:
+            locked.accepted_at = now
+        elif target == Status.DELIVERED:
+            locked.delivered_at = now
+        elif target in (Status.CANCELLED, Status.REJECTED):
+            locked.cancelled_at = now
+        if reason:
+            locked.status_reason = reason[:300]
+        locked.save()
+
+        if target in RESTOCKING:
+            _give_stock_back(
+                locked,
+                InventoryLog.Reason.ORDER_REJECTED
+                if target == Status.REJECTED
+                else InventoryLog.Reason.ORDER_CANCELLED,
+            )
+        _record_event(
+            locked, from_status=current, to_status=target, actor=actor_user, note=reason[:300]
+        )
+        # TODO(T-4.4): notify the customer (and the seller when the customer cancels).
+        return locked
+
+
+def cancel_order(*, order: Order, customer: User) -> Order:
+    return transition_order(order, Status.CANCELLED, actor=Actor.CUSTOMER, actor_user=customer)
