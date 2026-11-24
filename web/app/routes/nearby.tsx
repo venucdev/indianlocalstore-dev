@@ -1,12 +1,13 @@
 import { useState } from "react";
 
+import { Button } from "~/components/ui/Button";
 import { FilterChip } from "~/components/ui/Chip";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { SegmentedButton } from "~/components/ui/SegmentedButton";
 import { useLocationContext } from "~/features/location/location-context";
 import { ShopCard } from "~/features/shops/ShopCard";
-import { useShops } from "~/features/shops/shop-view";
+import { useNearbyShops } from "~/features/shops/queries";
 
 type Radius = "2" | "5" | "10";
 type Filter = "open" | "delivers" | "top-rated";
@@ -22,12 +23,11 @@ export default function Nearby() {
   const [radius, setRadius] = useState<Radius>("5");
   const [filters, setFilters] = useState<Filter[]>([]);
 
-  const shops = useShops()
-    .filter((shop) => shop.distanceKm <= Number(radius))
+  const nearby = useNearbyShops(Number(radius));
+  const shops = (nearby.data ?? [])
     .filter((shop) => !filters.includes("open") || shop.isOpen)
     .filter((shop) => !filters.includes("delivers") || shop.canDeliver)
-    .filter((shop) => !filters.includes("top-rated") || (shop.rating ?? 0) >= 4.5)
-    .sort((a, b) => Number(b.isOpen) - Number(a.isOpen) || a.distanceKm - b.distanceKm);
+    .filter((shop) => !filters.includes("top-rated") || (shop.rating ?? 0) >= 4.5);
 
   function toggle(filter: Filter) {
     setFilters((current) => (current.includes(filter) ? current.filter((f) => f !== filter) : [...current, filter]));
@@ -61,7 +61,18 @@ export default function Nearby() {
         </div>
       </div>
 
-      {shops.length > 0 ? (
+      {nearby.isError ? (
+        <EmptyState
+          icon="info"
+          title="We couldn't load nearby shops"
+          body="Check your connection and try again."
+          action={<Button onClick={() => nearby.refetch()}>Try again</Button>}
+        />
+      ) : nearby.isPending ? (
+        <p className="form-message" role="status">
+          Finding shops near you…
+        </p>
+      ) : shops.length > 0 ? (
         <div className="shop-grid">
           {shops.map((shop) => (
             <ShopCard key={shop.slug} shop={shop} />

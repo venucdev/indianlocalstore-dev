@@ -4,7 +4,6 @@ import { TERMINAL_STATUSES, type OrderStatus } from "@ils/shared";
 
 import { useAuth } from "~/features/auth/auth-context";
 import { useNotifications } from "~/features/notifications/notifications-context";
-import { findShop } from "~/features/shops/sample-data";
 import { newId } from "~/lib/id";
 import { usePersistedState } from "~/lib/storage";
 import { orderNotification } from "./order-notifications";
@@ -31,6 +30,10 @@ export interface Order {
   id: string;
   number: string;
   shopSlug: string;
+  /** The shop's name when the order was placed. Orders from earlier visits may not have one. */
+  shopName?: string;
+  shopPhone?: string;
+  shopAddress?: string;
   status: OrderStatus;
   fulfillment: Fulfillment;
   paymentMethod: PaymentMethod;
@@ -61,6 +64,9 @@ const seedOrders: Order[] = [
     id: "seed-1",
     number: "ILS-7K2M9Q",
     shopSlug: "lakshmi-general-store",
+    shopName: "Lakshmi General Store",
+    shopPhone: "+91 98450 12345",
+    shopAddress: "No. 42, 5th Block, Koramangala, Bengaluru 560095",
     status: "delivered",
     fulfillment: "delivery",
     paymentMethod: "online",
@@ -84,6 +90,9 @@ const seedOrders: Order[] = [
     id: "seed-2",
     number: "ILS-4P8D2X",
     shopSlug: "annapurna-medicals",
+    shopName: "Annapurna Medicals",
+    shopPhone: "+91 98440 24680",
+    shopAddress: "21, Madiwala Main Road, Bengaluru 560068",
     status: "cancelled",
     fulfillment: "pickup",
     paymentMethod: "cod",
@@ -143,7 +152,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
             : item,
         ),
       );
-      notify(orderNotification(order, status, findShop(order.shopSlug)?.name ?? "The shop"));
+      notify(orderNotification(order, status, order.shopName ?? "The shop"));
     },
     [notify, setOrders],
   );
@@ -181,7 +190,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
           timeline: [{ status: "pending", at: new Date().toISOString() }],
         };
         setOrders((current) => [order, ...current]);
-        notify(orderNotification(order, "pending", findShop(order.shopSlug)?.name ?? "The shop"));
+        notify(orderNotification(order, "pending", order.shopName ?? "The shop"));
         scheduleProgress(order);
         return order;
       },
@@ -195,7 +204,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
               : item,
           ),
         );
-        notify(orderNotification(order, "cancelled", findShop(order.shopSlug)?.name ?? "The shop"));
+        notify(orderNotification(order, "cancelled", order.shopName ?? "The shop"));
       },
     }),
     [orders, setOrders, notify, scheduleProgress],

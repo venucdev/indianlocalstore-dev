@@ -7,7 +7,7 @@ import { Icon } from "~/components/ui/Icon";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { toneForIndex, useCategories, type Category } from "~/features/catalog/categories";
-import { useShops } from "~/features/shops/shop-view";
+import { useNearbyShops } from "~/features/shops/queries";
 import { toneClassName } from "~/lib/tone";
 
 const NEARBY_KM = 10;
@@ -23,7 +23,7 @@ function describe(category: Category, shopCount: number): string {
 
 export default function Categories() {
   const categories = useCategories();
-  const shops = useShops().filter((shop) => shop.distanceKm <= NEARBY_KM);
+  const shops = useNearbyShops(NEARBY_KM).data ?? [];
 
   return (
     <div className="page">

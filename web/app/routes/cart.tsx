@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import { formatINR } from "@ils/shared";
 
-import { ButtonLink } from "~/components/ui/Button";
+import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
 import { PageHeader } from "~/components/ui/PageHeader";
@@ -12,14 +12,28 @@ import { useCart, type CartGroup } from "~/features/cart/cart-context";
 import { toneClassName } from "~/lib/tone";
 
 export default function Cart() {
-  const { groups } = useCart();
+  const { groups, loading, unavailableShops, clearShop } = useCart();
 
   return (
     <div className="page page--medium">
       <title>Your cart · IndianLocalStore</title>
       <PageHeader title="Your cart" subtitle={groups.length > 1 ? "Each shop is a separate order" : undefined} />
 
-      {groups.length === 0 ? (
+      {unavailableShops.map((slug) => (
+        <p key={slug} className="notice notice--warning" role="alert">
+          <Icon name="info" />
+          A shop in your cart is no longer available.
+          <Button variant="text" onClick={() => clearShop(slug)}>
+            Remove its items
+          </Button>
+        </p>
+      ))}
+
+      {groups.length === 0 && loading ? (
+        <p className="form-message" role="status">
+          Loading your cart…
+        </p>
+      ) : groups.length === 0 ? (
         <EmptyState
           icon="shopping_cart"
           title="Your cart is empty"
@@ -51,7 +65,7 @@ function CartGroupCard({ group }: { group: CartGroup }) {
         <span className="cart-group__shop-text">
           <span className="cart-group__shop-name">{shop.name}</span>
           <span className="cart-group__shop-meta">
-            {shop.isOpen ? `Ready in ~${shop.prepMinutes} min` : `Closed · opens at ${shop.opensAt}`}
+            {shop.isOpen ? `Ready in ~${shop.prepMinutes} min` : "Closed right now"}
           </span>
         </span>
         <Icon name="arrow_forward" />
@@ -61,18 +75,18 @@ function CartGroupCard({ group }: { group: CartGroup }) {
         {lines.map((line) => (
           <li key={line.variantId} className="cart-line">
             <div className="cart-line__text">
-              <Link to={`/products/${line.product.id}`} className="cart-line__name">
-                {line.product.name}
+              <Link to={`/products/${line.productId}`} className="cart-line__name">
+                {line.productName}
               </Link>
               <span className="cart-line__variant">
-                {line.variant.name} · {formatINR(line.variant.price)}
+                {line.variantName} · {formatINR(line.price)}
               </span>
             </div>
             <QuantityControl
               quantity={line.quantity}
-              label={`${line.product.name} ${line.variant.name}`}
-              max={line.variant.stock}
-              onChange={(quantity) => setQuantity(line.variantId, quantity)}
+              label={`${line.productName} ${line.variantName}`}
+              max={line.maxQuantity}
+              onChange={(quantity) => setQuantity(line, quantity)}
             />
             <span className="cart-line__total">{formatINR(line.lineTotal)}</span>
           </li>

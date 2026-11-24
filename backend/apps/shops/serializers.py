@@ -116,6 +116,15 @@ class NearbyShopSerializer(serializers.Serializer):
     distance_km = serializers.FloatField()
     can_deliver = serializers.BooleanField()
     offers_pickup = serializers.BooleanField(source="shop.offers_pickup")
+    delivery_fee = serializers.DecimalField(
+        source="shop.delivery_fee", max_digits=10, decimal_places=2
+    )
+    free_delivery_above = serializers.DecimalField(
+        source="shop.free_delivery_above", max_digits=10, decimal_places=2, allow_null=True
+    )
+    min_order_amount = serializers.DecimalField(
+        source="shop.min_order_amount", max_digits=10, decimal_places=2
+    )
     is_accepting_orders = serializers.BooleanField()
     avg_prep_minutes = serializers.IntegerField(source="shop.avg_prep_minutes")
     rating_avg = serializers.DecimalField(source="shop.rating_avg", max_digits=2, decimal_places=1)

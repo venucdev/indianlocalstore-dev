@@ -10,7 +10,6 @@ import { Icon } from "~/components/ui/Icon";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
 import { useOrders, type Order } from "~/features/orders/orders-context";
-import { findShop } from "~/features/shops/sample-data";
 
 const DELIVERY_STEPS: OrderStatus[] = ["pending", "accepted", "preparing", "out_for_delivery", "delivered"];
 const PICKUP_STEPS: OrderStatus[] = ["pending", "accepted", "preparing", "ready_for_pickup", "delivered"];
@@ -62,14 +61,13 @@ export default function OrderDetail({ params }: Route.ComponentProps) {
     );
   }
 
-  const shop = findShop(order.shopSlug);
   const steps = buildSteps(order);
   const canCancel = order.status === "pending";
 
   return (
     <div className="page page--medium">
       <title>{`Order ${order.number} · IndianLocalStore`}</title>
-      <PageHeader title={order.number} subtitle={shop?.name} fallbackTo="/orders" />
+      <PageHeader title={order.number} subtitle={order.shopName} fallbackTo="/orders" />
 
       <section className="order-status">
         <OrderStatusChip status={order.status} />
@@ -138,7 +136,7 @@ export default function OrderDetail({ params }: Route.ComponentProps) {
           </li>
           <li>
             <Icon name={order.fulfillment === "delivery" ? "two_wheeler" : "shopping_bag"} />
-            {order.fulfillment === "delivery" ? order.address : `Pickup from ${shop?.address}`}
+            {order.fulfillment === "delivery" ? order.address : `Pickup from ${order.shopAddress ?? "the shop"}`}
           </li>
           {order.note && (
             <li>
@@ -146,10 +144,10 @@ export default function OrderDetail({ params }: Route.ComponentProps) {
               {order.note}
             </li>
           )}
-          {shop && (
+          {order.shopPhone && (
             <li>
               <Icon name="call" />
-              <a href={`tel:${shop.phone.replace(/\s/g, "")}`}>Call {shop.name}</a>
+              <a href={`tel:${order.shopPhone.replace(/\s/g, "")}`}>Call {order.shopName ?? "the shop"}</a>
             </li>
           )}
         </ul>

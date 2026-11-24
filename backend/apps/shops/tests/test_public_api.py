@@ -50,7 +50,8 @@ class TestNearby:
 
         assert set(row) == {
             "id", "slug", "name", "locality", "primary_category", "distance_km", "can_deliver",
-            "offers_pickup", "is_accepting_orders", "avg_prep_minutes", "rating_avg",
+            "offers_pickup", "delivery_fee", "free_delivery_above", "min_order_amount",
+            "is_accepting_orders", "avg_prep_minutes", "rating_avg",
             "rating_count", "logo",
         }  # fmt: skip
         assert row["distance_km"] == pytest.approx(0.5, abs=0.1)

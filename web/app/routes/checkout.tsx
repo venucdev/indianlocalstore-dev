@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { data, useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 
 import { formatINR } from "@ils/shared";
 
-import type { Route } from "./+types/checkout";
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
+import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { OptionCard } from "~/components/ui/OptionCard";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { SegmentedButton } from "~/components/ui/SegmentedButton";
@@ -16,25 +16,34 @@ import { formatAddress } from "~/features/account/addresses/format";
 import { useAddresses } from "~/features/account/addresses/queries";
 import { useCart } from "~/features/cart/cart-context";
 import { useOrders, type Fulfillment, type PaymentMethod } from "~/features/orders/orders-context";
-import { findShop } from "~/features/shops/sample-data";
-import { useShop, type ShopView } from "~/features/shops/shop-view";
+import { useShop } from "~/features/shops/queries";
+import type { ShopView } from "~/features/shops/shop-view";
 
-export function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const shop = findShop(params.shopSlug);
-  if (!shop) {
-    throw data("Shop not found", { status: 404 });
+export default function Checkout() {
+  const { shopSlug } = useParams();
+  const shop = useShop(shopSlug);
+
+  if (shop.isPending) return <LoadingScreen />;
+  if (shop.isError) {
+    return (
+      <div className="page page--medium">
+        <title>Checkout · IndianLocalStore</title>
+        <PageHeader title="Checkout" fallbackTo="/cart" />
+        <EmptyState
+          icon="storefront"
+          title="We couldn't load this shop"
+          body="It may have closed, or the connection dropped."
+          action={<ButtonLink to="/cart">Back to cart</ButtonLink>}
+        />
+      </div>
+    );
   }
-  return { shop };
-}
-
-export default function Checkout({ loaderData }: Route.ComponentProps) {
-  const shop = useShop(loaderData.shop.slug);
-  return shop ? <CheckoutPage shop={shop} /> : null;
+  return <CheckoutPage shop={shop.data} />;
 }
 
 function CheckoutPage({ shop }: { shop: ShopView }) {
   const navigate = useNavigate();
-  const { groups, clearShop } = useCart();
+  const { groups, clearShop, loading: cartLoading } = useCart();
   const { placeOrder } = useOrders();
 
   const group = groups.find((g) => g.shop.slug === shop.slug);
@@ -50,6 +59,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   if (!group) {
     // The cart is cleared the moment the order is placed; render nothing while we navigate away.
     if (placing) return null;
+    if (cartLoading) return <LoadingScreen />;
     return (
       <div className="page page--medium">
         <title>Checkout · IndianLocalStore</title>
@@ -76,7 +86,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   const nextPath = encodeURIComponent(`/checkout/${shop.slug}`);
 
   const blocker = !shop.isOpen
-    ? `${shop.name} is closed. It opens at ${shop.opensAt}.`
+    ? `${shop.name} is closed right now.`
     : !group.meetsMinimum
       ? `The minimum order is ${formatINR(shop.minOrder)}.`
       : addressProblem;
@@ -89,12 +99,15 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
     // TODO(T-5.9): call POST /orders/checkout/ and open Razorpay for online payments.
     const order = placeOrder({
       shopSlug: shop.slug,
+      shopName: shop.name,
+      shopPhone: shop.phone,
+      shopAddress: shop.address,
       fulfillment,
       paymentMethod,
       items: group.lines.map((line) => ({
-        name: line.product.name,
-        variantName: line.variant.name,
-        unitPrice: line.variant.price,
+        name: line.productName,
+        variantName: line.variantName,
+        unitPrice: line.price,
         quantity: line.quantity,
       })),
       subtotal: group.subtotal,
@@ -123,10 +136,16 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
             onChange={setFulfillment}
             options={[
               { value: "delivery", label: "Delivery", icon: "two_wheeler", disabled: !shop.canDeliver },
-              { value: "pickup", label: "Pickup", icon: "shopping_bag" },
+              { value: "pickup", label: "Pickup", icon: "shopping_bag", disabled: !shop.offersPickup },
             ]}
           />
-          {!shop.canDeliver && <p className="form-message">This shop only offers pickup.</p>}
+          {!shop.canDeliver && (
+            <p className="form-message">
+              {shop.offersDelivery
+                ? "You're outside this shop's delivery area, so pickup is the only option."
+                : "This shop only offers pickup."}
+            </p>
+          )}
           {fulfillment === "pickup" && (
             <p className="notice">
               <Icon name="location_on" />
@@ -232,7 +251,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
             {group.lines.map((line) => (
               <li key={line.variantId}>
                 <span>
-                  {line.quantity} × {line.product.name} ({line.variant.name})
+                  {line.quantity} × {line.productName} ({line.variantName})
                 </span>
                 <span>{formatINR(line.lineTotal)}</span>
               </li>

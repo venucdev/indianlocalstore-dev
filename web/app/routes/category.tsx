@@ -1,19 +1,19 @@
 import { useParams } from "react-router";
 
-import { ButtonLink } from "~/components/ui/Button";
+import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { useCategories } from "~/features/catalog/categories";
-import { listingFor, sampleProducts } from "~/features/catalog/sample-catalog";
-import { ProductCard } from "~/features/products/ProductCard";
 import { ShopCard } from "~/features/shops/ShopCard";
-import { useShops } from "~/features/shops/shop-view";
+import { useNearbyShops } from "~/features/shops/queries";
+
+const CATEGORY_RADIUS_KM = 10;
 
 export default function Category() {
   const { slug } = useParams();
   const categories = useCategories();
-  const allShops = useShops();
+  const nearby = useNearbyShops(CATEGORY_RADIUS_KM, slug);
 
   if (categories.isPending) return <LoadingScreen />;
 
@@ -33,8 +33,7 @@ export default function Category() {
     );
   }
 
-  const shops = allShops.filter((shop) => shop.categorySlug === category.slug && shop.distanceKm <= 10);
-  const products = sampleProducts.filter((product) => product.categorySlug === category.slug);
+  const shops = nearby.data ?? [];
   const includes = category.children.map((child) => child.name).join(" · ");
 
   return (
@@ -42,32 +41,32 @@ export default function Category() {
       <title>{`${category.name} · IndianLocalStore`}</title>
       <PageHeader title={category.name} subtitle={includes || undefined} fallbackTo="/categories" />
 
-      {shops.length === 0 ? (
+      {nearby.isPending ? (
+        <p className="form-message" role="status">
+          Finding {category.name.toLowerCase()} shops near you…
+        </p>
+      ) : nearby.isError ? (
+        <EmptyState
+          icon="info"
+          title="We couldn't load shops"
+          body="Check your connection and try again."
+          action={<Button onClick={() => nearby.refetch()}>Try again</Button>}
+        />
+      ) : shops.length === 0 ? (
         <EmptyState
           icon={category.icon}
-          title={`No ${category.name.toLowerCase()} shops yet`}
+          title={`No ${category.name.toLowerCase()} shops nearby yet`}
           body="We're adding local shops every week. Check back soon."
         />
       ) : (
-        <>
-          <section className="section">
-            <h2 className="section__title">Shops</h2>
-            <div className="shop-grid">
-              {shops.map((shop) => (
-                <ShopCard key={shop.slug} shop={shop} />
-              ))}
-            </div>
-          </section>
-
-          <section className="section">
-            <h2 className="section__title">Popular products</h2>
-            <div className="product-grid">
-              {products.map((product) => (
-                <ProductCard key={product.id} listing={listingFor(product)} />
-              ))}
-            </div>
-          </section>
-        </>
+        <section className="section">
+          <h2 className="section__title">Shops</h2>
+          <div className="shop-grid">
+            {shops.map((shop) => (
+              <ShopCard key={shop.slug} shop={shop} />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

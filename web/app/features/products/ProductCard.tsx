@@ -5,9 +5,8 @@ import { formatINR } from "@ils/shared";
 
 import { Icon } from "~/components/ui/Icon";
 import { QuantityControl } from "~/components/ui/Stepper";
-import { useCart } from "~/features/cart/cart-context";
-import { discountPercent, type Listing } from "~/features/catalog/sample-catalog";
-import { findShop } from "~/features/shops/sample-data";
+import { toCartVariant, useCart } from "~/features/cart/cart-context";
+import type { Listing } from "~/features/catalog/products";
 import { toneClassName } from "~/lib/tone";
 
 interface ProductCardProps {
@@ -15,46 +14,58 @@ interface ProductCardProps {
   showShop?: boolean;
 }
 
-export function ProductCard({ listing: { product, variant }, showShop = true }: ProductCardProps) {
+export function ProductCard({ listing, showShop = true }: ProductCardProps) {
   const { quantityOf, setQuantity } = useCart();
-  const discount = discountPercent(variant);
-  const shop = findShop(product.shopSlug);
-  const soldOut = variant.stock === 0;
+  const { variant, shop } = listing;
+  const hasSizes = listing.variantCount > 1;
+  const href = `/products/${listing.productId}`;
 
   return (
-    <article className={clsx("product-card", toneClassName(product.tone))}>
+    <article className={clsx("product-card", toneClassName(listing.tone))}>
       <div className="product-card__media">
-        {discount > 0 && <span className="product-card__discount">{discount}% OFF</span>}
-        <Icon name={product.icon} />
+        {variant.discountPercent > 0 && <span className="product-card__discount">{variant.discountPercent}% OFF</span>}
+        <Icon name={listing.icon} />
       </div>
 
       <div className="product-card__body">
-        <span className="product-card__variant">{variant.name}</span>
+        <span className="product-card__variant">{hasSizes ? `${listing.variantCount} sizes` : variant.name}</span>
         <h3 className="product-card__name">
-          <Link to={`/products/${product.id}`} className="product-card__link">
-            {product.name}
+          <Link to={href} className="product-card__link">
+            {listing.name}
           </Link>
         </h3>
-        {showShop && shop && <span className="product-card__shop">{shop.name}</span>}
+        {showShop && <span className="product-card__shop">{shop.name}</span>}
 
         <div className="product-card__footer">
           <div className="product-card__price">
-            <span className="product-card__sale">{formatINR(variant.price)}</span>
-            {discount > 0 && (
+            {hasSizes && <span className="product-card__from">From</span>}
+            <span className="product-card__sale">{formatINR(hasSizes ? listing.priceFrom : variant.price)}</span>
+            {!hasSizes && variant.discountPercent > 0 && (
               <span className="product-card__mrp">
                 <span className="visually-hidden">was </span>
                 {formatINR(variant.mrp)}
               </span>
             )}
           </div>
-          {soldOut || !shop?.isOpen ? (
-            <span className="product-card__unavailable">{soldOut ? "Sold out" : "Closed"}</span>
+          {!variant.inStock && !hasSizes ? (
+            <span className="product-card__unavailable">Sold out</span>
+          ) : !shop.isOpen ? (
+            <span className="product-card__unavailable">Closed</span>
+          ) : hasSizes ? (
+            <Link to={href} className="product-card__choose">
+              Choose
+            </Link>
           ) : (
             <QuantityControl
               quantity={quantityOf(variant.id)}
-              label={`${product.name} ${variant.name}`}
-              max={variant.stock}
-              onChange={(quantity) => setQuantity(variant.id, quantity)}
+              label={`${listing.name} ${variant.name}`}
+              max={variant.maxQuantity}
+              onChange={(quantity) =>
+                setQuantity(
+                  toCartVariant({ id: listing.productId, name: listing.name, shopSlug: shop.slug }, variant),
+                  quantity,
+                )
+              }
             />
           )}
         </div>

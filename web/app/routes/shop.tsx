@@ -1,46 +1,71 @@
 import clsx from "clsx";
 import { useState } from "react";
-import { data } from "react-router";
+import { useParams } from "react-router";
 
 import { formatDistance, formatINR } from "@ils/shared";
 
-import type { Route } from "./+types/shop";
+import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
 import { IconButton } from "~/components/ui/IconButton";
+import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { CartBar } from "~/features/cart/CartBar";
-import { listingFor, sampleProducts } from "~/features/catalog/sample-catalog";
+import { useShopProducts } from "~/features/catalog/queries";
 import { ProductCard } from "~/features/products/ProductCard";
-import { findShop } from "~/features/shops/sample-data";
-import { useShop, type ShopView } from "~/features/shops/shop-view";
+import { useShop } from "~/features/shops/queries";
+import type { ShopView } from "~/features/shops/shop-view";
+import { ApiError } from "~/lib/api-client";
 import { toneClassName } from "~/lib/tone";
+import { useDebouncedValue } from "~/lib/use-debounced-value";
 
-export function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const shop = findShop(params.slug);
-  if (!shop) {
-    throw data("Shop not found", { status: 404 });
+export default function Shop() {
+  const { slug } = useParams();
+  const shop = useShop(slug);
+
+  if (shop.isPending) return <LoadingScreen />;
+
+  if (shop.isError) {
+    const missing = shop.error instanceof ApiError && shop.error.status === 404;
+    return (
+      <div className="page">
+        <title>{missing ? "Shop not found · IndianLocalStore" : "Shop · IndianLocalStore"}</title>
+        <PageHeader title="Shop" fallbackTo="/nearby" />
+        <EmptyState
+          icon="storefront"
+          title={missing ? "We couldn't find that shop" : "We couldn't load this shop"}
+          body={
+            missing
+              ? "The link may be old, or the shop may have closed."
+              : "Check your connection and try again."
+          }
+          action={
+            missing ? (
+              <ButtonLink to="/nearby">Browse nearby shops</ButtonLink>
+            ) : (
+              <Button onClick={() => shop.refetch()}>Try again</Button>
+            )
+          }
+        />
+      </div>
+    );
   }
-  return { shop };
-}
 
-export default function Shop({ loaderData }: Route.ComponentProps) {
-  const shop = useShop(loaderData.shop.slug);
-  return shop ? <ShopPage shop={shop} /> : null;
+  return <ShopPage shop={shop.data} />;
 }
 
 function ShopPage({ shop }: { shop: ShopView }) {
   const [search, setSearch] = useState("");
-
-  const products = sampleProducts.filter((product) => product.shopSlug === shop.slug);
-  const needle = search.trim().toLowerCase();
-  const visible = needle ? products.filter((product) => product.name.toLowerCase().includes(needle)) : products;
+  const text = useDebouncedValue(search.trim());
+  const products = useShopProducts({ slug: shop.slug, name: shop.name, isOpen: shop.isOpen }, text);
 
   const deliveryNote = !shop.canDeliver
     ? "Pickup only"
     : shop.deliveryFee === 0
       ? "Free delivery"
       : `${formatINR(shop.deliveryFee)} delivery`;
+
+  const listings = products.data?.listings ?? [];
 
   return (
     <div className="page">
@@ -57,14 +82,14 @@ function ShopPage({ shop }: { shop: ShopView }) {
           </span>
           <div>
             <h2 className="shop-hero__name">{shop.name}</h2>
-            <p className="shop-hero__tagline">{shop.tagline}</p>
+            <p className="shop-hero__tagline">{[shop.categoryName, shop.locality].filter(Boolean).join(" · ")}</p>
           </div>
         </div>
 
         <ul className="shop-hero__facts" role="list">
           <li>
             <Icon name={shop.isOpen ? "schedule" : "bedtime"} />
-            {shop.isOpen ? `Open · ${shop.hours}` : `Closed · opens at ${shop.opensAt}`}
+            {shop.isOpen ? (shop.hours ? `Open · ${shop.hours}` : "Open now") : "Closed right now"}
           </li>
           <li>
             <Icon name="near_me" />
@@ -86,7 +111,8 @@ function ShopPage({ shop }: { shop: ShopView }) {
       {!shop.isOpen && (
         <p className="notice notice--warning" role="status">
           <Icon name="bedtime" />
-          This shop is closed right now. You can browse, and order when it opens at {shop.opensAt}.
+          This shop is closed right now. You can browse, and order when it opens
+          {shop.hours ? ` (today ${shop.hours})` : ""}.
         </p>
       )}
 
@@ -94,7 +120,7 @@ function ShopPage({ shop }: { shop: ShopView }) {
         <h2 className="section__title" id="about-heading">
           About
         </h2>
-        <p className="prose">{shop.description}</p>
+        {shop.description && <p className="prose">{shop.description}</p>}
         <ul className="detail-list" role="list">
           <li>
             <Icon name="location_on" />
@@ -135,22 +161,44 @@ function ShopPage({ shop }: { shop: ShopView }) {
             placeholder={`Search in ${shop.name}`}
             aria-label={`Search in ${shop.name}`}
           />
-          {search && (
-            <IconButton icon="close" label="Clear search" onClick={() => setSearch("")} />
-          )}
+          {search && <IconButton icon="close" label="Clear search" onClick={() => setSearch("")} />}
         </div>
 
-        {visible.length > 0 ? (
-          <div className="product-grid">
-            {visible.map((product) => (
-              <ProductCard key={product.id} listing={listingFor(product)} showShop={false} />
-            ))}
-          </div>
+        {products.isError ? (
+          <p className="notice notice--warning" role="alert">
+            <Icon name="info" />
+            We couldn't load the products.
+            <Button variant="text" onClick={() => products.refetch()}>
+              Try again
+            </Button>
+          </p>
+        ) : products.isPending ? (
+          <p className="form-message" role="status">
+            Loading products…
+          </p>
+        ) : listings.length > 0 ? (
+          <>
+            <div className="product-grid">
+              {listings.map((listing) => (
+                <ProductCard key={listing.productId} listing={listing} showShop={false} />
+              ))}
+            </div>
+            {products.hasNextPage && (
+              <Button
+                variant="tonal"
+                block
+                loading={products.isFetchingNextPage}
+                onClick={() => products.fetchNextPage()}
+              >
+                Show more
+              </Button>
+            )}
+          </>
         ) : (
           <EmptyState
             icon="search"
             title="No products found"
-            body={products.length === 0 ? "This shop hasn't added products yet." : "Try a different word."}
+            body={text ? "Try a different word." : "This shop hasn't added products yet."}
           />
         )}
       </section>

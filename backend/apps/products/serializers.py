@@ -200,6 +200,8 @@ class PublicProductCardSerializer(serializers.ModelSerializer):
     price_from = serializers.SerializerMethodField()
     max_discount_percent = serializers.SerializerMethodField()
     in_stock = serializers.SerializerMethodField()
+    variant_count = serializers.SerializerMethodField()
+    default_variant = serializers.SerializerMethodField()
     # TODO(T-2.3): the first product image once uploads exist.
     image = serializers.SerializerMethodField()
 
@@ -214,6 +216,8 @@ class PublicProductCardSerializer(serializers.ModelSerializer):
             "price_from",
             "max_discount_percent",
             "in_stock",
+            "variant_count",
+            "default_variant",
             "image",
         ]
         read_only_fields = fields
@@ -228,6 +232,15 @@ class PublicProductCardSerializer(serializers.ModelSerializer):
 
     def get_in_stock(self, product: Product) -> bool:
         return any(variant.stock_quantity > 0 for variant in product.variants.all())
+
+    def get_variant_count(self, product: Product) -> int:
+        return len(product.variants.all())
+
+    def get_default_variant(self, product: Product) -> dict:
+        """The size a card offers for quick add: the first one in stock, else the first."""
+        variants = list(product.variants.all())
+        chosen = next((v for v in variants if v.stock_quantity > 0), variants[0])
+        return PublicVariantSerializer(chosen).data
 
     def get_image(self, product: Product) -> None:
         return None

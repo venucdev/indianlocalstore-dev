@@ -2,10 +2,10 @@ import clsx from "clsx";
 import { Link } from "react-router";
 
 import { Icon } from "~/components/ui/Icon";
-import type { SamplePromo } from "~/features/shops/sample-data";
+import type { Promo } from "./promos";
 import { toneClassName } from "~/lib/tone";
 
-export function PromoBanner({ promo }: { promo: SamplePromo }) {
+export function PromoBanner({ promo }: { promo: Promo }) {
   return (
     <Link to={promo.to} className={clsx("promo-banner", toneClassName(promo.tone))}>
       <span className="promo-banner__art">

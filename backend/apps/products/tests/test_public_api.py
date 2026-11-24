@@ -350,3 +350,32 @@ class TestDeals:
 
         with django_assert_max_num_queries(3):  # shops, deals with their product and shop
             self.deals(api_client)
+
+
+class TestCardQuickAdd:
+    def test_a_card_offers_the_first_size_in_stock(self, api_client):
+        shop = ShopFactory()
+        item = ProductFactory(shop=shop)
+        VariantFactory(
+            product=item, name="500 g", price=Decimal("50"), stock_quantity=0, sort_order=0
+        )
+        VariantFactory(
+            product=item, name="1 kg", price=Decimal("90"), stock_quantity=4, sort_order=1
+        )
+
+        [card] = api_client.get(reverse("shop-products", args=[shop.slug])).json()["results"]
+
+        assert card["variant_count"] == 2
+        assert card["default_variant"]["name"] == "1 kg"
+        assert card["default_variant"]["stock_left"] == 4
+
+    def test_when_everything_is_sold_out_the_first_size_is_shown(self, api_client):
+        shop = ShopFactory()
+        item = ProductFactory(shop=shop)
+        VariantFactory(product=item, name="a", stock_quantity=0, sort_order=0)
+        VariantFactory(product=item, name="b", stock_quantity=0, sort_order=1)
+
+        [card] = api_client.get(reverse("shop-products", args=[shop.slug])).json()["results"]
+
+        assert card["default_variant"]["name"] == "a"
+        assert card["default_variant"]["in_stock"] is False

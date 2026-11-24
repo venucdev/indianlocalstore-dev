@@ -5,10 +5,10 @@ import { formatDistance } from "@ils/shared";
 
 import { Icon } from "~/components/ui/Icon";
 import { toneClassName } from "~/lib/tone";
-import type { ShopView } from "./shop-view";
+import type { ShopSummary } from "./shop-view";
 
 interface ShopCardProps {
-  shop: ShopView;
+  shop: ShopSummary;
 }
 
 export function ShopCard({ shop }: ShopCardProps) {
@@ -36,10 +36,7 @@ export function ShopCard({ shop }: ShopCardProps) {
 
         {!shop.isOpen && (
           <span className="shop-card__closed">
-            <span>
-              Closed now
-              {shop.opensAt && <small>Opens at {shop.opensAt}</small>}
-            </span>
+            <span>Closed now</span>
           </span>
         )}
 
@@ -50,9 +47,7 @@ export function ShopCard({ shop }: ShopCardProps) {
 
       <div className="shop-card__body">
         <h3 className="shop-card__name">{shop.name}</h3>
-        <p className="shop-card__tagline">
-          {shop.tagline} · {shop.locality}
-        </p>
+        <p className="shop-card__tagline">{[shop.categoryName, shop.locality].filter(Boolean).join(" · ")}</p>
 
         <div className="shop-card__meta">
           <span className="shop-card__meta-item">

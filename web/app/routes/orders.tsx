@@ -10,7 +10,6 @@ import { PageHeader } from "~/components/ui/PageHeader";
 import { SegmentedButton } from "~/components/ui/SegmentedButton";
 import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
 import { useOrders, type Order } from "~/features/orders/orders-context";
-import { findShop } from "~/features/shops/sample-data";
 
 type Tab = "active" | "past";
 
@@ -57,14 +56,13 @@ export default function Orders() {
 }
 
 function OrderCard({ order }: { order: Order }) {
-  const shop = findShop(order.shopSlug);
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const summary = order.items.map((item) => item.name).join(", ");
 
   return (
     <Link to={`/orders/${order.id}`} className="order-card">
       <div className="order-card__head">
-        <span className="order-card__shop">{shop?.name ?? "Shop"}</span>
+        <span className="order-card__shop">{order.shopName ?? "Shop"}</span>
         <OrderStatusChip status={order.status} />
       </div>
       <p className="order-card__summary">{summary}</p>

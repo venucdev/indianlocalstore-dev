@@ -1,46 +1,69 @@
 import clsx from "clsx";
 import { useState } from "react";
-import { Link, data } from "react-router";
+import { Link, useParams } from "react-router";
 
 import { formatINR } from "@ils/shared";
 
-import type { Route } from "./+types/product";
+import { Button, ButtonLink } from "~/components/ui/Button";
+import { EmptyState } from "~/components/ui/EmptyState";
 import { FilterChip } from "~/components/ui/Chip";
 import { Icon } from "~/components/ui/Icon";
+import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { QuantityControl } from "~/components/ui/Stepper";
 import { CartBar } from "~/features/cart/CartBar";
-import { useCart } from "~/features/cart/cart-context";
-import { discountPercent, findProduct, listingFor, sampleProducts } from "~/features/catalog/sample-catalog";
+import { toCartVariant, useCart } from "~/features/cart/cart-context";
+import type { ProductPage } from "~/features/catalog/products";
+import { useProduct, useShopProducts } from "~/features/catalog/queries";
 import { ProductCard } from "~/features/products/ProductCard";
-import { findShop } from "~/features/shops/sample-data";
-import { toneClassName } from "~/lib/tone";
+import { ApiError } from "~/lib/api-client";
+import { toneClassName, toneForKey } from "~/lib/tone";
 
-export function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const product = findProduct(params.id);
-  const shop = product && findShop(product.shopSlug);
-  if (!product || !shop) {
-    throw data("Product not found", { status: 404 });
+export default function Product() {
+  const { id } = useParams();
+  const product = useProduct(id);
+
+  if (product.isPending) return <LoadingScreen />;
+
+  if (product.isError) {
+    const missing = product.error instanceof ApiError && product.error.status === 404;
+    return (
+      <div className="page">
+        <title>{missing ? "Product not found · IndianLocalStore" : "Product · IndianLocalStore"}</title>
+        <PageHeader title="Product" fallbackTo="/nearby" />
+        <EmptyState
+          icon="inventory_2"
+          title={missing ? "We couldn't find that product" : "We couldn't load this product"}
+          body={
+            missing
+              ? "The shop may have stopped selling it, or the link may be old."
+              : "Check your connection and try again."
+          }
+          action={
+            missing ? (
+              <ButtonLink to="/nearby">Browse nearby shops</ButtonLink>
+            ) : (
+              <Button onClick={() => product.refetch()}>Try again</Button>
+            )
+          }
+        />
+      </div>
+    );
   }
-  return { product, shop };
-}
 
-const LOW_STOCK_LIMIT = 10;
-
-export default function Product({ loaderData }: Route.ComponentProps) {
   // Keyed so the chosen size resets when moving to another product.
-  return <ProductView key={loaderData.product.id} {...loaderData} />;
+  return <ProductView key={product.data.id} product={product.data} />;
 }
 
-function ProductView({ product, shop }: Route.ComponentProps["loaderData"]) {
+function ProductView({ product }: { product: ProductPage }) {
   const { quantityOf, setQuantity } = useCart();
-  const [variantId, setVariantId] = useState(product.variants[0].id);
+  const { shop } = product;
+  const firstAvailable = product.variants.find((v) => v.inStock) ?? product.variants[0];
+  const [variantId, setVariantId] = useState(firstAvailable.id);
 
-  const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
-  const discount = discountPercent(variant);
-  const soldOut = variant.stock === 0;
-  const lowStock = !soldOut && variant.stock <= LOW_STOCK_LIMIT;
-  const related = sampleProducts.filter((p) => p.shopSlug === shop.slug && p.id !== product.id).slice(0, 6);
+  const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
+  const discount = variant.discountPercent;
+  const soldOut = !variant.inStock;
 
   return (
     <div className="page">
@@ -79,7 +102,7 @@ function ProductView({ product, shop }: Route.ComponentProps["loaderData"]) {
                     key={option.id}
                     label={`${option.name} · ${formatINR(option.price)}`}
                     selected={option.id === variant.id}
-                    disabled={option.stock === 0}
+                    disabled={!option.inStock}
                     onClick={() => setVariantId(option.id)}
                   />
                 ))}
@@ -87,10 +110,10 @@ function ProductView({ product, shop }: Route.ComponentProps["loaderData"]) {
             </div>
           )}
 
-          {lowStock && (
+          {variant.stockLeft !== null && (
             <p className="notice notice--warning" role="status">
               <Icon name="info" />
-              Only {variant.stock} left in stock
+              Only {variant.stockLeft} left in stock
             </p>
           )}
 
@@ -103,22 +126,24 @@ function ProductView({ product, shop }: Route.ComponentProps["loaderData"]) {
             ) : !shop.isOpen ? (
               <p className="notice notice--warning" role="status">
                 <Icon name="bedtime" />
-                {shop.name} is closed. Opens at {shop.opensAt}.
+                {shop.name} is closed right now.
               </p>
             ) : (
               <QuantityControl
                 size="large"
                 quantity={quantityOf(variant.id)}
                 label={`${product.name} ${variant.name}`}
-                max={variant.stock}
-                onChange={(quantity) => setQuantity(variant.id, quantity)}
+                max={variant.maxQuantity}
+                onChange={(quantity) =>
+                  setQuantity(toCartVariant({ id: product.id, name: product.name, shopSlug: shop.slug }, variant), quantity)
+                }
               />
             )}
           </div>
 
           <Link to={`/shops/${shop.slug}`} className="shop-chip">
-            <span className={clsx("shop-chip__logo", toneClassName(shop.tone))}>
-              <Icon name={shop.icon} filled />
+            <span className={clsx("shop-chip__logo", toneClassName(toneForKey(shop.slug)))}>
+              <Icon name="storefront" filled />
             </span>
             <span className="shop-chip__text">
               <span className="shop-chip__label">Sold by</span>
@@ -127,25 +152,37 @@ function ProductView({ product, shop }: Route.ComponentProps["loaderData"]) {
             <Icon name="arrow_forward" />
           </Link>
 
-          <section className="stack stack--tight">
-            <h3 className="label-large">About this product</h3>
-            <p className="prose">{product.description}</p>
-          </section>
+          {product.description && (
+            <section className="stack stack--tight">
+              <h3 className="label-large">About this product</h3>
+              <p className="prose">{product.description}</p>
+            </section>
+          )}
         </div>
       </div>
 
-      {related.length > 0 && (
-        <section className="section">
-          <h2 className="section__title">More from {shop.name}</h2>
-          <div className="scroller scroller--cards">
-            {related.map((item) => (
-              <ProductCard key={item.id} listing={listingFor(item)} showShop={false} />
-            ))}
-          </div>
-        </section>
-      )}
-
+      <MoreFromShop product={product} />
       <CartBar shopSlug={shop.slug} />
     </div>
+  );
+}
+
+const MORE_COUNT = 6;
+
+function MoreFromShop({ product }: { product: ProductPage }) {
+  const { shop } = product;
+  const products = useShopProducts(shop, "");
+  const others = (products.data?.listings ?? []).filter((item) => item.productId !== product.id).slice(0, MORE_COUNT);
+  if (others.length === 0) return null;
+
+  return (
+    <section className="section">
+      <h2 className="section__title">More from {shop.name}</h2>
+      <div className="scroller scroller--cards">
+        {others.map((item) => (
+          <ProductCard key={item.productId} listing={item} showShop={false} />
+        ))}
+      </div>
+    </section>
   );
 }

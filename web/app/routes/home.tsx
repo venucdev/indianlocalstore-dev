@@ -10,18 +10,19 @@ import { Hero } from "~/features/home/Hero";
 import { PromoBanner } from "~/features/home/PromoBanner";
 import { ProductCard } from "~/features/products/ProductCard";
 import { toneForIndex, useCategories } from "~/features/catalog/categories";
-import { discountPercent, topDeals } from "~/features/catalog/sample-catalog";
+import { useDeals } from "~/features/catalog/queries";
 import { useLocationContext } from "~/features/location/location-context";
 import { ShopCard } from "~/features/shops/ShopCard";
-import { useShops, type ShopView } from "~/features/shops/shop-view";
-import { samplePromos } from "~/features/shops/sample-data";
+import { useNearbyShops } from "~/features/shops/queries";
+import type { ShopSummary } from "~/features/shops/shop-view";
+import { promos } from "~/features/home/promos";
 
 const SEARCH_RADIUS_KM = 5;
 const HOME_CATEGORY_COUNT = 8;
 
 type ShopFilter = "open" | "free-delivery" | "top-rated";
 
-const SHOP_FILTERS: { id: ShopFilter; label: string; matches: (shop: ShopView) => boolean }[] = [
+const SHOP_FILTERS: { id: ShopFilter; label: string; matches: (shop: ShopSummary) => boolean }[] = [
   { id: "open", label: "Open now", matches: (shop) => shop.isOpen },
   { id: "free-delivery", label: "Free delivery", matches: (shop) => shop.canDeliver && shop.deliveryFee === 0 },
   { id: "top-rated", label: "Rated 4.5+", matches: (shop) => (shop.rating ?? 0) >= 4.5 },
@@ -35,7 +36,8 @@ export default function Home() {
   const categories = useCategories();
   const homeCategories = (categories.data ?? []).slice(0, HOME_CATEGORY_COUNT);
   const selectedCategory = homeCategories.find((category) => category.slug === categorySlug);
-  const nearbyShops = useShops().filter((shop) => shop.distanceKm <= SEARCH_RADIUS_KM);
+  const nearby = useNearbyShops(SEARCH_RADIUS_KM);
+  const nearbyShops = nearby.data ?? [];
   const shops = nearbyShops
     .filter((shop) => !selectedCategory || shop.categorySlug === selectedCategory.slug)
     .filter((shop) =>
@@ -45,8 +47,9 @@ export default function Home() {
   const openShops = nearbyShops.filter((shop) => shop.isOpen);
   const deliveryMinutes = openShops.filter((shop) => shop.canDeliver).map((shop) => shop.prepMinutes);
   const fastestMinutes = deliveryMinutes.length > 0 ? Math.min(...deliveryMinutes) : null;
-  const deals = topDeals(8);
-  const bestDiscount = Math.max(...deals.map(({ variant }) => discountPercent(variant)));
+  const deals = useDeals();
+  const dealListings = deals.data ?? [];
+  const bestDiscount = Math.max(0, ...dealListings.map(({ variant }) => variant.discountPercent));
 
   function toggleFilter(id: ShopFilter) {
     setActiveFilters((current) =>
@@ -101,7 +104,7 @@ export default function Home() {
       </section>
 
       <div className="scroller scroller--cards promo-row" role="region" aria-label="Offers">
-        {samplePromos.map((promo) => (
+        {promos.map((promo) => (
           <PromoBanner key={promo.id} promo={promo} />
         ))}
       </div>
@@ -131,7 +134,19 @@ export default function Home() {
           ))}
         </div>
 
-        {shops.length > 0 ? (
+        {nearby.isError ? (
+          <p className="notice notice--warning" role="alert">
+            <Icon name="info" />
+            We couldn't load shops near you.
+            <Button variant="text" onClick={() => nearby.refetch()}>
+              Try again
+            </Button>
+          </p>
+        ) : nearby.isPending ? (
+          <p className="form-message" role="status">
+            Finding shops near you…
+          </p>
+        ) : shops.length > 0 ? (
           <div className="shop-grid">
             {shops.map((shop) => (
               <ShopCard key={shop.slug} shop={shop} />
@@ -146,21 +161,23 @@ export default function Home() {
         )}
       </section>
 
-      <section className="section" aria-labelledby="deals-heading">
-        <div className="section__header">
-          <div>
-            <h2 className="section__title" id="deals-heading">
-              Deals near you
-            </h2>
-            <p className="section__subtitle">Save up to {bestDiscount}% at shops nearby</p>
+      {dealListings.length > 0 && (
+        <section className="section" aria-labelledby="deals-heading">
+          <div className="section__header">
+            <div>
+              <h2 className="section__title" id="deals-heading">
+                Deals near you
+              </h2>
+              <p className="section__subtitle">Save up to {bestDiscount}% at shops nearby</p>
+            </div>
           </div>
-        </div>
-        <div className="scroller scroller--cards">
-          {deals.map((listing) => (
-            <ProductCard key={listing.variant.id} listing={listing} />
-          ))}
-        </div>
-      </section>
+          <div className="scroller scroller--cards">
+            {dealListings.map((listing) => (
+              <ProductCard key={listing.variant.id} listing={listing} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
