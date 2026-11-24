@@ -53,7 +53,11 @@ async function send(
       credentials: path.startsWith("/auth/") ? "include" : "same-origin",
     });
   } catch {
-    throw new ApiError(0, "network_error", "We can't reach the server. Check your connection and try again.");
+    throw new ApiError(
+      0,
+      "network_error",
+      "We can't reach the server. Check your connection and try again.",
+    );
   }
 }
 
@@ -113,7 +117,11 @@ export async function api<T = void>(path: string, options: RequestOptions = {}):
     } else if (refreshed === "rejected") {
       sessionLostHandler?.();
     } else {
-      throw new ApiError(503, "server_unavailable", "The server isn't responding right now. Please try again in a moment.");
+      throw new ApiError(
+        503,
+        "server_unavailable",
+        "The server isn't responding right now. Please try again in a moment.",
+      );
     }
   }
 

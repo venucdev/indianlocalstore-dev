@@ -8,7 +8,6 @@ interface AuthHeaderProps {
   subtitle?: string;
 }
 
-/** The brand mark and heading at the top of every sign-in screen. */
 export function AuthHeader({ title, subtitle }: AuthHeaderProps) {
   const theme = useTheme();
 
@@ -31,6 +30,13 @@ export function AuthHeader({ title, subtitle }: AuthHeaderProps) {
 
 const styles = StyleSheet.create({
   wrap: { gap: space[2], marginBottom: space[2] },
-  mark: { width: 56, height: 56, borderRadius: 18, alignItems: "center", justifyContent: "center", marginBottom: space[2] },
+  mark: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: space[2],
+  },
   title: { fontWeight: "700" },
 });

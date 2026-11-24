@@ -29,7 +29,9 @@ export default function OrderDetail() {
         <EmptyState
           icon="receipt_long"
           title={missing ? "We couldn't find that order" : "We couldn't load this order"}
-          body={missing ? "It may belong to another account." : "Check your connection and try again."}
+          body={
+            missing ? "It may belong to another account." : "Check your connection and try again."
+          }
           action={
             missing ? (
               <ButtonLink to="/orders">See your orders</ButtonLink>
@@ -116,7 +118,9 @@ function OrderView({ order }: { order: Order }) {
           </li>
           <li>
             <Icon name={order.fulfillment === "delivery" ? "two_wheeler" : "shopping_bag"} />
-            {order.fulfillment === "delivery" ? order.address : `Pickup from ${order.shopAddress ?? "the shop"}`}
+            {order.fulfillment === "delivery"
+              ? order.address
+              : `Pickup from ${order.shopAddress ?? "the shop"}`}
           </li>
           {order.note && (
             <li>
@@ -127,7 +131,9 @@ function OrderView({ order }: { order: Order }) {
           {order.shopPhone && (
             <li>
               <Icon name="call" />
-              <a href={`tel:${order.shopPhone.replace(/\s/g, "")}`}>Call {order.shopName ?? "the shop"}</a>
+              <a href={`tel:${order.shopPhone.replace(/\s/g, "")}`}>
+                Call {order.shopName ?? "the shop"}
+              </a>
             </li>
           )}
         </ul>
@@ -147,7 +153,9 @@ function OrderView({ order }: { order: Order }) {
             </div>
             {cancel.isError && (
               <p className="form-message form-message--error" role="alert">
-                {cancel.error instanceof ApiError ? cancel.error.message : "We couldn't cancel it. Please try again."}
+                {cancel.error instanceof ApiError
+                  ? cancel.error.message
+                  : "We couldn't cancel it. Please try again."}
               </p>
             )}
           </div>

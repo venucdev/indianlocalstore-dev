@@ -8,8 +8,16 @@
   padding: var(--app-space-5);
   border-radius: var(--md-sys-shape-corner-extra-large-increased);
   background:
-    radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 55%),
-    linear-gradient(135deg, var(--tone-container), color-mix(in srgb, var(--tone-container) 60%, var(--md-sys-color-surface)));
+    radial-gradient(
+      circle at 90% 10%,
+      color-mix(in srgb, var(--tone) 22%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      135deg,
+      var(--tone-container),
+      color-mix(in srgb, var(--tone-container) 60%, var(--md-sys-color-surface))
+    );
   color: var(--on-tone-container);
   overflow: hidden;
 }
@@ -98,12 +106,17 @@
   aspect-ratio: 1.2;
   border-radius: var(--md-sys-shape-corner-extra-large-increased);
   background:
-    radial-gradient(circle at 80% 15%, color-mix(in srgb, var(--tone) 20%, transparent), transparent 55%),
+    radial-gradient(
+      circle at 80% 15%,
+      color-mix(in srgb, var(--tone) 20%, transparent),
+      transparent 55%
+    ),
     var(--tone-container);
   color: var(--on-tone-container);
 }
 
-.product-detail__media .material-symbols-rounded:not(.product-card__discount .material-symbols-rounded) {
+.product-detail__media
+  .material-symbols-rounded:not(.product-card__discount .material-symbols-rounded) {
   font-size: 120px;
 }
 

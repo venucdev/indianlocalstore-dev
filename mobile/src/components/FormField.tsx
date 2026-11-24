@@ -5,18 +5,26 @@ import { Controller, type Control, type FieldPath, type FieldValues } from "reac
 
 import { space } from "~/theme/spacing";
 
-interface FormFieldProps<T extends FieldValues> extends Omit<TextInputProps, "value" | "onChangeText" | "error" | "mode"> {
+interface FormFieldProps<T extends FieldValues> extends Omit<
+  TextInputProps,
+  "value" | "onChangeText" | "error" | "mode"
+> {
   control: Control<T>;
   name: FieldPath<T>;
   label: string;
-  /** A hint shown under the field while it has no error. */
   hint?: string;
-  /** Show a button that reveals what has been typed. For passwords. */
+  /** Adds a show/hide toggle, for passwords. */
   secret?: boolean;
 }
 
-/** An outlined Material 3 text field wired to a react-hook-form field, with its error message below. */
-export function FormField<T extends FieldValues>({ control, name, label, hint, secret = false, ...rest }: FormFieldProps<T>) {
+export function FormField<T extends FieldValues>({
+  control,
+  name,
+  label,
+  hint,
+  secret = false,
+  ...rest
+}: FormFieldProps<T>) {
   const [revealed, setRevealed] = useState(false);
 
   return (

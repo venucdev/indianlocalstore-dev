@@ -10,7 +10,11 @@
   padding-inline: var(--app-space-4);
   border: 1.5px solid var(--md-sys-color-primary);
   border-radius: var(--md-sys-shape-corner-medium);
-  background: color-mix(in srgb, var(--md-sys-color-primary-container) 35%, var(--app-card-container));
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-primary-container) 35%,
+    var(--app-card-container)
+  );
   color: var(--md-sys-color-primary);
   font: var(--md-sys-typescale-emphasized-label-large);
   letter-spacing: 0.04em;

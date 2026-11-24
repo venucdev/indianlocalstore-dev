@@ -25,7 +25,16 @@ export default function Account() {
       <title>Your profile · IndianLocalStore</title>
       <PageHeader title="Your profile" />
 
-      {user ? <ProfileHero name={user.full_name} email={user.email} verified={user.is_verified} seller={user.role === "seller"} /> : <GuestHero ready={status === "anonymous"} />}
+      {user ? (
+        <ProfileHero
+          name={user.full_name}
+          email={user.email}
+          verified={user.is_verified}
+          seller={user.role === "seller"}
+        />
+      ) : (
+        <GuestHero ready={status === "anonymous"} />
+      )}
 
       <QuickLinks signedIn={Boolean(user)} />
       <ShopCard role={user?.role} />
@@ -39,7 +48,17 @@ export default function Account() {
   );
 }
 
-function ProfileHero({ name, email, verified, seller }: { name: string; email: string; verified: boolean; seller: boolean }) {
+function ProfileHero({
+  name,
+  email,
+  verified,
+  seller,
+}: {
+  name: string;
+  email: string;
+  verified: boolean;
+  seller: boolean;
+}) {
   return (
     <section className="profile-hero" aria-label="Your account">
       <span className="profile-hero__avatar" aria-hidden="true">
@@ -123,7 +142,6 @@ function QuickLinks({ signedIn }: { signedIn: boolean }) {
   );
 }
 
-/** For customers, an invitation to sell. For sellers, a shortcut to their shop. */
 function ShopCard({ role }: { role: string | undefined }) {
   const seller = role === "seller";
   const shop = useMyShop();
@@ -154,9 +172,14 @@ function ShopCard({ role }: { role: string | undefined }) {
           Own a shop?
         </h2>
         <p className="shop-promo__body">
-          Put your shop in front of neighbours who are already looking for you. Set up takes a few minutes.
+          Put your shop in front of neighbours who are already looking for you. Set up takes a few
+          minutes.
         </p>
-        <ButtonLink to={role ? "/seller" : "/register?next=%2Fseller"} variant="tonal" icon="arrow_forward">
+        <ButtonLink
+          to={role ? "/seller" : "/register?next=%2Fseller"}
+          variant="tonal"
+          icon="arrow_forward"
+        >
           {seller ? "Finish setting up" : "Start selling"}
         </ButtonLink>
       </div>

@@ -65,7 +65,12 @@ export default function SellerProducts() {
 
       <div className="scroller" role="group" aria-label="Filter products">
         <FilterChip label="All" selected={!lowOnly} onClick={() => showLowOnly(false)} />
-        <FilterChip label="Running low" icon="warning" selected={lowOnly} onClick={() => showLowOnly(true)} />
+        <FilterChip
+          label="Running low"
+          icon="warning"
+          selected={lowOnly}
+          onClick={() => showLowOnly(true)}
+        />
       </div>
 
       {products.isError ? (
@@ -98,7 +103,10 @@ export default function SellerProducts() {
         />
       ) : (
         <>
-          <ul className={clsx("product-rows", products.isPlaceholderData && "product-rows--stale")} role="list">
+          <ul
+            className={clsx("product-rows", products.isPlaceholderData && "product-rows--stale")}
+            role="list"
+          >
             {rows.map((product) => (
               <ProductRow key={product.id} product={product} />
             ))}
@@ -106,7 +114,12 @@ export default function SellerProducts() {
 
           {pages > 1 && (
             <nav className="pager" aria-label="Pages">
-              <Button variant="text" icon="arrow_back" disabled={page === 1} onClick={() => setPage(page - 1)}>
+              <Button
+                variant="text"
+                icon="arrow_back"
+                disabled={page === 1}
+                onClick={() => setPage(page - 1)}
+              >
                 Previous
               </Button>
               <span className="pager__label">
@@ -126,7 +139,8 @@ export default function SellerProducts() {
 function ProductRow({ product }: { product: SellerProduct }) {
   const update = useUpdateProduct(product.id);
   const active = product.variants.filter((variant) => variant.is_active);
-  const lowest = active.length > 0 ? Math.min(...active.map((v) => Number(v.sale_price ?? v.price))) : null;
+  const lowest =
+    active.length > 0 ? Math.min(...active.map((v) => Number(v.sale_price ?? v.price))) : null;
   const units = active.reduce((sum, variant) => sum + variant.stock_quantity, 0);
   const low = lowStockCount(product);
 

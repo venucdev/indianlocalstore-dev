@@ -92,7 +92,13 @@ function AddressCard({ address }: { address: Address }) {
 
       <p className="address-card__recipient">{address.recipient_name}</p>
       <p className="address-card__text">{formatAddress(address)}</p>
-      <p className={hasCoordinates(address) ? "address-card__pin" : "address-card__pin address-card__pin--missing"}>
+      <p
+        className={
+          hasCoordinates(address)
+            ? "address-card__pin"
+            : "address-card__pin address-card__pin--missing"
+        }
+      >
         <Icon name={hasCoordinates(address) ? "check_circle" : "info"} />
         {hasCoordinates(address) ? "Delivery location saved" : "No delivery location yet"}
       </p>
@@ -110,7 +116,11 @@ function AddressCard({ address }: { address: Address }) {
             <Button variant="text" onClick={() => setConfirmingDelete(false)}>
               Keep it
             </Button>
-            <Button variant="tonal" loading={remove.isPending} onClick={() => remove.mutate(address.id)}>
+            <Button
+              variant="tonal"
+              loading={remove.isPending}
+              onClick={() => remove.mutate(address.id)}
+            >
               Yes, delete
             </Button>
           </div>
@@ -121,7 +131,11 @@ function AddressCard({ address }: { address: Address }) {
             Edit
           </ButtonLink>
           {!address.is_default && (
-            <Button variant="text" loading={makeDefault.isPending} onClick={() => makeDefault.mutate(address.id)}>
+            <Button
+              variant="text"
+              loading={makeDefault.isPending}
+              onClick={() => makeDefault.mutate(address.id)}
+            >
               Make default
             </Button>
           )}

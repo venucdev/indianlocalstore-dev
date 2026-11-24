@@ -77,7 +77,10 @@ describe("toCart", () => {
   it("is ready for checkout only when every line can be bought", () => {
     expect(cart.groups[0].ready).toBe(false);
 
-    const fine = toCart({ ...api, groups: [{ ...api.groups[0], items: [api.groups[0].items[0]] }] });
+    const fine = toCart({
+      ...api,
+      groups: [{ ...api.groups[0], items: [api.groups[0].items[0]] }],
+    });
     expect(fine.groups[0].ready).toBe(true);
   });
 

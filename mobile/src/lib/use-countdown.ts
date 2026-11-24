@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 
-/** Counts down from `from` to zero, one second at a time. Used for "resend code in 42s". */
 export function useCountdown(from: number) {
   const [seconds, setSeconds] = useState(from);
 

@@ -12,7 +12,7 @@ export interface User {
   notification_preferences: Record<string, boolean>;
 }
 
-/** What sign-in answers with. The app (unlike the browser) receives the refresh token in the body. */
+/** Unlike the browser, the app gets the refresh token in the response body. */
 export interface AuthResponse {
   access: string;
   refresh: string;

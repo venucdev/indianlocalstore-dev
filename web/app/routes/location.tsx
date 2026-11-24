@@ -102,7 +102,10 @@ export default function ChooseLocation() {
   return (
     <div className="page page--narrow">
       <title>Choose your location · IndianLocalStore</title>
-      <PageHeader title="Choose your location" subtitle={`Now browsing from ${place.area}, ${place.city}`} />
+      <PageHeader
+        title="Choose your location"
+        subtitle={`Now browsing from ${place.area}, ${place.city}`}
+      />
 
       <section className="stack">
         <Button variant="tonal" icon="my_location" block loading={locating} onClick={handleLocate}>
@@ -147,7 +150,9 @@ export default function ChooseLocation() {
           options={states.data ?? []}
           value={state}
           disabled={states.isPending}
-          supportingText={states.isError ? "We couldn't load the list. Check your connection." : undefined}
+          supportingText={
+            states.isError ? "We couldn't load the list. Check your connection." : undefined
+          }
           onChange={(event) => {
             setState(event.target.value);
             setDistrict("");

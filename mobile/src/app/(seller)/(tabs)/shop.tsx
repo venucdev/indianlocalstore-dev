@@ -36,7 +36,13 @@ export default function ShopTab() {
         />
       </View>
 
-      <Button mode="outlined" icon="logout" loading={signingOut} disabled={signingOut} onPress={signOut}>
+      <Button
+        mode="outlined"
+        icon="logout"
+        loading={signingOut}
+        disabled={signingOut}
+        onPress={signOut}
+      >
         Sign out
       </Button>
     </Screen>

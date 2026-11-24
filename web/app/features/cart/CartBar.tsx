@@ -10,7 +10,10 @@ export function CartBar({ shopSlug }: { shopSlug?: string }) {
   const { groups } = useCart();
   const relevant = shopSlug ? groups.filter((group) => group.shop.slug === shopSlug) : groups;
 
-  const itemCount = relevant.reduce((sum, group) => sum + group.lines.reduce((n, line) => n + line.quantity, 0), 0);
+  const itemCount = relevant.reduce(
+    (sum, group) => sum + group.lines.reduce((n, line) => n + line.quantity, 0),
+    0,
+  );
   if (itemCount === 0) return null;
 
   const total = relevant.reduce((sum, group) => sum + group.subtotal, 0);

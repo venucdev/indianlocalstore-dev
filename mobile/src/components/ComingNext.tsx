@@ -5,12 +5,10 @@ import { Screen } from "~/components/Screen";
 
 interface ComingNextProps {
   title: string;
-  /** A MaterialCommunityIcons name. */
   icon: string;
   body: string;
 }
 
-/** A screen that is planned but not built yet, so every tab already has a place to land. */
 export function ComingNext({ title, icon, body }: ComingNextProps) {
   const theme = useTheme();
 
@@ -20,7 +18,10 @@ export function ComingNext({ title, icon, body }: ComingNextProps) {
         {title}
       </Text>
       <EmptyState icon={icon} title="Coming next" body={body} />
-      <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant, textAlign: "center" }}>
+      <Text
+        variant="labelMedium"
+        style={{ color: theme.colors.onSurfaceVariant, textAlign: "center" }}
+      >
         The web app already has this.
       </Text>
     </Screen>

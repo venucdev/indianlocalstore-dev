@@ -29,7 +29,6 @@ function useCategoryOptions() {
   return categoryOptions(categories.data ?? []);
 }
 
-/** Add a product together with its first sizes and the stock already on the shelf. */
 export function NewProductForm({ onSaved }: { onSaved: (product: SellerProduct) => void }) {
   const create = useCreateProduct();
   const categories = useCategoryOptions();
@@ -43,7 +42,13 @@ export function NewProductForm({ onSaved }: { onSaved: (product: SellerProduct) 
     formState: { errors, isSubmitting },
   } = useForm<NewProductValues>({
     resolver: zodResolver(newProductSchema),
-    defaultValues: { name: "", brand: "", description: "", category: "", variants: [blankVariant()] },
+    defaultValues: {
+      name: "",
+      brand: "",
+      description: "",
+      category: "",
+      variants: [blankVariant()],
+    },
   });
   const { fields, append, remove } = useFieldArray({ control, name: "variants" });
 
@@ -64,7 +69,11 @@ export function NewProductForm({ onSaved }: { onSaved: (product: SellerProduct) 
         </h2>
         <TextField label="Product name" error={errors.name?.message} {...register("name")} />
         <div className="field-pair">
-          <TextField label="Brand (optional)" error={errors.brand?.message} {...register("brand")} />
+          <TextField
+            label="Brand (optional)"
+            error={errors.brand?.message}
+            {...register("brand")}
+          />
           <SelectField
             label="Category"
             placeholder="Choose"
@@ -73,7 +82,11 @@ export function NewProductForm({ onSaved }: { onSaved: (product: SellerProduct) 
             {...register("category")}
           />
         </div>
-        <TextAreaField label="Description (optional)" error={errors.description?.message} {...register("description")} />
+        <TextAreaField
+          label="Description (optional)"
+          error={errors.description?.message}
+          {...register("description")}
+        />
       </section>
 
       <section className="form-card" aria-labelledby="sizes-heading">
@@ -81,7 +94,9 @@ export function NewProductForm({ onSaved }: { onSaved: (product: SellerProduct) 
           <h2 className="form-card__title" id="sizes-heading">
             Sizes and prices
           </h2>
-          <p className="form-card__hint">One row per pack size or version, such as “500 g” or “Pack of 4”.</p>
+          <p className="form-card__hint">
+            One row per pack size or version, such as “500 g” or “Pack of 4”.
+          </p>
         </div>
 
         <ul className="variant-rows" role="list">
@@ -120,8 +135,12 @@ export function NewProductForm({ onSaved }: { onSaved: (product: SellerProduct) 
             </li>
           ))}
         </ul>
-        {errors.variants?.root?.message && <p className="form-message form-message--error">{errors.variants.root.message}</p>}
-        {errors.variants?.message && <p className="form-message form-message--error">{errors.variants.message}</p>}
+        {errors.variants?.root?.message && (
+          <p className="form-message form-message--error">{errors.variants.root.message}</p>
+        )}
+        {errors.variants?.message && (
+          <p className="form-message form-message--error">{errors.variants.message}</p>
+        )}
 
         {fields.length < MAX_VARIANTS && (
           <Button variant="tonal" icon="add" onClick={() => append(blankVariant())}>
@@ -143,7 +162,6 @@ export function NewProductForm({ onSaved }: { onSaved: (product: SellerProduct) 
   );
 }
 
-/** Change a product's name, category or availability. Sizes and stock are edited separately. */
 export function ProductDetailsForm({ product }: { product: SellerProduct }) {
   const update = useUpdateProduct(product.id);
   const categories = useCategoryOptions();
@@ -173,12 +191,19 @@ export function ProductDetailsForm({ product }: { product: SellerProduct }) {
       await update.mutateAsync({ ...values, name: values.name.trim(), brand: values.brand.trim() });
       setSaved(true);
     } catch (error) {
-      setFormError(error instanceof ApiError ? showServerError(error, setError, DETAIL_FIELDS) : undefined);
+      setFormError(
+        error instanceof ApiError ? showServerError(error, setError, DETAIL_FIELDS) : undefined,
+      );
     }
   }
 
   return (
-    <form className="form-card" onSubmit={handleSubmit(onSubmit)} noValidate aria-labelledby="details-heading">
+    <form
+      className="form-card"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      aria-labelledby="details-heading"
+    >
       <h2 className="form-card__title" id="details-heading">
         Details
       </h2>
@@ -193,7 +218,11 @@ export function ProductDetailsForm({ product }: { product: SellerProduct }) {
           {...register("category")}
         />
       </div>
-      <TextAreaField label="Description (optional)" error={errors.description?.message} {...register("description")} />
+      <TextAreaField
+        label="Description (optional)"
+        error={errors.description?.message}
+        {...register("description")}
+      />
       <Switch
         label="Show to shoppers"
         description="Turn off to hide it for now without deleting anything."

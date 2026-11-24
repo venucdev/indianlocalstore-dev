@@ -23,7 +23,7 @@ export function setAccessToken(token: string | null) {
   accessToken = token;
 }
 
-/** Called when the session can no longer be renewed, so the app can send the person to sign in. */
+/** Called when the session can't be renewed, so the app can send the person to sign in. */
 export function onSessionLost(handler: (() => void) | null) {
   sessionLostHandler = handler;
 }
@@ -31,16 +31,20 @@ export function onSessionLost(handler: (() => void) | null) {
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
-  /** Attach the access token. Sign-in calls turn this off. */
   auth?: boolean;
-  /** Extra headers, such as an Idempotency-Key. */
   headers?: Record<string, string>;
 }
 
-async function send(path: string, { method = "GET", body, auth = true, headers: extra }: RequestOptions): Promise<Response> {
-  // X-Client tells the server this is the app, so it returns the refresh token in the body
-  // instead of setting a cookie.
-  const headers: Record<string, string> = { Accept: "application/json", "X-Client": "mobile", ...extra };
+async function send(
+  path: string,
+  { method = "GET", body, auth = true, headers: extra }: RequestOptions,
+): Promise<Response> {
+  // X-Client makes the server return the refresh token in the body instead of a cookie.
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-Client": "mobile",
+    ...extra,
+  };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
@@ -51,7 +55,11 @@ async function send(path: string, { method = "GET", body, auth = true, headers: 
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, "network_error", "We can't reach the server. Check your connection and try again.");
+    throw new ApiError(
+      0,
+      "network_error",
+      "We can't reach the server. Check your connection and try again.",
+    );
   }
 }
 
@@ -77,17 +85,18 @@ async function readError(response: Response): Promise<ApiError> {
  */
 export type RefreshResult = "ok" | "rejected" | "unavailable" | "none";
 
-/**
- * Trade the stored refresh token for a new access token. Every refresh rotates the refresh token,
- * so concurrent callers share one request: a second one would send a token already used up.
- */
+// Every refresh rotates the token, so concurrent callers must share one request.
 export function refreshAccessToken(): Promise<RefreshResult> {
   refreshInFlight ??= (async (): Promise<RefreshResult> => {
     try {
       const refresh = await readRefreshToken();
       if (!refresh) return "none";
 
-      const response = await send("/auth/refresh/", { method: "POST", body: { refresh }, auth: false });
+      const response = await send("/auth/refresh/", {
+        method: "POST",
+        body: { refresh },
+        auth: false,
+      });
       if (response.ok) {
         const tokens = await response.json();
         accessToken = tokens.access;
@@ -118,7 +127,11 @@ export async function api<T = void>(path: string, options: RequestOptions = {}):
     } else if (refreshed === "rejected" || refreshed === "none") {
       sessionLostHandler?.();
     } else {
-      throw new ApiError(503, "server_unavailable", "The server isn't responding right now. Please try again in a moment.");
+      throw new ApiError(
+        503,
+        "server_unavailable",
+        "The server isn't responding right now. Please try again in a moment.",
+      );
     }
   }
 

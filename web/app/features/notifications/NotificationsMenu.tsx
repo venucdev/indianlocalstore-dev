@@ -1,5 +1,12 @@
 import clsx from "clsx";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router";
 
@@ -18,7 +25,6 @@ const WIDE_SCREEN = "(width >= 600px)";
 const GAP_FROM_BELL_PX = 8;
 const EDGE_MARGIN_PX = 12;
 
-/** How a notification looks, so a cancelled order never reads like a delivered one. */
 type Kind = "success" | "warning" | "offer" | "update";
 
 function kindOf(icon: string): Kind {
@@ -30,7 +36,6 @@ function kindOf(icon: string): Kind {
 
 type Tab = "all" | "unread";
 
-/** The bell in the top bar, and the panel it opens. */
 export function NotificationsMenu() {
   const { unreadCount, panelOpen, setPanelOpen } = useNotifications();
   const anchorRef = useRef<HTMLSpanElement>(null);
@@ -55,18 +60,31 @@ export function NotificationsMenu() {
         filledIcon={unreadCount > 0}
         label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
         badge={unreadCount > 0 ? <Badge count={unreadCount} /> : undefined}
-        className={clsx("notif-bell", unreadCount > 0 && "notif-bell--unread", ringing && "notif-bell--ringing")}
+        className={clsx(
+          "notif-bell",
+          unreadCount > 0 && "notif-bell--unread",
+          ringing && "notif-bell--ringing",
+        )}
         aria-haspopup="dialog"
         aria-expanded={panelOpen}
         onClick={() => setPanelOpen(!panelOpen)}
       />
       {panelOpen &&
-        createPortal(<NotificationsPanel anchor={anchorRef.current} onClose={close} />, document.body)}
+        createPortal(
+          <NotificationsPanel anchor={anchorRef.current} onClose={close} />,
+          document.body,
+        )}
     </span>
   );
 }
 
-function NotificationsPanel({ anchor, onClose }: { anchor: HTMLElement | null; onClose: () => void }) {
+function NotificationsPanel({
+  anchor,
+  onClose,
+}: {
+  anchor: HTMLElement | null;
+  onClose: () => void;
+}) {
   const { notifications, unreadCount, markRead, markAllRead } = useNotifications();
   const { pathname } = useLocation();
   const wide = useMediaQuery(WIDE_SCREEN);
@@ -133,7 +151,9 @@ function NotificationsPanel({ anchor, onClose }: { anchor: HTMLElement | null; o
   // Keep Tab inside the sheet, which behaves like a dialog.
   function keepFocusInside(event: KeyboardEvent) {
     if (wide || event.key !== "Tab" || !panelRef.current) return;
-    const focusable = panelRef.current.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)");
+    const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+      "a[href], button:not(:disabled)",
+    );
     if (focusable.length === 0) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -198,7 +218,9 @@ function NotificationsPanel({ anchor, onClose }: { anchor: HTMLElement | null; o
               <span className="notif-empty__art">
                 <Icon name={tab === "unread" ? "done_all" : "notifications"} filled />
               </span>
-              <p className="notif-empty__title">{tab === "unread" ? "Nothing new" : "You're all caught up"}</p>
+              <p className="notif-empty__title">
+                {tab === "unread" ? "Nothing new" : "You're all caught up"}
+              </p>
               <p className="notif-empty__body">
                 {tab === "unread"
                   ? "You've read everything. New updates will appear here."
@@ -236,7 +258,11 @@ function NotificationGroup({
           <li key={item.id}>
             <Link
               to={item.to}
-              className={clsx("notif-item", `notif-item--${kindOf(item.icon)}`, !item.read && "notif-item--unread")}
+              className={clsx(
+                "notif-item",
+                `notif-item--${kindOf(item.icon)}`,
+                !item.read && "notif-item--unread",
+              )}
               onClick={() => onOpen(item)}
             >
               <span className="notif-item__icon">

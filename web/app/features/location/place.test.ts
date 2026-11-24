@@ -61,11 +61,22 @@ describe("placeFromPincode", () => {
 describe("placeFromReverse", () => {
   it("keeps the device's own coordinates", () => {
     const place = placeFromReverse(
-      { pincode: "560095", office_name: "Koramangala Vi Block S.O", district: "Bengaluru Urban", state: "Karnataka" },
+      {
+        pincode: "560095",
+        office_name: "Koramangala Vi Block S.O",
+        district: "Bengaluru Urban",
+        state: "Karnataka",
+      },
       12.9353,
       77.6246,
     );
 
-    expect(place).toEqual({ area: "Koramangala Vi Block", city: "Bengaluru", pincode: "560095", lat: 12.9353, lng: 77.6246 });
+    expect(place).toEqual({
+      area: "Koramangala Vi Block",
+      city: "Bengaluru",
+      pincode: "560095",
+      lat: 12.9353,
+      lng: 77.6246,
+    });
   });
 });

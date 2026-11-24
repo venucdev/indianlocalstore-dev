@@ -27,7 +27,13 @@ export interface ApiOrder {
     city: string;
     pincode: string;
   };
-  items: { product_name: string; variant_name: string; unit_price: string; quantity: number; line_total: string }[];
+  items: {
+    product_name: string;
+    variant_name: string;
+    unit_price: string;
+    quantity: number;
+    line_total: string;
+  }[];
   subtotal: string;
   delivery_fee: string;
   total_amount: string;
@@ -51,7 +57,6 @@ export interface OrderEvent {
   at: string;
 }
 
-/** An order as the customer's screens use it. */
 export interface Order {
   id: string;
   number: string;
@@ -66,10 +71,8 @@ export interface Order {
   subtotal: number;
   deliveryFee: number;
   total: number;
-  /** Where it is going, for delivery orders. */
   address?: string;
   note?: string;
-  /** Why the shop turned the order away or cancelled it, when it did. */
   reason?: string;
   canCancel: boolean;
   timeline: OrderEvent[];
@@ -132,4 +135,5 @@ export const listOrders = (scope: OrderScope | undefined, page: number) =>
   api<Page<ApiOrder>>(`/orders/?${queryString({ status: scope, page, page_size: 20 })}`);
 
 export const getOrder = (id: string) => api<ApiOrder>(`/orders/${encodeURIComponent(id)}/`);
-export const cancelOrder = (id: string) => api<ApiOrder>(`/orders/${encodeURIComponent(id)}/cancel/`, { method: "POST" });
+export const cancelOrder = (id: string) =>
+  api<ApiOrder>(`/orders/${encodeURIComponent(id)}/cancel/`, { method: "POST" });

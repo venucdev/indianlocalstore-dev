@@ -47,8 +47,14 @@ export default function Orders() {
         <EmptyState
           icon="receipt_long"
           title={tab === "active" ? "No active orders" : "No past orders yet"}
-          body={tab === "active" ? "When you place an order, you can follow it here." : "Delivered and cancelled orders show up here."}
-          action={tab === "active" ? <ButtonLink to="/nearby">Browse nearby shops</ButtonLink> : undefined}
+          body={
+            tab === "active"
+              ? "When you place an order, you can follow it here."
+              : "Delivered and cancelled orders show up here."
+          }
+          action={
+            tab === "active" ? <ButtonLink to="/nearby">Browse nearby shops</ButtonLink> : undefined
+          }
         />
       ) : (
         <>
@@ -60,7 +66,12 @@ export default function Orders() {
             ))}
           </ul>
           {query.hasNextPage && (
-            <Button variant="tonal" block loading={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>
+            <Button
+              variant="tonal"
+              block
+              loading={query.isFetchingNextPage}
+              onClick={() => query.fetchNextPage()}
+            >
               Show more
             </Button>
           )}

@@ -19,7 +19,10 @@ export default function Cart() {
   return (
     <div className="page page--medium">
       <title>Your cart · IndianLocalStore</title>
-      <PageHeader title="Your cart" subtitle={groups.length > 1 ? "Each shop is a separate order" : undefined} />
+      <PageHeader
+        title="Your cart"
+        subtitle={groups.length > 1 ? "Each shop is a separate order" : undefined}
+      />
 
       {status === "anonymous" ? (
         <EmptyState
@@ -64,13 +67,18 @@ function CartGroupCard({ group }: { group: CartGroup }) {
 
   return (
     <section className="cart-group" aria-label={`Items from ${shop.name}`}>
-      <Link to={`/shops/${shop.slug}`} className={clsx("cart-group__shop", toneClassName(shop.tone))}>
+      <Link
+        to={`/shops/${shop.slug}`}
+        className={clsx("cart-group__shop", toneClassName(shop.tone))}
+      >
         <span className="cart-group__logo">
           <Icon name="storefront" filled />
         </span>
         <span className="cart-group__shop-text">
           <span className="cart-group__shop-name">{shop.name}</span>
-          <span className="cart-group__shop-meta">{shop.isOpen ? "Open now" : "Closed right now"}</span>
+          <span className="cart-group__shop-meta">
+            {shop.isOpen ? "Open now" : "Closed right now"}
+          </span>
         </span>
         <Icon name="arrow_forward" />
       </Link>
@@ -117,7 +125,8 @@ function CartGroupCard({ group }: { group: CartGroup }) {
       {!meetsMinimum && (
         <div className="min-order" role="status">
           <p>
-            Add <strong>{formatINR(missing)}</strong> more to reach this shop's {formatINR(shop.minOrder)} minimum.
+            Add <strong>{formatINR(missing)}</strong> more to reach this shop's{" "}
+            {formatINR(shop.minOrder)} minimum.
           </p>
           <progress value={subtotal} max={shop.minOrder} aria-label="Progress to minimum order" />
         </div>
@@ -143,7 +152,11 @@ function CartGroupCard({ group }: { group: CartGroup }) {
           if (!canCheckOut) event.preventDefault();
         }}
       >
-        {!shop.isOpen ? "Shop is closed" : canCheckOut ? `Checkout · ${formatINR(subtotal + fee)}` : "Checkout"}
+        {!shop.isOpen
+          ? "Shop is closed"
+          : canCheckOut
+            ? `Checkout · ${formatINR(subtotal + fee)}`
+            : "Checkout"}
       </ButtonLink>
     </section>
   );

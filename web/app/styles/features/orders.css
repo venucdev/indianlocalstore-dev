@@ -184,7 +184,8 @@
   border-radius: var(--md-sys-shape-corner-extra-large);
   background: var(--app-card-container);
   box-shadow: var(--md-sys-elevation-1);
-  transition: transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-spring-fast);
+  transition: transform var(--md-sys-motion-duration-medium2)
+    var(--md-sys-motion-easing-spring-fast);
 }
 
 .order-card:hover {

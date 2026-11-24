@@ -54,7 +54,6 @@ const presentSearch = (results: ApiSearchResult[]) =>
     };
   });
 
-/** Products matching the text, grouped by the nearby shop that sells them. */
 export function useProductSearch(text: string) {
   const { place } = useLocationContext();
   return useQuery({
@@ -68,7 +67,6 @@ export function useProductSearch(text: string) {
 
 const presentDeals = (deals: ApiDeal[]) => deals.map(dealToListing);
 
-/** The biggest discounts in stock at shops around the chosen area. */
 export function useDeals() {
   const { place } = useLocationContext();
   return useQuery({

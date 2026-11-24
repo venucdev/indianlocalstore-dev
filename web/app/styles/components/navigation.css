@@ -103,7 +103,8 @@
   border-radius: var(--md-sys-shape-corner-large);
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
-  transition: border-radius var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-spring-fast);
+  transition: border-radius var(--md-sys-motion-duration-medium2)
+    var(--md-sys-motion-easing-spring-fast);
 }
 
 .brand-mark:hover {

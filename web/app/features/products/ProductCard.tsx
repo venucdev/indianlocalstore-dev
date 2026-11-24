@@ -23,12 +23,16 @@ export function ProductCard({ listing, showShop = true }: ProductCardProps) {
   return (
     <article className={clsx("product-card", toneClassName(listing.tone))}>
       <div className="product-card__media">
-        {variant.discountPercent > 0 && <span className="product-card__discount">{variant.discountPercent}% OFF</span>}
+        {variant.discountPercent > 0 && (
+          <span className="product-card__discount">{variant.discountPercent}% OFF</span>
+        )}
         <Icon name={listing.icon} />
       </div>
 
       <div className="product-card__body">
-        <span className="product-card__variant">{hasSizes ? `${listing.variantCount} sizes` : variant.name}</span>
+        <span className="product-card__variant">
+          {hasSizes ? `${listing.variantCount} sizes` : variant.name}
+        </span>
         <h3 className="product-card__name">
           <Link to={href} className="product-card__link">
             {listing.name}
@@ -39,7 +43,9 @@ export function ProductCard({ listing, showShop = true }: ProductCardProps) {
         <div className="product-card__footer">
           <div className="product-card__price">
             {hasSizes && <span className="product-card__from">From</span>}
-            <span className="product-card__sale">{formatINR(hasSizes ? listing.priceFrom : variant.price)}</span>
+            <span className="product-card__sale">
+              {formatINR(hasSizes ? listing.priceFrom : variant.price)}
+            </span>
             {!hasSizes && variant.discountPercent > 0 && (
               <span className="product-card__mrp">
                 <span className="visually-hidden">was </span>

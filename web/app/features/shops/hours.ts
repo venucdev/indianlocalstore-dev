@@ -1,4 +1,3 @@
-/** One day of a shop's weekly opening hours, as the API sends it. A missing day means closed. */
 export interface DayHours {
   open: string;
   close: string;
@@ -11,7 +10,9 @@ export function formatClock(time: string): string {
   const [hours, minutes] = time.split(":").map(Number);
   const suffix = hours >= 12 ? "PM" : "AM";
   const twelveHour = hours % 12 === 0 ? 12 : hours % 12;
-  return minutes === 0 ? `${twelveHour} ${suffix}` : `${twelveHour}:${String(minutes).padStart(2, "0")} ${suffix}`;
+  return minutes === 0
+    ? `${twelveHour} ${suffix}`
+    : `${twelveHour}:${String(minutes).padStart(2, "0")} ${suffix}`;
 }
 
 /** Today's hours in Indian time, like "7 AM – 10 PM", or null when the shop publishes none. */

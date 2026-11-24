@@ -7,7 +7,6 @@ import { PageHeader } from "~/components/ui/PageHeader";
 import { ShopForm } from "~/features/seller/ShopForm";
 import { useMyShop } from "~/features/seller/queries";
 
-/** Change the shop's details, delivery rules and opening hours. */
 export default function SellerShopSettings() {
   const shop = useMyShop();
   const [savedAt, setSavedAt] = useState<number>();
@@ -18,7 +17,11 @@ export default function SellerShopSettings() {
   return (
     <div className="page page--narrow">
       <title>My shop · IndianLocalStore</title>
-      <PageHeader title="My shop" subtitle="Details, delivery and opening hours" fallbackTo="/seller" />
+      <PageHeader
+        title="My shop"
+        subtitle="Details, delivery and opening hours"
+        fallbackTo="/seller"
+      />
 
       {savedAt && (
         <p key={savedAt} className="notice notice--success" role="status">

@@ -19,16 +19,24 @@ import {
   updateVariant,
   type ProductFilters,
 } from "./api";
-import type { NewVariantInput, ProductUpdate, SellerProduct, SellerShop, ShopInput, ShopSwitches, StockReason } from "./types";
+import type {
+  NewVariantInput,
+  ProductUpdate,
+  SellerProduct,
+  SellerShop,
+  ShopInput,
+  ShopSwitches,
+  StockReason,
+} from "./types";
 
 // Every key carries the user id, so one account's shop is never served to another.
 const keys = {
   shop: (userId: string | undefined) => ["seller", userId, "shop"] as const,
   products: (userId: string | undefined) => ["seller", userId, "products"] as const,
-  product: (userId: string | undefined, id: string | undefined) => ["seller", userId, "product", id] as const,
+  product: (userId: string | undefined, id: string | undefined) =>
+    ["seller", userId, "product", id] as const,
 };
 
-/** The signed-in seller's shop, or null when they haven't opened one yet. */
 export function useMyShop() {
   const { user } = useAuth();
   return useQuery({
@@ -50,7 +58,6 @@ export function useBecomeSeller() {
   return useMutation({ mutationFn: becomeSeller, onSuccess: (user) => setUser(user) });
 }
 
-/** Saves a shop result straight into the cache so every screen shows it at once. */
 function useShopMutation<Variables>(change: (variables: Variables) => Promise<SellerShop>) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -101,8 +108,9 @@ export function useMyProduct(id: string | undefined) {
   });
 }
 
-/** Run a product change, then refresh the list and the product so stock and flags are the server's. */
-function useProductMutation<Variables, Result = unknown>(change: (variables: Variables) => Promise<Result>) {
+function useProductMutation<Variables, Result = unknown>(
+  change: (variables: Variables) => Promise<Result>,
+) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   return useMutation({
@@ -112,7 +120,8 @@ function useProductMutation<Variables, Result = unknown>(change: (variables: Var
 }
 
 export const useCreateProduct = () => useProductMutation(createProduct);
-export const useUpdateProduct = (id: string) => useProductMutation((input: ProductUpdate) => updateProduct(id, input));
+export const useUpdateProduct = (id: string) =>
+  useProductMutation((input: ProductUpdate) => updateProduct(id, input));
 export const useArchiveProduct = () => useProductMutation((id: string) => archiveProduct(id));
 export const useAddVariant = (productId: string) =>
   useProductMutation((input: NewVariantInput) => addVariant(productId, input));
@@ -122,11 +131,12 @@ export const useUpdateVariant = () =>
   );
 export const useDeactivateVariant = () => useProductMutation((id: string) => deactivateVariant(id));
 export const useChangeStock = () =>
-  useProductMutation(({ id, change, reason }: { id: string; change: number; reason: StockReason }) =>
-    changeStock(id, change, reason),
+  useProductMutation(
+    ({ id, change, reason }: { id: string; change: number; reason: StockReason }) =>
+      changeStock(id, change, reason),
   );
 
-/** Whether any size of the product is running low, for a badge on the list. */
 export function lowStockCount(product: SellerProduct): number {
-  return product.variants.filter((v) => v.is_active && v.stock_quantity <= v.low_stock_threshold).length;
+  return product.variants.filter((v) => v.is_active && v.stock_quantity <= v.low_stock_threshold)
+    .length;
 }

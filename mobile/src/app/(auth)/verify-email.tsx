@@ -41,7 +41,6 @@ function VerifyForm({ email, justSent }: { email: string; justSent: boolean }) {
   async function onSubmit(values: VerifyValues) {
     setFormError(undefined);
     try {
-      // On success the person is signed in and the app moves them to their own screens.
       await verifyEmail(email, values.code);
     } catch (error) {
       setFormError(showServerError(error, setError, ["code"]));
@@ -57,7 +56,10 @@ function VerifyForm({ email, justSent }: { email: string; justSent: boolean }) {
 
   return (
     <Screen>
-      <AuthHeader title="Check your email" subtitle={`We sent a 6-digit code to ${email}. It's valid for 10 minutes.`} />
+      <AuthHeader
+        title="Check your email"
+        subtitle={`We sent a 6-digit code to ${email}. It's valid for 10 minutes.`}
+      />
 
       <FormField
         control={control}
@@ -76,7 +78,13 @@ function VerifyForm({ email, justSent }: { email: string; justSent: boolean }) {
         </HelperText>
       ) : null}
 
-      <Button mode="contained" loading={isSubmitting} disabled={isSubmitting} onPress={() => void handleSubmit(onSubmit)()} contentStyle={styles.button}>
+      <Button
+        mode="contained"
+        loading={isSubmitting}
+        disabled={isSubmitting}
+        onPress={() => void handleSubmit(onSubmit)()}
+        contentStyle={styles.button}
+      >
         Verify and continue
       </Button>
 
@@ -85,7 +93,10 @@ function VerifyForm({ email, justSent }: { email: string; justSent: boolean }) {
           {seconds > 0 ? `Resend code in ${seconds}s` : "Resend code"}
         </Button>
         {resendNote ? (
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, textAlign: "center" }}>
+          <Text
+            variant="bodySmall"
+            style={{ color: theme.colors.onSurfaceVariant, textAlign: "center" }}
+          >
             {resendNote}
           </Text>
         ) : null}

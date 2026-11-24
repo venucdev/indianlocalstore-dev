@@ -14,7 +14,6 @@ import type { SellerProduct, SellerVariant } from "./types";
 
 const SIZE_FIELDS = ["name", "price", "sale_price", "stock_quantity"] as const;
 
-/** A size's stock, and quick ways to change it. Every change is written to the stock history. */
 function StockControl({ variant }: { variant: SellerVariant }) {
   const change = useChangeStock();
   const [amount, setAmount] = useState("");
@@ -33,7 +32,9 @@ function StockControl({ variant }: { variant: SellerVariant }) {
       });
       setAmount("");
     } catch (failure) {
-      setError(failure instanceof ApiError ? failure.message : "Something went wrong. Please try again.");
+      setError(
+        failure instanceof ApiError ? failure.message : "Something went wrong. Please try again.",
+      );
     }
   }
 
@@ -45,7 +46,9 @@ function StockControl({ variant }: { variant: SellerVariant }) {
         <span className={low ? "stock-pill stock-pill--low" : "stock-pill"}>
           {variant.stock_quantity === 0 ? "Out of stock" : `${variant.stock_quantity} in stock`}
         </span>
-        {low && variant.stock_quantity > 0 && <span className="stock-control__hint">Running low</span>}
+        {low && variant.stock_quantity > 0 && (
+          <span className="stock-control__hint">Running low</span>
+        )}
       </p>
       <div className="stock-control__row">
         <input
@@ -56,10 +59,21 @@ function StockControl({ variant }: { variant: SellerVariant }) {
           value={amount}
           onChange={(event) => setAmount(event.target.value.replace(/\D/g, "").slice(0, 6))}
         />
-        <Button variant="tonal" icon="add" disabled={!valid} loading={change.isPending} onClick={() => apply(1)}>
+        <Button
+          variant="tonal"
+          icon="add"
+          disabled={!valid}
+          loading={change.isPending}
+          onClick={() => apply(1)}
+        >
           Add
         </Button>
-        <Button variant="outlined" icon="remove" disabled={!valid || change.isPending} onClick={() => apply(-1)}>
+        <Button
+          variant="outlined"
+          icon="remove"
+          disabled={!valid || change.isPending}
+          onClick={() => apply(-1)}
+        >
           Remove
         </Button>
       </div>
@@ -72,7 +86,6 @@ function StockControl({ variant }: { variant: SellerVariant }) {
   );
 }
 
-/** One size: its price, its stock, and a way to stop selling it. */
 export function VariantCard({ variant, onlyOne }: { variant: SellerVariant; onlyOne: boolean }) {
   const update = useUpdateVariant();
   const deactivate = useDeactivateVariant();
@@ -127,7 +140,12 @@ export function VariantCard({ variant, onlyOne }: { variant: SellerVariant; only
           <form className="variant-card__form" onSubmit={handleSubmit(onSubmit)} noValidate>
             <TextField label="Size" error={errors.name?.message} {...register("name")} />
             <div className="field-pair">
-              <TextField label="Price (₹)" inputMode="decimal" error={errors.price?.message} {...register("price")} />
+              <TextField
+                label="Price (₹)"
+                inputMode="decimal"
+                error={errors.price?.message}
+                {...register("price")}
+              />
               <TextField
                 label="Sale price (₹)"
                 inputMode="decimal"
@@ -169,7 +187,6 @@ export function VariantCard({ variant, onlyOne }: { variant: SellerVariant; only
   );
 }
 
-/** Add one more size to a product that already exists. */
 export function AddVariantForm({ product }: { product: SellerProduct }) {
   const add = useAddVariant(product.id);
   const [open, setOpen] = useState(false);
@@ -181,7 +198,10 @@ export function AddVariantForm({ product }: { product: SellerProduct }) {
     setError,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<VariantValues>({ resolver: zodResolver(variantSchema), defaultValues: blankVariant() });
+  } = useForm<VariantValues>({
+    resolver: zodResolver(variantSchema),
+    defaultValues: blankVariant(),
+  });
 
   async function onSubmit(values: VariantValues) {
     setFormError(undefined);
@@ -203,17 +223,32 @@ export function AddVariantForm({ product }: { product: SellerProduct }) {
   }
 
   return (
-    <form className="form-card" onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Add a size">
+    <form
+      className="form-card"
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      aria-label="Add a size"
+    >
       <TextField label="Size" error={errors.name?.message} {...register("name")} />
       <div className="field-trio">
-        <TextField label="Price (₹)" inputMode="decimal" error={errors.price?.message} {...register("price")} />
+        <TextField
+          label="Price (₹)"
+          inputMode="decimal"
+          error={errors.price?.message}
+          {...register("price")}
+        />
         <TextField
           label="Sale price (₹)"
           inputMode="decimal"
           error={errors.sale_price?.message}
           {...register("sale_price")}
         />
-        <TextField label="In stock" inputMode="numeric" error={errors.stock_quantity?.message} {...register("stock_quantity")} />
+        <TextField
+          label="In stock"
+          inputMode="numeric"
+          error={errors.stock_quantity?.message}
+          {...register("stock_quantity")}
+        />
       </div>
       {formError && (
         <p className="form-message form-message--error" role="alert">

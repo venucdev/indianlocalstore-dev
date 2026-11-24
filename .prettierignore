@@ -1,0 +1,9 @@
+node_modules
+backend
+**/.expo
+**/.react-router
+**/build
+**/dist
+package-lock.json
+packages/shared/tokens
+web/app/styles/tokens.css

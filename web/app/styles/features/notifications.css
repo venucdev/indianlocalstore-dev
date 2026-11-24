@@ -25,7 +25,8 @@
   max-height: min(600px, calc(100dvh - 96px));
   border-radius: var(--md-sys-shape-corner-extra-large);
   transform-origin: top right;
-  animation: notif-pop-in var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate);
+  animation: notif-pop-in var(--md-sys-motion-duration-medium2)
+    var(--md-sys-motion-easing-emphasized-decelerate);
 }
 
 .notif-panel--sheet {
@@ -34,7 +35,8 @@
   max-height: 85dvh;
   border-radius: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
   padding-block-end: env(safe-area-inset-bottom);
-  animation: notif-sheet-in var(--md-sys-motion-duration-medium4) var(--md-sys-motion-easing-emphasized-decelerate);
+  animation: notif-sheet-in var(--md-sys-motion-duration-medium4)
+    var(--md-sys-motion-easing-emphasized-decelerate);
 }
 
 .notif-scrim {
@@ -290,7 +292,8 @@
 /* --- The bell ---------------------------------------------------------------------------- */
 
 .notif-bell {
-  transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate);
+  transition: transform var(--md-sys-motion-duration-short4)
+    var(--md-sys-motion-easing-emphasized-decelerate);
 }
 
 .notif-bell:active {
@@ -320,7 +323,8 @@
   background: linear-gradient(135deg, #ff5f5f, #e8433f);
   color: #fff;
   box-shadow: 0 0 0 2px var(--md-sys-color-surface);
-  animation: badge-pop var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate);
+  animation: badge-pop var(--md-sys-motion-duration-medium2)
+    var(--md-sys-motion-easing-emphasized-decelerate);
 }
 
 @keyframes bell-ring {

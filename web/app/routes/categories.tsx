@@ -17,7 +17,8 @@ function describe(category: Category, shopCount: number): string {
   const shown = category.children.slice(0, PREVIEWED_SUBCATEGORIES).map((child) => child.name);
   const more = category.children.length - shown.length;
   const includes = shown.length > 0 ? `${shown.join(", ")}${more > 0 ? ` +${more} more` : ""}` : "";
-  const shops = shopCount === 0 ? "Coming soon" : `${shopCount} ${shopCount === 1 ? "shop" : "shops"} nearby`;
+  const shops =
+    shopCount === 0 ? "Coming soon" : `${shopCount} ${shopCount === 1 ? "shop" : "shops"} nearby`;
   return includes ? `${includes} · ${shops}` : shops;
 }
 

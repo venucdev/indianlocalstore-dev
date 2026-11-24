@@ -26,7 +26,11 @@
   height: 280px;
   inset-block-start: -120px;
   inset-inline-end: -80px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--md-sys-color-tertiary-container) 70%, transparent), transparent 70%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--md-sys-color-tertiary-container) 70%, transparent),
+    transparent 70%
+  );
 }
 
 .hero::after {
@@ -34,7 +38,11 @@
   height: 240px;
   inset-block-end: -140px;
   inset-inline-start: -60px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--md-sys-color-primary-container) 55%, transparent), transparent 70%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--md-sys-color-primary-container) 55%, transparent),
+    transparent 70%
+  );
 }
 
 .hero__eyebrow {

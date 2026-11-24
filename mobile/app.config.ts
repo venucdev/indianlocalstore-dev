@@ -1,6 +1,6 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
-// The brand colour the whole palette is built from. Keep it in step with packages/shared/tokens.
+// Brand colour the palette is built from; keep it in step with packages/shared/tokens.
 const SEED = "#0F7B5F";
 const PACKAGE = "in.indianlocalstore.app";
 
@@ -27,7 +27,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
     predictiveBackGestureEnabled: false,
   },
-  // The browser build is only for developing and trying screens quickly; the product is the phone app.
+  // The browser build is only for trying screens quickly.
   web: {
     bundler: "metro",
     output: "single",

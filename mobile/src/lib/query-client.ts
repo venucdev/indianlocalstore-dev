@@ -2,7 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "./api-client";
 
-/** Retry only what might fix itself (server hiccups, network). A 4xx will give the same answer. */
+// Retry only what might fix itself; a 4xx will give the same answer again.
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (error instanceof ApiError && error.status >= 400 && error.status < 500) return false;
   return failureCount < 2;

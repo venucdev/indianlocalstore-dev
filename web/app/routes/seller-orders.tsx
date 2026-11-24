@@ -20,8 +20,14 @@ const TABS: { id: OrderTab; label: string }[] = [
 
 const EMPTY: Record<OrderTab, { title: string; body: string }> = {
   new: { title: "No new orders", body: "New orders show up here the moment a shopper places one." },
-  progress: { title: "Nothing in progress", body: "Orders you accept stay here until they are delivered or picked up." },
-  done: { title: "No finished orders yet", body: "Delivered, rejected and cancelled orders are kept here." },
+  progress: {
+    title: "Nothing in progress",
+    body: "Orders you accept stay here until they are delivered or picked up.",
+  },
+  done: {
+    title: "No finished orders yet",
+    body: "Delivered, rejected and cancelled orders are kept here.",
+  },
 };
 
 function isTab(value: string | null): value is OrderTab {
@@ -53,7 +59,9 @@ export default function SellerOrders() {
             onClick={() => setParams(id === "new" ? {} : { tab: id }, { replace: true })}
           >
             {label}
-            {id === "new" && (waiting.data?.count ?? 0) > 0 && <span className="tab__count">{waiting.data?.count}</span>}
+            {id === "new" && (waiting.data?.count ?? 0) > 0 && (
+              <span className="tab__count">{waiting.data?.count}</span>
+            )}
           </button>
         ))}
       </div>
@@ -81,7 +89,12 @@ export default function SellerOrders() {
             ))}
           </ul>
           {orders.hasNextPage && (
-            <Button variant="tonal" block loading={orders.isFetchingNextPage} onClick={() => orders.fetchNextPage()}>
+            <Button
+              variant="tonal"
+              block
+              loading={orders.isFetchingNextPage}
+              onClick={() => orders.fetchNextPage()}
+            >
               Show more
             </Button>
           )}
@@ -114,7 +127,8 @@ function ShopOrderCard({ order }: { order: SellerOrder }) {
             {order.fulfillment === "delivery" ? "Delivery" : "Pickup"}
           </span>
           <span>
-            {itemCount} {itemCount === 1 ? "item" : "items"} · <strong>{formatINR(order.total)}</strong>
+            {itemCount} {itemCount === 1 ? "item" : "items"} ·{" "}
+            <strong>{formatINR(order.total)}</strong>
           </span>
           <Icon name="arrow_forward" />
         </div>

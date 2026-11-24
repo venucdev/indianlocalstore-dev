@@ -11,7 +11,7 @@ import { AuthProvider, useAuth } from "~/lib/auth";
 import { createQueryClient } from "~/lib/query-client";
 import { darkTheme, lightTheme } from "~/theme/paper-theme";
 
-// Keep the splash screen up until we know whether the person is signed in.
+// Hold the splash screen until we know whether someone is signed in.
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -32,7 +32,6 @@ export default function RootLayout() {
   );
 }
 
-/** Which part of the app a person may be in, decided by who they are. */
 function Routes() {
   const { status, user } = useAuth();
 
@@ -40,7 +39,7 @@ function Routes() {
     if (status !== "loading") void SplashScreen.hideAsync();
   }, [status]);
 
-  // Nothing to show until the stored session has been checked; the splash screen covers the wait.
+  // The splash screen covers this wait.
   if (status === "loading") return null;
 
   return (

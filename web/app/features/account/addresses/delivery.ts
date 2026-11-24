@@ -4,7 +4,10 @@ import { hasCoordinates } from "./format";
 import type { Address } from "./types";
 
 /** Why this address can't be used for delivery from this shop, or undefined when it can. */
-export function checkDeliveryAddress(address: Address | undefined, shop: ShopView): string | undefined {
+export function checkDeliveryAddress(
+  address: Address | undefined,
+  shop: ShopView,
+): string | undefined {
   if (!address) return "Add a delivery address to continue.";
   if (!hasCoordinates(address)) {
     return "Add a delivery location to this address so the shop can confirm it delivers to you.";

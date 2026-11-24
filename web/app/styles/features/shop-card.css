@@ -23,8 +23,16 @@
   position: relative;
   height: 128px;
   background:
-    radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 55%),
-    linear-gradient(135deg, var(--tone-container), color-mix(in srgb, var(--tone-container) 60%, var(--app-card-container)));
+    radial-gradient(
+      circle at 85% 20%,
+      color-mix(in srgb, var(--tone) 22%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      135deg,
+      var(--tone-container),
+      color-mix(in srgb, var(--tone-container) 60%, var(--app-card-container))
+    );
   color: var(--on-tone-container);
 }
 

@@ -11,7 +11,6 @@ import { useArchiveProduct, useMyProduct } from "~/features/seller/queries";
 import type { SellerProduct } from "~/features/seller/types";
 import { ApiError } from "~/lib/api-client";
 
-/** Add a product (/seller/products/new) or edit one (/seller/products/:id). */
 export default function SellerProductPage() {
   const { id } = useParams();
   return id ? <EditProduct id={id} /> : <AddProduct />;
@@ -24,7 +23,9 @@ function AddProduct() {
     <div className="page page--narrow">
       <title>Add a product · IndianLocalStore</title>
       <PageHeader title="Add a product" fallbackTo="/seller/products" />
-      <NewProductForm onSaved={(product) => navigate(`/seller/products/${product.id}`, { replace: true })} />
+      <NewProductForm
+        onSaved={(product) => navigate(`/seller/products/${product.id}`, { replace: true })}
+      />
     </div>
   );
 }
@@ -35,14 +36,23 @@ function EditProduct({ id }: { id: string }) {
   if (product.isPending) return <LoadingScreen />;
 
   if (product.isError || product.data.is_archived) {
-    const missing = product.isError && product.error instanceof ApiError && product.error.status === 404;
+    const missing =
+      product.isError && product.error instanceof ApiError && product.error.status === 404;
     return (
       <div className="page page--narrow">
         <PageHeader title="Product" fallbackTo="/seller/products" />
         <EmptyState
           icon="inventory_2"
-          title={missing || product.data?.is_archived ? "We couldn't find that product" : "We couldn't load this product"}
-          body={missing || product.data?.is_archived ? "It may have been removed." : "Check your connection and try again."}
+          title={
+            missing || product.data?.is_archived
+              ? "We couldn't find that product"
+              : "We couldn't load this product"
+          }
+          body={
+            missing || product.data?.is_archived
+              ? "It may have been removed."
+              : "Check your connection and try again."
+          }
           action={
             missing || product.data?.is_archived ? (
               <ButtonLink to="/seller/products">Back to products</ButtonLink>
@@ -83,7 +93,11 @@ function ProductEditor({ product }: { product: SellerProduct }) {
           </h2>
           <ul className="variant-cards" role="list">
             {product.variants.map((variant) => (
-              <VariantCard key={variant.id} variant={variant} onlyOne={variant.is_active && activeSizes.length === 1} />
+              <VariantCard
+                key={variant.id}
+                variant={variant}
+                onlyOne={variant.is_active && activeSizes.length === 1}
+              />
             ))}
           </ul>
           <AddVariantForm product={product} />

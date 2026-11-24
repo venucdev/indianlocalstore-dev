@@ -29,7 +29,9 @@ export default function Product() {
     const missing = product.error instanceof ApiError && product.error.status === 404;
     return (
       <div className="page">
-        <title>{missing ? "Product not found · IndianLocalStore" : "Product · IndianLocalStore"}</title>
+        <title>
+          {missing ? "Product not found · IndianLocalStore" : "Product · IndianLocalStore"}
+        </title>
         <PageHeader title="Product" fallbackTo="/nearby" />
         <EmptyState
           icon="inventory_2"
@@ -88,7 +90,9 @@ function ProductView({ product }: { product: ProductPage }) {
                   <span className="visually-hidden">was </span>
                   {formatINR(variant.mrp)}
                 </span>
-                <span className="product-detail__saving">Save {formatINR(variant.mrp - variant.price)}</span>
+                <span className="product-detail__saving">
+                  Save {formatINR(variant.mrp - variant.price)}
+                </span>
               </>
             )}
           </div>
@@ -170,7 +174,9 @@ const MORE_COUNT = 6;
 function MoreFromShop({ product }: { product: ProductPage }) {
   const { shop } = product;
   const products = useShopProducts(shop, "");
-  const others = (products.data?.listings ?? []).filter((item) => item.productId !== product.id).slice(0, MORE_COUNT);
+  const others = (products.data?.listings ?? [])
+    .filter((item) => item.productId !== product.id)
+    .slice(0, MORE_COUNT);
   if (others.length === 0) return null;
 
   return (

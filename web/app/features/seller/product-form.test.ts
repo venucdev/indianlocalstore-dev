@@ -27,7 +27,11 @@ describe("newProductSchema", () => {
   });
 
   it("refuses more than twenty sizes", () => {
-    const variants = Array.from({ length: 21 }, () => ({ ...blankVariant(), name: "x", price: "10" }));
+    const variants = Array.from({ length: 21 }, () => ({
+      ...blankVariant(),
+      name: "x",
+      price: "10",
+    }));
 
     expect(newProductSchema.safeParse({ ...valid, variants }).success).toBe(false);
   });
@@ -61,7 +65,13 @@ describe("newProductSchema", () => {
 
 describe("productDetailsSchema", () => {
   it("needs a name and a category", () => {
-    const result = productDetailsSchema.safeParse({ name: "", brand: "", description: "", category: "", is_available: true });
+    const result = productDetailsSchema.safeParse({
+      name: "",
+      brand: "",
+      description: "",
+      category: "",
+      is_available: true,
+    });
 
     expect(result.error?.issues.map((issue) => issue.path[0])).toEqual(["name", "category"]);
   });
@@ -74,7 +84,9 @@ describe("toNewProductInput", () => {
       variants: [{ name: " 500 g ", price: "88", sale_price: "", stock_quantity: "40" }],
     });
 
-    expect(input.variants).toEqual([{ name: "500 g", price: "88.00", sale_price: null, stock_quantity: 40 }]);
+    expect(input.variants).toEqual([
+      { name: "500 g", price: "88.00", sale_price: null, stock_quantity: 40 },
+    ]);
   });
 });
 

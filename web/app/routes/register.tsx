@@ -56,7 +56,12 @@ export default function Register() {
       <p className="auth-card__subtitle">Order from shops on your street in a few taps.</p>
 
       <form className="stack" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <TextField label="Full name" autoComplete="name" error={errors.full_name?.message} {...register("full_name")} />
+        <TextField
+          label="Full name"
+          autoComplete="name"
+          error={errors.full_name?.message}
+          {...register("full_name")}
+        />
         <TextField
           label="Email"
           type="email"

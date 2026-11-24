@@ -5,14 +5,12 @@ import { Icon, Text, useTheme } from "react-native-paper";
 import { space } from "~/theme/spacing";
 
 interface EmptyStateProps {
-  /** A MaterialCommunityIcons name. */
   icon: string;
   title: string;
   body?: string;
   action?: ReactNode;
 }
 
-/** A friendly "nothing here yet" or "something went wrong" block with an optional button. */
 export function EmptyState({ icon, title, body, action }: EmptyStateProps) {
   const theme = useTheme();
 
@@ -35,8 +33,20 @@ export function EmptyState({ icon, title, body, action }: EmptyStateProps) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: "center", gap: space[2], paddingVertical: space[8], paddingHorizontal: space[6] },
-  art: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", marginBottom: space[2] },
+  wrap: {
+    alignItems: "center",
+    gap: space[2],
+    paddingVertical: space[8],
+    paddingHorizontal: space[6],
+  },
+  art: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: space[2],
+  },
   title: { textAlign: "center", fontWeight: "600" },
   body: { textAlign: "center", maxWidth: 320 },
 });

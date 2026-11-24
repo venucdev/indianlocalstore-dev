@@ -2,11 +2,11 @@
 
 Hyper-local marketplace that connects neighbourhood shoppers with nearby shops.
 
-| Folder | What it is |
-|---|---|
-| `backend/` | Django 5.2 + Django REST Framework API |
-| `web/` | React 19 + React Router 8 (single-page mode) app for customers and sellers |
-| `mobile/` | Expo app for sellers (not started yet) |
+| Folder             | What it is                                                                 |
+| ------------------ | -------------------------------------------------------------------------- |
+| `backend/`         | Django 5.2 + Django REST Framework API                                     |
+| `web/`             | React 19 + React Router 8 (single-page mode) app for customers and sellers |
+| `mobile/`          | Expo app for sellers (not started yet)                                     |
 | `packages/shared/` | Design tokens, order statuses, formatting helpers shared by web and mobile |
 
 ## Prerequisites

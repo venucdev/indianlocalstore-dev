@@ -12,8 +12,6 @@ import { useWaitingOrders } from "~/features/seller/order-queries";
 import { useBecomeSeller, useMyShop } from "~/features/seller/queries";
 import { ApiError } from "~/lib/api-client";
 
-
-/** Everything under /seller. Customers are offered a way in; sellers get their own workspace. */
 export default function SellerLayout() {
   const { user } = useAuth();
 
@@ -40,7 +38,12 @@ function SellerShell() {
   const navigation = useMemo<NavigationItem[]>(
     () => [
       { to: "/seller", label: "Dashboard", icon: "dashboard", end: true },
-      { to: "/seller/orders", label: "Orders", icon: "receipt_long", badgeCount: waiting.data?.count },
+      {
+        to: "/seller/orders",
+        label: "Orders",
+        icon: "receipt_long",
+        badgeCount: waiting.data?.count,
+      },
       { to: "/seller/products", label: "Products", icon: "inventory_2" },
       { to: "/seller/shop", label: "My shop", icon: "storefront" },
     ],
@@ -106,7 +109,11 @@ function SellerShell() {
       </div>
 
       {alert && (
-        <Snackbar message={alert} onDismiss={() => setAlert(null)} action={{ label: "View", to: "/seller/orders" }} />
+        <Snackbar
+          message={alert}
+          onDismiss={() => setAlert(null)}
+          action={{ label: "View", to: "/seller/orders" }}
+        />
       )}
 
       <div className="app-shell__bar">
@@ -117,12 +124,23 @@ function SellerShell() {
 }
 
 const BENEFITS = [
-  { icon: "location_on", title: "Found by neighbours", body: "Shoppers near you see your shop first." },
-  { icon: "inventory_2", title: "Simple stock", body: "Add products and keep counts in one place." },
-  { icon: "payments", title: "Your terms", body: "Set your delivery area, fees and opening hours." },
+  {
+    icon: "location_on",
+    title: "Found by neighbours",
+    body: "Shoppers near you see your shop first.",
+  },
+  {
+    icon: "inventory_2",
+    title: "Simple stock",
+    body: "Add products and keep counts in one place.",
+  },
+  {
+    icon: "payments",
+    title: "Your terms",
+    body: "Set your delivery area, fees and opening hours.",
+  },
 ];
 
-/** What a customer sees at /seller: why sell here, and one button to start. */
 function StartSelling() {
   const becomeSeller = useBecomeSeller();
 
@@ -134,7 +152,8 @@ function StartSelling() {
         </span>
         <h1 className="start-selling__title">Open your shop on IndianLocalStore</h1>
         <p className="start-selling__lead">
-          Put your shop in front of neighbours who are already looking for you. It takes a few minutes to set up.
+          Put your shop in front of neighbours who are already looking for you. It takes a few
+          minutes to set up.
         </p>
 
         <ul className="benefit-list" role="list">
@@ -153,11 +172,18 @@ function StartSelling() {
 
         {becomeSeller.isError && (
           <p className="form-message form-message--error" role="alert">
-            {becomeSeller.error instanceof ApiError ? becomeSeller.error.message : "Something went wrong. Please try again."}
+            {becomeSeller.error instanceof ApiError
+              ? becomeSeller.error.message
+              : "Something went wrong. Please try again."}
           </p>
         )}
 
-        <Button block icon="arrow_forward" loading={becomeSeller.isPending} onClick={() => becomeSeller.mutate()}>
+        <Button
+          block
+          icon="arrow_forward"
+          loading={becomeSeller.isPending}
+          onClick={() => becomeSeller.mutate()}
+        >
           Start selling
         </Button>
         <ButtonLink to="/account" variant="text" block>

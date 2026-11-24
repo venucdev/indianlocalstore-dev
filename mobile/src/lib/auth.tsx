@@ -1,5 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 import {
   fetchMe,
@@ -9,13 +17,17 @@ import {
   verifyEmailRequest,
 } from "~/features/auth/api";
 import type { AuthResponse, RegisterInput, User } from "~/features/auth/types";
-import { onSessionLost, refreshAccessToken, setAccessToken, type RefreshResult } from "./api-client";
+import {
+  onSessionLost,
+  refreshAccessToken,
+  setAccessToken,
+  type RefreshResult,
+} from "./api-client";
 import { clearRefreshToken, readRefreshToken, saveRefreshToken } from "./token-store";
 
 export type AuthStatus = "loading" | "authenticated" | "anonymous";
 
-// A sleeping free-tier server can take a while to answer. Wait a little instead of signing the
-// person out, because their session is usually still fine.
+// A sleeping free-tier server is slow to answer; retry instead of signing the person out.
 const RESTORE_RETRY_DELAYS_MS = [1500, 4000, 8000];
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -48,11 +60,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await clearRefreshToken();
     setUser(null);
     setStatus("anonymous");
-    // Nothing the last person loaded should linger in memory for the next one.
+    // Don't leave one person's data in memory for the next.
     queryClient.clear();
   }, [queryClient]);
 
-  // Pick the session back up every time the app starts: the stored refresh token is all that survives.
   useEffect(() => {
     let cancelled = false;
     onSessionLost(() => void signOutLocally());
@@ -66,7 +77,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (cancelled) return;
       if (result !== "ok") {
-        // "none" means nobody was signed in. Anything else means the session is gone or unreachable.
         await signOutLocally();
         return;
       }
@@ -100,7 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           await logoutRequest(await readRefreshToken());
         } catch {
-          // The session is ending either way; a failed revoke only leaves a token that expires.
+          // Ending the session either way; an unrevoked token just expires.
         }
         await signOutLocally();
       },

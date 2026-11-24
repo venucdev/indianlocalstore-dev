@@ -11,10 +11,8 @@ import { orderKeys } from "./queries";
 
 const CHECK_EVERY_MS = 20_000;
 
-/**
- * Keeps an eye on the customer's recent orders and raises a notification when a shop moves one along.
- * Real push messages will replace this (T-4); until then a light poll does the job.
- */
+// Polls recent orders and raises a notification when a shop moves one along.
+// Real push messages (T-4) will replace this.
 export function OrderWatcher() {
   const { user } = useAuth();
   const { notify } = useNotifications();
@@ -43,7 +41,9 @@ export function OrderWatcher() {
       current.set(order.id, order.status);
       const before = previous?.get(order.id);
       if (before && before !== order.status) {
-        notify(orderNotification({ id: order.id, number: order.number }, order.status, order.shop.name));
+        notify(
+          orderNotification({ id: order.id, number: order.number }, order.status, order.shop.name),
+        );
       }
     }
     lastSeen.current = current;

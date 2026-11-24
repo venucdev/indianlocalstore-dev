@@ -20,7 +20,15 @@ const api: ApiOrder = {
     city: "Bengaluru",
     pincode: "560095",
   },
-  items: [{ product_name: "Toor Dal", variant_name: "1 kg", unit_price: "165.00", quantity: 2, line_total: "330.00" }],
+  items: [
+    {
+      product_name: "Toor Dal",
+      variant_name: "1 kg",
+      unit_price: "165.00",
+      quantity: 2,
+      line_total: "330.00",
+    },
+  ],
   subtotal: "330.00",
   delivery_fee: "25.00",
   total_amount: "355.00",
@@ -49,15 +57,24 @@ describe("toOrder", () => {
     expect(order.subtotal).toBe(330);
     expect(order.deliveryFee).toBe(25);
     expect(order.total).toBe(355);
-    expect(order.items[0]).toEqual({ name: "Toor Dal", variantName: "1 kg", unitPrice: 165, quantity: 2 });
+    expect(order.items[0]).toEqual({
+      name: "Toor Dal",
+      variantName: "1 kg",
+      unitPrice: 165,
+      quantity: 2,
+    });
   });
 
   it("writes the delivery address on one line, skipping empty parts", () => {
-    expect(toOrder(api).address).toBe("Flat 302, Sunrise Apartments, Near the temple, Koramangala, Bengaluru 560095");
+    expect(toOrder(api).address).toBe(
+      "Flat 302, Sunrise Apartments, Near the temple, Koramangala, Bengaluru 560095",
+    );
   });
 
   it("has no address for a pickup order", () => {
-    expect(toOrder({ ...api, fulfillment_type: "pickup", delivery_address: null }).address).toBeUndefined();
+    expect(
+      toOrder({ ...api, fulfillment_type: "pickup", delivery_address: null }).address,
+    ).toBeUndefined();
   });
 
   it("gives the shop's address for pickup", () => {
@@ -79,7 +96,9 @@ describe("toOrder", () => {
   });
 
   it("carries the shop's reason when it turned the order away", () => {
-    expect(toOrder({ ...api, status: "rejected", status_reason: "Sold out" }).reason).toBe("Sold out");
+    expect(toOrder({ ...api, status: "rejected", status_reason: "Sold out" }).reason).toBe(
+      "Sold out",
+    );
   });
 
   it("passes on whether the customer may still cancel", () => {

@@ -10,9 +10,7 @@ export interface AppNotification {
   id: string;
   title: string;
   body: string;
-  /** Material Symbol shown in the feed. */
   icon: string;
-  /** Route to open when the notification is tapped. */
   to: string;
   at: string;
   read: boolean;
@@ -89,7 +87,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         setNotifications((current) => [entry, ...current].slice(0, 50));
       },
       markRead: (id) => {
-        setNotifications((current) => current.map((item) => (item.id === id ? { ...item, read: true } : item)));
+        setNotifications((current) =>
+          current.map((item) => (item.id === id ? { ...item, read: true } : item)),
+        );
       },
       markAllRead: () => {
         setNotifications((current) => current.map((item) => ({ ...item, read: true })));

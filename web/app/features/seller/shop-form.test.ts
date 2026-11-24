@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { hoursToApi, shopSchema, shopToValues, valuesToShopInput, type ShopFormValues } from "./shop-form";
+import {
+  hoursToApi,
+  shopSchema,
+  shopToValues,
+  valuesToShopInput,
+  type ShopFormValues,
+} from "./shop-form";
 import type { SellerShop } from "./types";
 
 const filled: ShopFormValues = {
@@ -52,7 +58,11 @@ describe("shopSchema", () => {
   });
 
   it("wants delivery, pickup or both", () => {
-    const result = shopSchema.safeParse({ ...filled, offers_delivery: false, offers_pickup: false });
+    const result = shopSchema.safeParse({
+      ...filled,
+      offers_delivery: false,
+      offers_pickup: false,
+    });
 
     expect(result.error?.issues.map((issue) => issue.path[0])).toContain("offers_pickup");
   });
@@ -120,7 +130,9 @@ describe("valuesToShopInput", () => {
   });
 
   it("sends a free-delivery threshold when one is set", () => {
-    expect(valuesToShopInput({ ...filled, free_delivery_above: "299" }).free_delivery_above).toBe("299.00");
+    expect(valuesToShopInput({ ...filled, free_delivery_above: "299" }).free_delivery_above).toBe(
+      "299.00",
+    );
   });
 });
 

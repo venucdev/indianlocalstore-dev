@@ -12,8 +12,17 @@ interface ButtonStyleProps {
   block?: boolean;
 }
 
-function buttonClassName({ variant = "filled", icon, block }: ButtonStyleProps, className?: string) {
-  return clsx("button", `button--${variant}`, icon && "button--has-icon", block && "button--block", className);
+function buttonClassName(
+  { variant = "filled", icon, block }: ButtonStyleProps,
+  className?: string,
+) {
+  return clsx(
+    "button",
+    `button--${variant}`,
+    icon && "button--has-icon",
+    block && "button--block",
+    className,
+  );
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyleProps {
@@ -39,7 +48,11 @@ export function Button({
       aria-busy={loading || undefined}
       {...rest}
     >
-      {loading ? <span className="button__spinner" aria-hidden="true" /> : icon && <Icon name={icon} />}
+      {loading ? (
+        <span className="button__spinner" aria-hidden="true" />
+      ) : (
+        icon && <Icon name={icon} />
+      )}
       {children}
     </button>
   );
@@ -48,7 +61,14 @@ export function Button({
 interface ButtonLinkProps extends LinkProps, ButtonStyleProps {}
 
 /** A link that looks like a button, for navigation actions such as "Back to home". */
-export function ButtonLink({ variant, icon, block, className, children, ...rest }: ButtonLinkProps) {
+export function ButtonLink({
+  variant,
+  icon,
+  block,
+  className,
+  children,
+  ...rest
+}: ButtonLinkProps) {
   return (
     <Link className={buttonClassName({ variant, icon, block }, className)} {...rest}>
       {icon && <Icon name={icon} />}

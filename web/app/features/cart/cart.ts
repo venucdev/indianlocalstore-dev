@@ -3,7 +3,6 @@ import { toneForKey, type Tone } from "~/lib/tone";
 
 // TODO(T-0.8): replace the API shapes with types generated from the backend's OpenAPI schema.
 
-/** Why a line can't be bought as it stands. */
 export type LineProblem = "unavailable" | "out_of_stock";
 
 export interface ApiCartLine {
@@ -47,7 +46,6 @@ export interface CartLine {
   productId: string;
   productName: string;
   variantName: string;
-  /** What the customer pays for one. */
   price: number;
   quantity: number;
   lineTotal: number;
@@ -71,10 +69,8 @@ export interface CartGroup {
   shop: CartShop;
   lines: CartLine[];
   subtotal: number;
-  /** What delivery would cost. Pickup is always free. */
   deliveryFee: number;
   meetsMinimum: boolean;
-  /** Whether every line can be bought as it stands. */
   ready: boolean;
 }
 
@@ -87,20 +83,18 @@ export function toCart(cart: ApiCart): Cart {
   return {
     itemCount: cart.item_count,
     groups: cart.groups.map((group) => {
-      const lines = group.items.map(
-        (line): CartLine => ({
-          id: line.id,
-          variantId: line.variant_id,
-          productId: line.product_id,
-          productName: line.product_name,
-          variantName: line.variant_name,
-          price: Number(line.unit_price),
-          quantity: line.quantity,
-          lineTotal: Number(line.line_total),
-          maxQuantity: line.max_quantity,
-          problem: line.problem,
-        }),
-      );
+      const lines = group.items.map((line): CartLine => ({
+        id: line.id,
+        variantId: line.variant_id,
+        productId: line.product_id,
+        productName: line.product_name,
+        variantName: line.variant_name,
+        price: Number(line.unit_price),
+        quantity: line.quantity,
+        lineTotal: Number(line.line_total),
+        maxQuantity: line.max_quantity,
+        problem: line.problem,
+      }));
       return {
         shop: {
           id: group.shop.id,
@@ -126,11 +120,13 @@ export const getCart = () => api<ApiCart>("/cart/");
 export const addToCart = (variantId: string, quantity: number) =>
   api<ApiCart>("/cart/items/", { method: "POST", body: { variant_id: variantId, quantity } });
 export const setLineQuantity = (lineId: string, quantity: number) =>
-  api<ApiCart>(`/cart/items/${encodeURIComponent(lineId)}/`, { method: "PATCH", body: { quantity } });
+  api<ApiCart>(`/cart/items/${encodeURIComponent(lineId)}/`, {
+    method: "PATCH",
+    body: { quantity },
+  });
 export const clearShopFromCart = (shopId: string) =>
   api(`/cart/shops/${encodeURIComponent(shopId)}/`, { method: "DELETE" });
 
-/** Find a cart line by the size it holds. */
 export function findLine(cart: Cart | undefined, variantId: string): CartLine | undefined {
   return cart?.groups.flatMap((group) => group.lines).find((line) => line.variantId === variantId);
 }

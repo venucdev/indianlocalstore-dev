@@ -21,13 +21,16 @@ export default function Search() {
   // The server has no shop search, so shop names are matched here among the shops nearby.
   const nearby = useNearbyShops(SHOP_SEARCH_RADIUS_KM);
   const needle = query.toLowerCase();
-  const shops = searchable ? (nearby.data ?? []).filter((shop) => shop.name.toLowerCase().includes(needle)) : [];
+  const shops = searchable
+    ? (nearby.data ?? []).filter((shop) => shop.name.toLowerCase().includes(needle))
+    : [];
 
   const products = useProductSearch(query);
   const groups = products.data ?? [];
 
   const searching = searchable && (products.isPending || nearby.isPending);
-  const nothingFound = searchable && !searching && !products.isError && shops.length === 0 && groups.length === 0;
+  const nothingFound =
+    searchable && !searching && !products.isError && shops.length === 0 && groups.length === 0;
 
   return (
     <div className="page">
@@ -43,11 +46,19 @@ export default function Search() {
       />
 
       {query === "" && (
-        <EmptyState icon="search" title="What are you looking for?" body="Search for a product or a shop near you." />
+        <EmptyState
+          icon="search"
+          title="What are you looking for?"
+          body="Search for a product or a shop near you."
+        />
       )}
 
       {query !== "" && !searchable && (
-        <EmptyState icon="search" title="Keep typing" body={`Search needs at least ${MIN_SEARCH_LENGTH} letters.`} />
+        <EmptyState
+          icon="search"
+          title="Keep typing"
+          body={`Search needs at least ${MIN_SEARCH_LENGTH} letters.`}
+        />
       )}
 
       {searching && (
@@ -99,7 +110,8 @@ export default function Search() {
           </div>
           {group.moreProducts > 0 && (
             <p className="form-message">
-              And {group.moreProducts} more at this shop. <Link to={`/shops/${group.shop.slug}`}>See the shop</Link>
+              And {group.moreProducts} more at this shop.{" "}
+              <Link to={`/shops/${group.shop.slug}`}>See the shop</Link>
             </p>
           )}
         </section>

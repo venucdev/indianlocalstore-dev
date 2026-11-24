@@ -16,15 +16,16 @@ import {
 // The user id is part of every key, so one person's orders are never served to another.
 export const orderKeys = {
   all: (userId: string | undefined) => ["orders", userId] as const,
-  list: (userId: string | undefined, scope: OrderScope | "all") => ["orders", userId, "list", scope] as const,
-  detail: (userId: string | undefined, id: string | undefined) => ["orders", userId, "detail", id] as const,
+  list: (userId: string | undefined, scope: OrderScope | "all") =>
+    ["orders", userId, "list", scope] as const,
+  detail: (userId: string | undefined, id: string | undefined) =>
+    ["orders", userId, "detail", id] as const,
 };
 
 const ACTIVE_REFRESH_MS = 15_000;
 
 const present = (order: ApiOrder) => toOrder(order);
 
-/** One tab of the orders list. Active orders refresh by themselves while the page is open. */
 export function useOrders(scope: OrderScope) {
   const { user } = useAuth();
   return useInfiniteQuery({
@@ -41,7 +42,6 @@ export function useOrders(scope: OrderScope) {
   });
 }
 
-/** One order, refreshed every few seconds until it is finished. */
 export function useOrder(id: string | undefined) {
   const { user } = useAuth();
   return useQuery({

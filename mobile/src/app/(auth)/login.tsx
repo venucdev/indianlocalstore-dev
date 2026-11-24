@@ -23,12 +23,14 @@ export default function Login() {
     handleSubmit,
     setError,
     formState: { isSubmitting },
-  } = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  });
 
   async function onSubmit(values: LoginValues) {
     setFormError(undefined);
     try {
-      // Signing in changes who the app thinks you are, and the app moves you to your own screens by itself.
       await login(values.email, values.password);
     } catch (error) {
       setFormError(showServerError(error, setError, ["email", "password"]));
@@ -70,7 +72,13 @@ export default function Login() {
         </HelperText>
       ) : null}
 
-      <Button mode="contained" loading={isSubmitting} disabled={isSubmitting} onPress={() => void handleSubmit(onSubmit)()} contentStyle={styles.button}>
+      <Button
+        mode="contained"
+        loading={isSubmitting}
+        disabled={isSubmitting}
+        onPress={() => void handleSubmit(onSubmit)()}
+        contentStyle={styles.button}
+      >
         Sign in
       </Button>
 

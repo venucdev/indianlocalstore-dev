@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { deliveryFeeFor, toShopSummary, toShopView, type ApiShopDetail, type ApiShopSummary } from "./shop-view";
+import {
+  deliveryFeeFor,
+  toShopSummary,
+  toShopView,
+  type ApiShopDetail,
+  type ApiShopSummary,
+} from "./shop-view";
 
 const summary: ApiShopSummary = {
   id: "s1",

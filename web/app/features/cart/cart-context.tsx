@@ -1,5 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useLocation, useNavigate } from "react-router";
 
 import { useAuth } from "~/features/auth/auth-context";
@@ -21,15 +29,12 @@ export type { CartGroup, CartLine } from "./cart";
 interface CartContextValue {
   groups: CartGroup[];
   itemCount: number;
-  /** The cart is still being fetched for the first time. */
   loading: boolean;
   /** How many of this size are in the cart, including a change still on its way to the server. */
   quantityOf: (variantId: string) => number;
   /** Set how many of a size are in the cart. Sends the customer to sign in first if they haven't. */
   setQuantity: (variantId: string, quantity: number) => void;
-  /** Takes every item of one shop out of the cart. */
   clearShop: (shopId: string) => void;
-  /** A short message about the last thing that went wrong, or null. */
   message: string | null;
   dismissMessage: () => void;
 }
@@ -61,7 +66,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const change = useMutation({
     // One at a time and in order, so quick taps on + and - can't overtake each other.
     scope: { id: "cart" },
-    mutationFn: async ({ variantId, quantity }: { variantId: string; quantity: number }): Promise<ApiCart | null> => {
+    mutationFn: async ({
+      variantId,
+      quantity,
+    }: {
+      variantId: string;
+      quantity: number;
+    }): Promise<ApiCart | null> => {
       const line = findLine(queryClient.getQueryData<Cart>(cartKey), variantId);
       if (line) return setLineQuantity(line.id, quantity);
       return quantity > 0 ? addToCart(variantId, quantity) : null;
@@ -70,7 +81,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (updated) queryClient.setQueryData(cartKey, toCart(updated));
     },
     onError: (error) => {
-      setMessage(error instanceof ApiError ? error.message : "We couldn't update your cart. Please try again.");
+      setMessage(
+        error instanceof ApiError
+          ? error.message
+          : "We couldn't update your cart. Please try again.",
+      );
       void queryClient.invalidateQueries({ queryKey: cartKey });
     },
     onSettled: () => {
@@ -98,18 +113,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearShop = useCallback(
     (shopId: string) => {
-      void clearShopFromCart(shopId).finally(() => queryClient.invalidateQueries({ queryKey: cartKey }));
+      void clearShopFromCart(shopId).finally(() =>
+        queryClient.invalidateQueries({ queryKey: cartKey }),
+      );
     },
     [queryClient, cartKey],
   );
 
   const value = useMemo<CartContextValue>(() => {
-    const quantityOf = (variantId: string) => wanted[variantId] ?? findLine(cart, variantId)?.quantity ?? 0;
+    const quantityOf = (variantId: string) =>
+      wanted[variantId] ?? findLine(cart, variantId)?.quantity ?? 0;
 
     // The badge follows taps too: server lines with their wanted quantity, plus sizes not in the cart yet.
-    const known = new Set(cart.groups.flatMap((group) => group.lines.map((line) => line.variantId)));
+    const known = new Set(
+      cart.groups.flatMap((group) => group.lines.map((line) => line.variantId)),
+    );
     const fromLines = cart.groups.reduce(
-      (sum, group) => sum + group.lines.reduce((inner, line) => inner + quantityOf(line.variantId), 0),
+      (sum, group) =>
+        sum + group.lines.reduce((inner, line) => inner + quantityOf(line.variantId), 0),
       0,
     );
     const added = Object.entries(wanted)

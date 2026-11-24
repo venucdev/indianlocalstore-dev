@@ -7,7 +7,6 @@ import { toLocalPhone } from "~/features/account/addresses/format";
 import { ShopForm } from "~/features/seller/ShopForm";
 import { useMyShop } from "~/features/seller/queries";
 
-/** The first thing a new seller does: tell us about the shop. */
 export default function SellerSetup() {
   const { user } = useAuth();
   const shop = useMyShop();
@@ -30,7 +29,10 @@ export default function SellerSetup() {
         </p>
       </section>
 
-      <ShopForm defaultPhone={user?.phone ? toLocalPhone(user.phone) : ""} onSaved={() => navigate("/seller", { replace: true })} />
+      <ShopForm
+        defaultPhone={user?.phone ? toLocalPhone(user.phone) : ""}
+        onSaved={() => navigate("/seller", { replace: true })}
+      />
     </div>
   );
 }

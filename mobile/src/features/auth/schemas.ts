@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// These checks only catch typos early. The server has the final say, including on password strength.
+// Only catches typos early; the server has the final say, including on password strength.
 
 const email = z.string().trim().pipe(z.email("Enter a valid email address."));
 const code = z.string().regex(/^\d{6}$/, "Enter the 6-digit code.");

@@ -12,7 +12,9 @@ export interface Position {
 export const queryString = (params: Record<string, string | number | undefined>) =>
   new URLSearchParams(
     Object.entries(params)
-      .filter((entry): entry is [string, string | number] => entry[1] !== undefined && entry[1] !== "")
+      .filter(
+        (entry): entry is [string, string | number] => entry[1] !== undefined && entry[1] !== "",
+      )
       .map(([key, value]) => [key, String(value)]),
   ).toString();
 
@@ -22,7 +24,9 @@ export interface NearbyOptions extends Position {
 }
 
 export const listNearbyShops = ({ lat, lng, radiusKm, category }: NearbyOptions) =>
-  publicGet<ApiShopSummary[]>(`/shops/nearby/?${queryString({ lat, lng, radius_km: radiusKm, category })}`);
+  publicGet<ApiShopSummary[]>(
+    `/shops/nearby/?${queryString({ lat, lng, radius_km: radiusKm, category })}`,
+  );
 
 export const getShop = (slug: string, { lat, lng }: Position) =>
   publicGet<ApiShopDetail>(`/shops/${encodeURIComponent(slug)}/?${queryString({ lat, lng })}`);

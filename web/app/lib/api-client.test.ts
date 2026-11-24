@@ -20,7 +20,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const authHeaderOf = (call: number) => (fetchMock.mock.calls[call][1].headers as Record<string, string>).Authorization;
+const authHeaderOf = (call: number) =>
+  (fetchMock.mock.calls[call][1].headers as Record<string, string>).Authorization;
 
 describe("api", () => {
   it("sends the access token once there is one", async () => {
@@ -51,13 +52,23 @@ describe("api", () => {
 
   it("turns the API's error shape into an ApiError", async () => {
     fetchMock.mockResolvedValueOnce(
-      json({ error: { code: "validation_error", message: "Fix it.", fields: { email: ["Taken."] } } }, 400),
+      json(
+        { error: { code: "validation_error", message: "Fix it.", fields: { email: ["Taken."] } } },
+        400,
+      ),
     );
 
-    const error = await client.api("/auth/register/", { method: "POST", body: {}, auth: false }).catch((e) => e);
+    const error = await client
+      .api("/auth/register/", { method: "POST", body: {}, auth: false })
+      .catch((e) => e);
 
     expect(error).toBeInstanceOf(client.ApiError);
-    expect(error).toMatchObject({ status: 400, code: "validation_error", message: "Fix it.", fields: { email: ["Taken."] } });
+    expect(error).toMatchObject({
+      status: 400,
+      code: "validation_error",
+      message: "Fix it.",
+      fields: { email: ["Taken."] },
+    });
   });
 
   it("reports an unreachable server as a network error", async () => {
@@ -80,7 +91,11 @@ describe("token refresh", () => {
     const result = await client.api<{ id: string }>("/me/");
 
     expect(result).toEqual({ id: "u1" });
-    expect(fetchMock.mock.calls.map((call) => call[0])).toEqual(["/api/v1/me/", "/api/v1/auth/refresh/", "/api/v1/me/"]);
+    expect(fetchMock.mock.calls.map((call) => call[0])).toEqual([
+      "/api/v1/me/",
+      "/api/v1/auth/refresh/",
+      "/api/v1/me/",
+    ]);
     expect(authHeaderOf(2)).toBe("Bearer new");
   });
 
@@ -93,7 +108,9 @@ describe("token refresh", () => {
         return json({ access: "new" });
       }
       const token = (init.headers as Record<string, string>).Authorization;
-      return token === "Bearer new" ? json({ ok: true }) : json({ error: { code: "token_not_valid" } }, 401);
+      return token === "Bearer new"
+        ? json({ ok: true })
+        : json({ error: { code: "token_not_valid" } }, 401);
     });
 
     await Promise.all([client.api("/me/"), client.api("/orders/"), client.api("/cart/")]);
@@ -116,9 +133,13 @@ describe("token refresh", () => {
   });
 
   it("does not try to refresh when a sign-in attempt itself is refused", async () => {
-    fetchMock.mockResolvedValueOnce(json({ error: { code: "invalid_credentials", message: "Nope." } }, 401));
+    fetchMock.mockResolvedValueOnce(
+      json({ error: { code: "invalid_credentials", message: "Nope." } }, 401),
+    );
 
-    const error = await client.api("/auth/login/", { method: "POST", body: {}, auth: false }).catch((e) => e);
+    const error = await client
+      .api("/auth/login/", { method: "POST", body: {}, auth: false })
+      .catch((e) => e);
 
     expect(error).toMatchObject({ code: "invalid_credentials" });
     expect(fetchMock).toHaveBeenCalledOnce();

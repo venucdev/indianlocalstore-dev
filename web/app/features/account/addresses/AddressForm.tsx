@@ -191,10 +191,24 @@ export function AddressForm({ address, defaultName, onSaved }: AddressFormProps)
         error={errors.pincode?.message}
         {...register("pincode", { onBlur: fillFromPincode })}
       />
-      <TextField label="Area or locality" error={errors.locality?.message} {...register("locality")} />
+      <TextField
+        label="Area or locality"
+        error={errors.locality?.message}
+        {...register("locality")}
+      />
       <div className="field-pair">
-        <TextField label="City" autoComplete="address-level2" error={errors.city?.message} {...register("city")} />
-        <TextField label="State" autoComplete="address-level1" error={errors.state?.message} {...register("state")} />
+        <TextField
+          label="City"
+          autoComplete="address-level2"
+          error={errors.city?.message}
+          {...register("city")}
+        />
+        <TextField
+          label="State"
+          autoComplete="address-level1"
+          error={errors.state?.message}
+          {...register("state")}
+        />
       </div>
 
       <section className="location-box" aria-live="polite">
@@ -209,8 +223,12 @@ export function AddressForm({ address, defaultName, onSaved }: AddressFormProps)
               "Shops check this to confirm they deliver to you."
             )}
           </p>
-          {errors.latitude?.message && <p className="form-message form-message--error">{errors.latitude.message}</p>}
-          {errors.longitude?.message && <p className="form-message form-message--error">{errors.longitude.message}</p>}
+          {errors.latitude?.message && (
+            <p className="form-message form-message--error">{errors.latitude.message}</p>
+          )}
+          {errors.longitude?.message && (
+            <p className="form-message form-message--error">{errors.longitude.message}</p>
+          )}
           {locationError && <p className="form-message form-message--error">{locationError}</p>}
         </div>
         <div className="location-box__actions">

@@ -6,7 +6,6 @@ import { IconButton } from "./IconButton";
 interface SnackbarProps {
   message: string;
   onDismiss: () => void;
-  /** How long it stays before going away by itself. */
   durationMs?: number;
   /** A link shown beside the message, such as "View". */
   action?: { label: string; to: string };

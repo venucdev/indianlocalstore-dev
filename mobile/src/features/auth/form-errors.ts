@@ -2,10 +2,7 @@ import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 
 import { ApiError } from "~/lib/api-client";
 
-/**
- * Show a server error on the form: field messages go under their fields, anything else
- * becomes a general message above the button. Returns that general message, if any.
- */
+// Puts field errors under their fields and returns any general message for the form.
 export function showServerError<T extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<T>,

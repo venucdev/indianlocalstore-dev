@@ -18,11 +18,14 @@ const ICONS: Partial<Record<OrderStatus, string>> = {
   cancelled: "close",
 };
 
-/**
- * The buttons for moving an order along. Turning an order away asks for a reason first,
- * because the customer will read it.
- */
-export function OrderActions({ order, compact = false }: { order: SellerOrder; compact?: boolean }) {
+// Turning an order away asks for a reason first, because the customer reads it.
+export function OrderActions({
+  order,
+  compact = false,
+}: {
+  order: SellerOrder;
+  compact?: boolean;
+}) {
   const move = useMoveOrder(order.id);
   const [asking, setAsking] = useState<OrderStatus | null>(null);
   const [reason, setReason] = useState("");
@@ -33,7 +36,11 @@ export function OrderActions({ order, compact = false }: { order: SellerOrder; c
   if (order.actions.length === 0 || (compact && forward.length === 0)) return null;
 
   const error =
-    move.error instanceof ApiError ? move.error.message : move.isError ? "Something went wrong. Please try again." : null;
+    move.error instanceof ApiError
+      ? move.error.message
+      : move.isError
+        ? "Something went wrong. Please try again."
+        : null;
 
   function send(toStatus: OrderStatus, why?: string) {
     move.mutate(
@@ -57,7 +64,9 @@ export function OrderActions({ order, compact = false }: { order: SellerOrder; c
         }}
       >
         <TextAreaField
-          label={asking === "rejected" ? "Why can't you take this order?" : "Why are you cancelling?"}
+          label={
+            asking === "rejected" ? "Why can't you take this order?" : "Why are you cancelling?"
+          }
           maxLength={300}
           value={reason}
           onChange={(event) => setReason(event.target.value)}
@@ -70,7 +79,13 @@ export function OrderActions({ order, compact = false }: { order: SellerOrder; c
           </p>
         )}
         <div className="action-row">
-          <Button type="submit" variant="tonal" icon="close" loading={move.isPending} disabled={reason.trim() === ""}>
+          <Button
+            type="submit"
+            variant="tonal"
+            icon="close"
+            loading={move.isPending}
+            disabled={reason.trim() === ""}
+          >
             {actionLabel(asking, order.fulfillment)}
           </Button>
           <Button variant="text" onClick={() => setAsking(null)}>
@@ -98,7 +113,12 @@ export function OrderActions({ order, compact = false }: { order: SellerOrder; c
         ))}
         {!compact &&
           turnAway.map((status) => (
-            <Button key={status} variant="outlined" icon={ICONS[status]} onClick={() => setAsking(status)}>
+            <Button
+              key={status}
+              variant="outlined"
+              icon={ICONS[status]}
+              onClick={() => setAsking(status)}
+            >
               {actionLabel(status, order.fulfillment)}
             </Button>
           ))}

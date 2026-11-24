@@ -51,7 +51,10 @@ export default function Register() {
 
   return (
     <Screen>
-      <AuthHeader title="Create your account" subtitle="Order from shops on your street in a few taps." />
+      <AuthHeader
+        title="Create your account"
+        subtitle="Order from shops on your street in a few taps."
+      />
 
       <SegmentedButtons
         value={role}
@@ -62,7 +65,13 @@ export default function Register() {
         ]}
       />
 
-      <FormField control={control} name="full_name" label="Full name" autoComplete="name" textContentType="name" />
+      <FormField
+        control={control}
+        name="full_name"
+        label="Full name"
+        autoComplete="name"
+        textContentType="name"
+      />
       <FormField
         control={control}
         name="email"
@@ -97,7 +106,13 @@ export default function Register() {
         </HelperText>
       ) : null}
 
-      <Button mode="contained" loading={isSubmitting} disabled={isSubmitting} onPress={() => void handleSubmit(onSubmit)()} contentStyle={styles.button}>
+      <Button
+        mode="contained"
+        loading={isSubmitting}
+        disabled={isSubmitting}
+        onPress={() => void handleSubmit(onSubmit)()}
+        contentStyle={styles.button}
+      >
         Create account
       </Button>
 

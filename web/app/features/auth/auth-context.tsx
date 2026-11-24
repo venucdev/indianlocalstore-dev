@@ -1,7 +1,21 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
-import { api, onSessionLost, refreshAccessToken, setAccessToken, type RefreshResult } from "~/lib/api-client";
+import {
+  api,
+  onSessionLost,
+  refreshAccessToken,
+  setAccessToken,
+  type RefreshResult,
+} from "~/lib/api-client";
 import type { AuthResponse, RegisterInput, User } from "./types";
 
 type AuthStatus = "loading" | "authenticated" | "anonymous";
@@ -83,13 +97,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       user,
       login: async (email, password) => {
-        signIn(await api<AuthResponse>("/auth/login/", { method: "POST", body: { email, password }, auth: false }));
+        signIn(
+          await api<AuthResponse>("/auth/login/", {
+            method: "POST",
+            body: { email, password },
+            auth: false,
+          }),
+        );
       },
       register: async (input) => {
         await api("/auth/register/", { method: "POST", body: input, auth: false });
       },
       verifyEmail: async (email, code) => {
-        signIn(await api<AuthResponse>("/auth/otp/verify/", { method: "POST", body: { email, code }, auth: false }));
+        signIn(
+          await api<AuthResponse>("/auth/otp/verify/", {
+            method: "POST",
+            body: { email, code },
+            auth: false,
+          }),
+        );
       },
       logout: async () => {
         try {

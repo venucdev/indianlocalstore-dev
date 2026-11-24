@@ -30,7 +30,9 @@ export default function Nearby() {
     .filter((shop) => !filters.includes("top-rated") || (shop.rating ?? 0) >= 4.5);
 
   function toggle(filter: Filter) {
-    setFilters((current) => (current.includes(filter) ? current.filter((f) => f !== filter) : [...current, filter]));
+    setFilters((current) =>
+      current.includes(filter) ? current.filter((f) => f !== filter) : [...current, filter],
+    );
   }
 
   return (

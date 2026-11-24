@@ -26,7 +26,13 @@ export function OptionCard({
   disabled = false,
 }: OptionCardProps) {
   return (
-    <label className={clsx("option-card", checked && "option-card--checked", disabled && "option-card--disabled")}>
+    <label
+      className={clsx(
+        "option-card",
+        checked && "option-card--checked",
+        disabled && "option-card--disabled",
+      )}
+    >
       <input
         type="radio"
         className="visually-hidden"

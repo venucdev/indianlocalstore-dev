@@ -11,10 +11,13 @@ export const listShopProducts = (slug: string, text: string, page: number) =>
     `/shops/${encodeURIComponent(slug)}/products/?${queryString({ q: text, page, page_size: PAGE_SIZE })}`,
   );
 
-export const getProduct = (id: string) => publicGet<ApiProductDetail>(`/products/${encodeURIComponent(id)}/`);
+export const getProduct = (id: string) =>
+  publicGet<ApiProductDetail>(`/products/${encodeURIComponent(id)}/`);
 
 export const searchNearby = (text: string, { lat, lng }: Position, radiusKm: number) =>
-  publicGet<ApiSearchResult[]>(`/search/?${queryString({ q: text, lat, lng, radius_km: radiusKm })}`);
+  publicGet<ApiSearchResult[]>(
+    `/search/?${queryString({ q: text, lat, lng, radius_km: radiusKm })}`,
+  );
 
 export const listDeals = ({ lat, lng }: Position, radiusKm: number) =>
   publicGet<ApiDeal[]>(`/deals/nearby/?${queryString({ lat, lng, radius_km: radiusKm })}`);

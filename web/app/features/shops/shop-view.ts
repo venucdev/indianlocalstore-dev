@@ -8,7 +8,6 @@ export interface ApiCategoryBadge {
   icon: string;
 }
 
-/** One row of GET /shops/nearby/. */
 export interface ApiShopSummary {
   id: string;
   slug: string;
@@ -56,7 +55,6 @@ export interface ApiShopDetail {
   rating_count: number;
 }
 
-/** What a shop card needs, as seen from the customer's chosen area. */
 export interface ShopSummary {
   slug: string;
   name: string;
@@ -69,7 +67,6 @@ export interface ShopSummary {
   /** The shop delivers and the customer is inside its delivery radius. */
   canDeliver: boolean;
   offersPickup: boolean;
-  /** Switched on and inside today's opening hours. */
   isOpen: boolean;
   prepMinutes: number;
   deliveryFee: number;
@@ -79,12 +76,10 @@ export interface ShopSummary {
   ratingCount: number;
 }
 
-/** A whole shop page: the summary plus everything about the shop itself. */
 export interface ShopView extends ShopSummary {
   description: string;
   address: string;
   phone: string;
-  /** Today's hours, or null when the shop publishes none. */
   hours: string | null;
   lat: number;
   lng: number;
@@ -96,7 +91,11 @@ const FALLBACK_ICON = "storefront";
 
 const optionalNumber = (value: string | null) => (value === null ? null : Number(value));
 
-function toSummary(shop: ApiShopSummary | ApiShopDetail, distanceKm: number, canDeliver: boolean): ShopSummary {
+function toSummary(
+  shop: ApiShopSummary | ApiShopDetail,
+  distanceKm: number,
+  canDeliver: boolean,
+): ShopSummary {
   const category = shop.primary_category;
   return {
     slug: shop.slug,
@@ -137,8 +136,10 @@ export function toShopView(shop: ApiShopDetail, now?: Date): ShopView {
   };
 }
 
-/** The delivery fee for a basket of this size. */
-export function deliveryFeeFor(shop: Pick<ShopSummary, "deliveryFee" | "freeDeliveryAbove">, subtotal: number): number {
+export function deliveryFeeFor(
+  shop: Pick<ShopSummary, "deliveryFee" | "freeDeliveryAbove">,
+  subtotal: number,
+): number {
   if (shop.freeDeliveryAbove !== null && subtotal >= shop.freeDeliveryAbove) return 0;
   return shop.deliveryFee;
 }

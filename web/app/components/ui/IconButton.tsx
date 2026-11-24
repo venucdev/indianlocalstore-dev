@@ -27,7 +27,11 @@ export function IconButton({
     <button
       type={type}
       aria-label={label}
-      className={clsx("icon-button", variant !== "standard" && `icon-button--${variant}`, className)}
+      className={clsx(
+        "icon-button",
+        variant !== "standard" && `icon-button--${variant}`,
+        className,
+      )}
       {...rest}
     >
       <Icon name={icon} filled={filledIcon} />

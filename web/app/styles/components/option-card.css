@@ -17,7 +17,11 @@
 }
 
 .option-card--checked {
-  background: color-mix(in srgb, var(--md-sys-color-primary-container) 35%, var(--app-card-container));
+  background: color-mix(
+    in srgb,
+    var(--md-sys-color-primary-container) 35%,
+    var(--app-card-container)
+  );
   box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
 }
 

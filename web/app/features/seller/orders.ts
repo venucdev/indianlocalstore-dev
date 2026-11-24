@@ -7,10 +7,8 @@ import { api } from "~/lib/api-client";
 
 // TODO(T-0.8): replace the API shapes with types generated from the backend's OpenAPI schema.
 
-/** An order as the shop sees it: the customer's order plus who it is for and what can happen next. */
 export interface ApiSellerOrder extends ApiOrder {
   customer: { name: string; phone: string };
-  /** The statuses this shop may move the order to right now. */
   actions: OrderStatus[];
   is_finished: boolean;
   commission_amount: string;
@@ -20,9 +18,7 @@ export interface SellerOrder extends Order {
   customer: { name: string; phone: string };
   actions: OrderStatus[];
   isFinished: boolean;
-  /** When the order was placed. */
   placedAt: string;
-  /** The platform's cut of the items. */
   commissionAmount: number;
 }
 
@@ -37,7 +33,6 @@ export function toSellerOrder(order: ApiSellerOrder): SellerOrder {
   };
 }
 
-/** The tabs of the orders screen, and which statuses each one gathers. */
 export type OrderTab = "new" | "progress" | "done";
 
 export const TAB_STATUSES: Record<OrderTab, OrderStatus[]> = {
@@ -51,7 +46,8 @@ export const listShopOrders = (statuses: OrderStatus[], page: number) =>
     `/seller/orders/?${queryString({ status: statuses.join(","), page, page_size: 20 })}`,
   );
 
-export const getShopOrder = (id: string) => api<ApiSellerOrder>(`/seller/orders/${encodeURIComponent(id)}/`);
+export const getShopOrder = (id: string) =>
+  api<ApiSellerOrder>(`/seller/orders/${encodeURIComponent(id)}/`);
 
 export const moveShopOrder = (id: string, toStatus: OrderStatus, reason = "") =>
   api<ApiSellerOrder>(`/seller/orders/${encodeURIComponent(id)}/transition/`, {
@@ -59,7 +55,6 @@ export const moveShopOrder = (id: string, toStatus: OrderStatus, reason = "") =>
     body: { to_status: toStatus, reason },
   });
 
-/** What a button for moving an order to this status says. */
 export function actionLabel(status: OrderStatus, fulfillment: "delivery" | "pickup"): string {
   switch (status) {
     case "accepted":
@@ -81,5 +76,4 @@ export function actionLabel(status: OrderStatus, fulfillment: "delivery" | "pick
   }
 }
 
-/** Turning an order away needs a reason the customer will read. */
 export const NEEDS_REASON: readonly OrderStatus[] = ["rejected", "cancelled"];

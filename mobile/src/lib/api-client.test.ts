@@ -67,7 +67,11 @@ describe("refreshAccessToken", () => {
     store.readRefreshToken.mockResolvedValue("old");
     fetchMock.mockResolvedValue(reply(200, { access: "a", refresh: "r" }));
 
-    const results = await Promise.all([refreshAccessToken(), refreshAccessToken(), refreshAccessToken()]);
+    const results = await Promise.all([
+      refreshAccessToken(),
+      refreshAccessToken(),
+      refreshAccessToken(),
+    ]);
 
     expect(results).toEqual(["ok", "ok", "ok"]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -114,7 +118,9 @@ describe("api", () => {
     store.readRefreshToken.mockResolvedValue("revoked");
     fetchMock
       .mockResolvedValueOnce(reply(401, { error: { code: "token_not_valid", message: "Expired" } }))
-      .mockResolvedValueOnce(reply(401, { error: { code: "token_not_valid", message: "Revoked" } }));
+      .mockResolvedValueOnce(
+        reply(401, { error: { code: "token_not_valid", message: "Revoked" } }),
+      );
 
     await expect(api("/me/")).rejects.toBeInstanceOf(ApiError);
 
@@ -134,10 +140,14 @@ describe("api", () => {
 
   it("turns the server's error body into an ApiError with its fields", async () => {
     fetchMock.mockResolvedValue(
-      reply(400, { error: { code: "validation_error", message: "Fix it.", fields: { email: ["Taken."] } } }),
+      reply(400, {
+        error: { code: "validation_error", message: "Fix it.", fields: { email: ["Taken."] } },
+      }),
     );
 
-    await expect(api("/auth/register/", { method: "POST", body: {}, auth: false })).rejects.toMatchObject({
+    await expect(
+      api("/auth/register/", { method: "POST", body: {}, auth: false }),
+    ).rejects.toMatchObject({
       status: 400,
       code: "validation_error",
       fields: { email: ["Taken."] },

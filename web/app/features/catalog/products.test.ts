@@ -91,7 +91,13 @@ describe("dealToListing", () => {
     price: "300.00",
     sale_price: "250.00",
     discount_percent: 17,
-    shop: { id: "s", slug: "lakshmi", name: "Lakshmi", locality: "Koramangala", is_accepting_orders: false },
+    shop: {
+      id: "s",
+      slug: "lakshmi",
+      name: "Lakshmi",
+      locality: "Koramangala",
+      is_accepting_orders: false,
+    },
     distance_km: 0.5,
     can_deliver: true,
   };

@@ -1,7 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "~/features/auth/auth-context";
-import { createAddress, deleteAddress, listAddresses, makeDefaultAddress, updateAddress } from "./api";
+import {
+  createAddress,
+  deleteAddress,
+  listAddresses,
+  makeDefaultAddress,
+  updateAddress,
+} from "./api";
 import type { Address, AddressInput } from "./types";
 
 // The signed-in user's id is part of the key, so one person's addresses are never served to another.
@@ -19,7 +25,9 @@ export function useAddresses() {
 }
 
 /** Run a change, then refresh the list so default flags and ordering come from the server. */
-function useAddressMutation<Variables, Result = unknown>(change: (variables: Variables) => Promise<Result>) {
+function useAddressMutation<Variables, Result = unknown>(
+  change: (variables: Variables) => Promise<Result>,
+) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 

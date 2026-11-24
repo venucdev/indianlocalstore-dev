@@ -2,19 +2,27 @@ import { TERMINAL_STATUSES, type OrderStatus } from "@ils/shared";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "~/features/auth/auth-context";
-import { getShopOrder, listShopOrders, moveShopOrder, TAB_STATUSES, toSellerOrder, type OrderTab } from "./orders";
+import {
+  getShopOrder,
+  listShopOrders,
+  moveShopOrder,
+  TAB_STATUSES,
+  toSellerOrder,
+  type OrderTab,
+} from "./orders";
 
 // Under the same "seller" prefix as the shop and products, so one invalidation refreshes them all.
 const orderKeys = {
-  list: (userId: string | undefined, tab: OrderTab) => ["seller", userId, "orders", "list", tab] as const,
-  detail: (userId: string | undefined, id: string | undefined) => ["seller", userId, "orders", "detail", id] as const,
+  list: (userId: string | undefined, tab: OrderTab) =>
+    ["seller", userId, "orders", "list", tab] as const,
+  detail: (userId: string | undefined, id: string | undefined) =>
+    ["seller", userId, "orders", "detail", id] as const,
   waiting: (userId: string | undefined) => ["seller", userId, "orders", "waiting"] as const,
 };
 
 /** How often the shop's screens check for new orders. Push messages will replace this. */
 const CHECK_EVERY_MS = 10_000;
 
-/** One tab of the orders list. It refreshes by itself, because new orders matter right away. */
 export function useShopOrders(tab: OrderTab) {
   const { user } = useAuth();
   return useInfiniteQuery({
@@ -45,7 +53,6 @@ export function useShopOrder(id: string | undefined) {
   });
 }
 
-/** How many orders are waiting for the shop to accept them, and the newest one's number. */
 export function useWaitingOrders() {
   const { user } = useAuth();
   return useQuery({
@@ -57,7 +64,6 @@ export function useWaitingOrders() {
   });
 }
 
-/** Move an order along. The server's answer replaces what is on screen, and every list refreshes. */
 export function useMoveOrder(id: string) {
   const queryClient = useQueryClient();
   const { user } = useAuth();

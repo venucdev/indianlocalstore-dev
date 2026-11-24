@@ -48,7 +48,11 @@ function OrderView({ order }: { order: SellerOrder }) {
   return (
     <div className="page page--medium">
       <title>{`Order ${order.number} · IndianLocalStore`}</title>
-      <PageHeader title={order.number} subtitle={`Placed ${formatDateTime(order.placedAt)}`} fallbackTo="/seller/orders" />
+      <PageHeader
+        title={order.number}
+        subtitle={`Placed ${formatDateTime(order.placedAt)}`}
+        fallbackTo="/seller/orders"
+      />
 
       <section className="order-status">
         <OrderStatusChip status={order.status} />

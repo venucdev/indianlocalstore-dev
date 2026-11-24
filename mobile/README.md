@@ -13,11 +13,11 @@ npm run android --workspace mobile  # needs a development build, see below
 
 Start the API first (`backend/`, port 8000). The app finds it at:
 
-| Where it runs | API address |
-|---|---|
-| Android emulator | `http://10.0.2.2:8000/api/v1` (default) |
-| iOS simulator, browser | `http://localhost:8000/api/v1` (default) |
-| A phone on your Wi-Fi | set `EXPO_PUBLIC_API_URL` to `http://<this computer's address>:8000/api/v1` |
+| Where it runs          | API address                                                                 |
+| ---------------------- | --------------------------------------------------------------------------- |
+| Android emulator       | `http://10.0.2.2:8000/api/v1` (default)                                     |
+| iOS simulator, browser | `http://localhost:8000/api/v1` (default)                                    |
+| A phone on your Wi-Fi  | set `EXPO_PUBLIC_API_URL` to `http://<this computer's address>:8000/api/v1` |
 
 Copy `.env.example` to `.env.local` to change it.
 

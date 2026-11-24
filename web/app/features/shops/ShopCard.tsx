@@ -47,7 +47,9 @@ export function ShopCard({ shop }: ShopCardProps) {
 
       <div className="shop-card__body">
         <h3 className="shop-card__name">{shop.name}</h3>
-        <p className="shop-card__tagline">{[shop.categoryName, shop.locality].filter(Boolean).join(" · ")}</p>
+        <p className="shop-card__tagline">
+          {[shop.categoryName, shop.locality].filter(Boolean).join(" · ")}
+        </p>
 
         <div className="shop-card__meta">
           <span className="shop-card__meta-item">

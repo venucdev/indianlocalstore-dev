@@ -74,7 +74,6 @@ export const MAX_CART_QUANTITY = 20;
 export interface Variant {
   id: string;
   name: string;
-  /** What the customer pays. */
   price: number;
   /** The regular price; higher than `price` when the size is on sale. */
   mrp: number;
@@ -82,7 +81,6 @@ export interface Variant {
   inStock: boolean;
   /** How many remain, known only when stock is nearly gone. */
   stockLeft: number | null;
-  /** The most the customer can add to the cart. */
   maxQuantity: number;
 }
 
@@ -92,7 +90,6 @@ export interface ListingShop {
   isOpen: boolean;
 }
 
-/** A product shown in a grid or row, offering one size for quick add. */
 export interface Listing {
   productId: string;
   name: string;

@@ -5,7 +5,9 @@ import type { Office, PincodeSummary, ReverseMatch } from "./types";
 const publicGet = <T>(path: string) => api<T>(path, { auth: false });
 
 const query = (params: Record<string, string | number>) =>
-  new URLSearchParams(Object.entries(params).map(([key, value]) => [key, String(value)])).toString();
+  new URLSearchParams(
+    Object.entries(params).map(([key, value]) => [key, String(value)]),
+  ).toString();
 
 export const listStates = () => publicGet<string[]>("/locations/states/");
 

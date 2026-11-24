@@ -20,12 +20,14 @@ const STATUS: Record<ShopStatus, { label: string; icon: string; message: string 
   suspended: {
     label: "Paused",
     icon: "pause_circle",
-    message: "Your shop is paused, so shoppers can't see it. Please contact support to find out why.",
+    message:
+      "Your shop is paused, so shoppers can't see it. Please contact support to find out why.",
   },
   rejected: {
     label: "Not approved",
     icon: "cancel",
-    message: "We couldn't approve this shop. Update your details and contact support to ask for another look.",
+    message:
+      "We couldn't approve this shop. Update your details and contact support to ask for another look.",
   },
 };
 
@@ -87,7 +89,10 @@ function Dashboard({ shop }: { shop: SellerShop }) {
       )}
 
       <section className="open-card" aria-labelledby="open-heading">
-        <div className={clsx("open-card__dot", shop.is_open && "open-card__dot--on")} aria-hidden="true" />
+        <div
+          className={clsx("open-card__dot", shop.is_open && "open-card__dot--on")}
+          aria-hidden="true"
+        />
         <div className="open-card__text">
           <h2 className="open-card__title" id="open-heading">
             {shop.is_open ? "You're open for orders" : "You're closed for orders"}
@@ -113,11 +118,17 @@ function Dashboard({ shop }: { shop: SellerShop }) {
           <span className="stat__value">{productCount ?? "–"}</span>
           <span className="stat__label">Products</span>
         </Link>
-        <Link to="/seller/products?low=1" className={clsx("stat", (lowCount ?? 0) > 0 && "stat--warn")}>
+        <Link
+          to="/seller/products?low=1"
+          className={clsx("stat", (lowCount ?? 0) > 0 && "stat--warn")}
+        >
           <span className="stat__value">{lowCount ?? "–"}</span>
           <span className="stat__label">Running low</span>
         </Link>
-        <Link to="/seller/orders" className={clsx("stat", (waiting.data?.count ?? 0) > 0 && "stat--attention")}>
+        <Link
+          to="/seller/orders"
+          className={clsx("stat", (waiting.data?.count ?? 0) > 0 && "stat--attention")}
+        >
           <span className="stat__value">{waiting.data?.count ?? "–"}</span>
           <span className="stat__label">New orders</span>
         </Link>
@@ -133,12 +144,27 @@ function Dashboard({ shop }: { shop: SellerShop }) {
               {doneCount} of {steps.length}
             </span>
           </div>
-          <progress className="checklist-progress" value={doneCount} max={steps.length} aria-label="Setup progress" />
+          <progress
+            className="checklist-progress"
+            value={doneCount}
+            max={steps.length}
+            aria-label="Setup progress"
+          />
           <ul className="checklist" role="list">
             {steps.map((step) => (
-              <li key={step.label} className={clsx("checklist__item", step.done && "checklist__item--done")}>
-                <Icon name={step.done ? "check_circle" : "radio_button_unchecked"} filled={step.done} />
-                {step.to && !step.done ? <Link to={step.to}>{step.label}</Link> : <span>{step.label}</span>}
+              <li
+                key={step.label}
+                className={clsx("checklist__item", step.done && "checklist__item--done")}
+              >
+                <Icon
+                  name={step.done ? "check_circle" : "radio_button_unchecked"}
+                  filled={step.done}
+                />
+                {step.to && !step.done ? (
+                  <Link to={step.to}>{step.label}</Link>
+                ) : (
+                  <span>{step.label}</span>
+                )}
               </li>
             ))}
           </ul>

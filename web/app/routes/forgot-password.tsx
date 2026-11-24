@@ -21,7 +21,11 @@ export default function ForgotPassword() {
   return (
     <>
       <title>Reset password · IndianLocalStore</title>
-      {email ? <ResetStep email={email} onBack={() => setEmail(undefined)} /> : <EmailStep onSent={setEmail} />}
+      {email ? (
+        <ResetStep email={email} onBack={() => setEmail(undefined)} />
+      ) : (
+        <EmailStep onSent={setEmail} />
+      )}
       <p className="auth-card__footer">
         Remembered it? <Link to="/login">Back to sign in</Link>
       </p>
@@ -36,7 +40,10 @@ function EmailStep({ onSent }: { onSent: (email: string) => void }) {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<ForgotEmailValues>({ resolver: zodResolver(forgotEmailSchema), defaultValues: { email: "" } });
+  } = useForm<ForgotEmailValues>({
+    resolver: zodResolver(forgotEmailSchema),
+    defaultValues: { email: "" },
+  });
 
   async function onSubmit(values: ForgotEmailValues) {
     setFormError(undefined);
@@ -83,7 +90,10 @@ function ResetStep({ email, onBack }: { email: string; onBack: () => void }) {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<ResetValues>({ resolver: zodResolver(resetSchema), defaultValues: { code: "", new_password: "" } });
+  } = useForm<ResetValues>({
+    resolver: zodResolver(resetSchema),
+    defaultValues: { code: "", new_password: "" },
+  });
 
   async function onSubmit(values: ResetValues) {
     setFormError(undefined);

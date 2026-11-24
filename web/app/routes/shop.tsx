@@ -82,7 +82,9 @@ function ShopPage({ shop }: { shop: ShopView }) {
           </span>
           <div>
             <h2 className="shop-hero__name">{shop.name}</h2>
-            <p className="shop-hero__tagline">{[shop.categoryName, shop.locality].filter(Boolean).join(" · ")}</p>
+            <p className="shop-hero__tagline">
+              {[shop.categoryName, shop.locality].filter(Boolean).join(" · ")}
+            </p>
           </div>
         </div>
 

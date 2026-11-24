@@ -12,7 +12,8 @@
   background: var(--tone-container);
   color: var(--on-tone-container);
   overflow: hidden;
-  transition: transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-spring-fast);
+  transition: transform var(--md-sys-motion-duration-medium2)
+    var(--md-sys-motion-easing-spring-fast);
 }
 
 .promo-banner:hover {

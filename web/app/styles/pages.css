@@ -139,7 +139,8 @@
   border-radius: var(--md-sys-shape-corner-extra-large);
   background: var(--tone-container);
   color: var(--on-tone-container);
-  transition: transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-spring-fast);
+  transition: transform var(--md-sys-motion-duration-medium2)
+    var(--md-sys-motion-easing-spring-fast);
 }
 
 .category-card:hover {
@@ -255,8 +256,16 @@
   flex-direction: column;
   min-height: 100dvh;
   background:
-    radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--md-sys-color-primary-container) 55%, transparent), transparent 45%),
-    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--md-sys-color-tertiary-container) 40%, transparent), transparent 40%),
+    radial-gradient(
+      circle at 15% 0%,
+      color-mix(in srgb, var(--md-sys-color-primary-container) 55%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      color-mix(in srgb, var(--md-sys-color-tertiary-container) 40%, transparent),
+      transparent 40%
+    ),
     var(--md-sys-color-surface);
 }
 

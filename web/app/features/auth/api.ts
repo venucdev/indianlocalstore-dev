@@ -7,6 +7,10 @@ export function sendCode(email: string, purpose: OtpPurpose): Promise<void> {
   return api("/auth/otp/send/", { method: "POST", body: { email, purpose }, auth: false });
 }
 
-export function resetPassword(input: { email: string; code: string; new_password: string }): Promise<void> {
+export function resetPassword(input: {
+  email: string;
+  code: string;
+  new_password: string;
+}): Promise<void> {
   return api("/auth/password/reset/", { method: "POST", body: input, auth: false });
 }

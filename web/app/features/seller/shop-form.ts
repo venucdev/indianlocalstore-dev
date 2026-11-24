@@ -21,7 +21,6 @@ export const DEFAULT_CLOSE = "21:00";
 
 const dayValues = z.object({ open: z.boolean(), from: z.string(), to: z.string() });
 
-/** A number typed into a text box, kept as text until it is sent. */
 function amount(label: string, { min = 0, max = Infinity }: { min?: number; max?: number } = {}) {
   return z.string().refine((value) => {
     const number = Number(value);
@@ -47,7 +46,9 @@ export const shopSchema = z
     offers_pickup: z.boolean(),
     delivery_radius_km: amount("a distance between 0.5 and 15 km", { min: 0.5, max: 15 }),
     delivery_fee: amount("a delivery fee, or 0 for free delivery"),
-    free_delivery_above: z.string().refine((value) => value === "" || Number(value) >= 0, "Enter an amount, or leave it empty."),
+    free_delivery_above: z
+      .string()
+      .refine((value) => value === "" || Number(value) >= 0, "Enter an amount, or leave it empty."),
     min_order_amount: amount("a minimum order, or 0 for none"),
     avg_prep_minutes: amount("minutes between 5 and 180", { min: 5, max: 180 }),
     use_hours: z.boolean(),
@@ -55,7 +56,11 @@ export const shopSchema = z
   })
   .superRefine((values, context) => {
     if (!values.offers_delivery && !values.offers_pickup) {
-      context.addIssue({ code: "custom", path: ["offers_pickup"], message: "Offer delivery, pickup, or both." });
+      context.addIssue({
+        code: "custom",
+        path: ["offers_pickup"],
+        message: "Offer delivery, pickup, or both.",
+      });
     }
     if (values.latitude === "" || values.longitude === "") {
       context.addIssue({
@@ -68,7 +73,11 @@ export const shopSchema = z
       for (const { key, label } of DAYS) {
         const day = values.hours[key];
         if (day?.open && day.to <= day.from) {
-          context.addIssue({ code: "custom", path: ["hours", key, "to"], message: `${label} must close after it opens.` });
+          context.addIssue({
+            code: "custom",
+            path: ["hours", key, "to"],
+            message: `${label} must close after it opens.`,
+          });
         }
       }
     }
@@ -77,14 +86,20 @@ export const shopSchema = z
 export type ShopFormValues = z.infer<typeof shopSchema>;
 export type DayFormValues = z.infer<typeof dayValues>;
 
-/** The week as the form shows it: every day filled in, shut days kept with their old times. */
 function hoursToValues(hours: OpeningHours | undefined): Record<string, DayFormValues> {
   // No hours at all (a new shop, or one opened by hand) starts as open every day.
   const unset = !hours || Object.keys(hours).length === 0;
   return Object.fromEntries(
     DAYS.map(({ key }) => {
       const day = hours?.[key];
-      return [key, { open: unset || Boolean(day), from: day?.open ?? DEFAULT_OPEN, to: day?.close ?? DEFAULT_CLOSE }];
+      return [
+        key,
+        {
+          open: unset || Boolean(day),
+          from: day?.open ?? DEFAULT_OPEN,
+          to: day?.close ?? DEFAULT_CLOSE,
+        },
+      ];
     }),
   );
 }
@@ -145,7 +160,8 @@ export function valuesToShopInput(values: ShopFormValues): ShopInput {
     offers_pickup: values.offers_pickup,
     delivery_radius_km: Number(values.delivery_radius_km).toFixed(1),
     delivery_fee: Number(values.delivery_fee).toFixed(2),
-    free_delivery_above: values.free_delivery_above === "" ? null : Number(values.free_delivery_above).toFixed(2),
+    free_delivery_above:
+      values.free_delivery_above === "" ? null : Number(values.free_delivery_above).toFixed(2),
     min_order_amount: Number(values.min_order_amount).toFixed(2),
     avg_prep_minutes: Number(values.avg_prep_minutes),
     opening_hours: hoursToApi(values.use_hours, values.hours),

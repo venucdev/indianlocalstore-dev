@@ -56,8 +56,15 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   const idempotencyKey = useRef(newId());
 
   const group = groups.find((g) => g.shop.slug === shop.slug);
-  const [fulfillment, setFulfillment] = useState<Fulfillment>(shop.canDeliver ? "delivery" : "pickup");
-  const { data: addresses, isPending: addressesLoading, isError: addressesFailed, refetch } = useAddresses();
+  const [fulfillment, setFulfillment] = useState<Fulfillment>(
+    shop.canDeliver ? "delivery" : "pickup",
+  );
+  const {
+    data: addresses,
+    isPending: addressesLoading,
+    isError: addressesFailed,
+    refetch,
+  } = useAddresses();
   const [searchParams] = useSearchParams();
   // Coming back from the address form, ?address= names the one that was just added or edited.
   const [chosenAddressId, setChosenAddressId] = useState(searchParams.get("address") ?? undefined);
@@ -92,7 +99,9 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
     addresses?.[0];
   const addressesUnavailable = fulfillment === "delivery" && (addressesLoading || addressesFailed);
   const addressProblem =
-    fulfillment === "delivery" && !addressesUnavailable ? checkDeliveryAddress(address, shop) : undefined;
+    fulfillment === "delivery" && !addressesUnavailable
+      ? checkDeliveryAddress(address, shop)
+      : undefined;
   const nextPath = encodeURIComponent(`/checkout/${shop.slug}`);
 
   const blocker = !shop.isOpen
@@ -141,8 +150,18 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
             value={fulfillment}
             onChange={setFulfillment}
             options={[
-              { value: "delivery", label: "Delivery", icon: "two_wheeler", disabled: !shop.canDeliver },
-              { value: "pickup", label: "Pickup", icon: "shopping_bag", disabled: !shop.offersPickup },
+              {
+                value: "delivery",
+                label: "Delivery",
+                icon: "two_wheeler",
+                disabled: !shop.canDeliver,
+              },
+              {
+                value: "pickup",
+                label: "Pickup",
+                icon: "shopping_bag",
+                disabled: !shop.offersPickup,
+              },
             ]}
           />
           {!shop.canDeliver && (
@@ -181,7 +200,11 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
             {addresses?.length === 0 && (
               <div className="stack stack--tight">
                 <p className="form-message">You haven't saved a delivery address yet.</p>
-                <ButtonLink to={`/account/addresses/new?next=${nextPath}`} icon="add" variant="tonal">
+                <ButtonLink
+                  to={`/account/addresses/new?next=${nextPath}`}
+                  icon="add"
+                  variant="tonal"
+                >
                   Add an address
                 </ButtonLink>
               </div>
@@ -194,7 +217,13 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
                     <OptionCard
                       key={option.id}
                       name="address"
-                      icon={option.label === "work" ? "work" : option.label === "other" ? "location_on" : "home"}
+                      icon={
+                        option.label === "work"
+                          ? "work"
+                          : option.label === "other"
+                            ? "location_on"
+                            : "home"
+                      }
                       title={`${option.label[0].toUpperCase()}${option.label.slice(1)} · ${option.recipient_name}`}
                       description={formatAddress(option)}
                       checked={option.id === address?.id}
@@ -203,11 +232,19 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
                   ))}
                 </div>
                 <div className="chip-row">
-                  <ButtonLink to={`/account/addresses/new?next=${nextPath}`} variant="text" icon="add">
+                  <ButtonLink
+                    to={`/account/addresses/new?next=${nextPath}`}
+                    variant="text"
+                    icon="add"
+                  >
                     Add another
                   </ButtonLink>
                   {address && (
-                    <ButtonLink to={`/account/addresses/${address.id}?next=${nextPath}`} variant="text" icon="edit">
+                    <ButtonLink
+                      to={`/account/addresses/${address.id}?next=${nextPath}`}
+                      variant="text"
+                      icon="edit"
+                    >
                       Edit selected
                     </ButtonLink>
                   )}
@@ -235,7 +272,9 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
               name="payment"
               icon="currency_rupee"
               title={fulfillment === "pickup" ? "Pay at the shop" : "Cash on delivery"}
-              description={fulfillment === "pickup" ? "Pay when you collect" : "Pay when it arrives"}
+              description={
+                fulfillment === "pickup" ? "Pay when you collect" : "Pay when it arrives"
+              }
               checked={paymentMethod === "cod"}
               onSelect={() => setPaymentMethod("cod")}
             />
@@ -294,7 +333,12 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
           </p>
         )}
 
-        <Button type="submit" block loading={placing} disabled={Boolean(blocker) || addressesUnavailable}>
+        <Button
+          type="submit"
+          block
+          loading={placing}
+          disabled={Boolean(blocker) || addressesUnavailable}
+        >
           Place order · {formatINR(total)}
         </Button>
       </form>
@@ -302,12 +346,16 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   );
 }
 
-/** A plain-words reason a checkout failed, naming the items when stock is the problem. */
 function describeCheckoutFailure(error: unknown, group: CartGroup): string {
   if (!(error instanceof ApiError)) return "Something went wrong. Please try again.";
 
   if (error.code === "checkout_invalid") {
-    const problems = (error.fields.items as unknown as { variant_id: string; problem: string; available?: number }[]) ?? [];
+    const problems =
+      (error.fields.items as unknown as {
+        variant_id: string;
+        problem: string;
+        available?: number;
+      }[]) ?? [];
     const lines = problems.map((problem) => {
       const line = group.lines.find((item) => item.variantId === problem.variant_id);
       const name = line ? `${line.productName} (${line.variantName})` : "An item";

@@ -24,7 +24,11 @@ type ShopFilter = "open" | "free-delivery" | "top-rated";
 
 const SHOP_FILTERS: { id: ShopFilter; label: string; matches: (shop: ShopSummary) => boolean }[] = [
   { id: "open", label: "Open now", matches: (shop) => shop.isOpen },
-  { id: "free-delivery", label: "Free delivery", matches: (shop) => shop.canDeliver && shop.deliveryFee === 0 },
+  {
+    id: "free-delivery",
+    label: "Free delivery",
+    matches: (shop) => shop.canDeliver && shop.deliveryFee === 0,
+  },
   { id: "top-rated", label: "Rated 4.5+", matches: (shop) => (shop.rating ?? 0) >= 4.5 },
 ];
 
@@ -45,7 +49,9 @@ export default function Home() {
     );
 
   const openShops = nearbyShops.filter((shop) => shop.isOpen);
-  const deliveryMinutes = openShops.filter((shop) => shop.canDeliver).map((shop) => shop.prepMinutes);
+  const deliveryMinutes = openShops
+    .filter((shop) => shop.canDeliver)
+    .map((shop) => shop.prepMinutes);
   const fastestMinutes = deliveryMinutes.length > 0 ? Math.min(...deliveryMinutes) : null;
   const deals = useDeals();
   const dealListings = deals.data ?? [];
@@ -95,7 +101,9 @@ export default function Home() {
                     tone={toneForIndex(index)}
                     selected={categorySlug === category.slug}
                     onToggle={() =>
-                      setCategorySlug((current) => (current === category.slug ? null : category.slug))
+                      setCategorySlug((current) =>
+                        current === category.slug ? null : category.slug,
+                      )
                     }
                   />
                 ))}

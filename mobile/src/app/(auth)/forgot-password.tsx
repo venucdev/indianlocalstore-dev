@@ -10,7 +10,12 @@ import { FormField } from "~/components/FormField";
 import { Screen } from "~/components/Screen";
 import { resetPassword, sendCode } from "~/features/auth/api";
 import { showServerError } from "~/features/auth/form-errors";
-import { forgotEmailSchema, resetSchema, type ForgotEmailValues, type ResetValues } from "~/features/auth/schemas";
+import {
+  forgotEmailSchema,
+  resetSchema,
+  type ForgotEmailValues,
+  type ResetValues,
+} from "~/features/auth/schemas";
 import { space } from "~/theme/spacing";
 
 export default function ForgotPassword() {
@@ -40,7 +45,10 @@ function EmailStep({ onSent }: { onSent: (email: string) => void }) {
     handleSubmit,
     setError,
     formState: { isSubmitting },
-  } = useForm<ForgotEmailValues>({ resolver: zodResolver(forgotEmailSchema), defaultValues: { email: "" } });
+  } = useForm<ForgotEmailValues>({
+    resolver: zodResolver(forgotEmailSchema),
+    defaultValues: { email: "" },
+  });
 
   async function onSubmit(values: ForgotEmailValues) {
     setFormError(undefined);
@@ -54,7 +62,10 @@ function EmailStep({ onSent }: { onSent: (email: string) => void }) {
 
   return (
     <>
-      <AuthHeader title="Forgot your password?" subtitle="Enter your email and we'll send a code to reset it." />
+      <AuthHeader
+        title="Forgot your password?"
+        subtitle="Enter your email and we'll send a code to reset it."
+      />
       <FormField
         control={control}
         name="email"
@@ -69,7 +80,13 @@ function EmailStep({ onSent }: { onSent: (email: string) => void }) {
           {formError}
         </HelperText>
       ) : null}
-      <Button mode="contained" loading={isSubmitting} disabled={isSubmitting} onPress={() => void handleSubmit(onSubmit)()} contentStyle={styles.button}>
+      <Button
+        mode="contained"
+        loading={isSubmitting}
+        disabled={isSubmitting}
+        onPress={() => void handleSubmit(onSubmit)()}
+        contentStyle={styles.button}
+      >
         Send code
       </Button>
     </>
@@ -84,7 +101,10 @@ function ResetStep({ email }: { email: string }) {
     handleSubmit,
     setError,
     formState: { isSubmitting },
-  } = useForm<ResetValues>({ resolver: zodResolver(resetSchema), defaultValues: { code: "", new_password: "" } });
+  } = useForm<ResetValues>({
+    resolver: zodResolver(resetSchema),
+    defaultValues: { code: "", new_password: "" },
+  });
 
   async function onSubmit(values: ResetValues) {
     setFormError(undefined);
@@ -98,7 +118,10 @@ function ResetStep({ email }: { email: string }) {
 
   return (
     <>
-      <AuthHeader title="Choose a new password" subtitle={`Enter the 6-digit code we sent to ${email}, then a new password.`} />
+      <AuthHeader
+        title="Choose a new password"
+        subtitle={`Enter the 6-digit code we sent to ${email}, then a new password.`}
+      />
       <FormField
         control={control}
         name="code"
@@ -122,7 +145,13 @@ function ResetStep({ email }: { email: string }) {
           {formError}
         </HelperText>
       ) : null}
-      <Button mode="contained" loading={isSubmitting} disabled={isSubmitting} onPress={() => void handleSubmit(onSubmit)()} contentStyle={styles.button}>
+      <Button
+        mode="contained"
+        loading={isSubmitting}
+        disabled={isSubmitting}
+        onPress={() => void handleSubmit(onSubmit)()}
+        contentStyle={styles.button}
+      >
         Change password
       </Button>
     </>

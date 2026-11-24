@@ -11,7 +11,13 @@ interface QuantityControlProps {
 }
 
 /** "Add" button that becomes a minus / count / plus stepper once something is in the cart. */
-export function QuantityControl({ quantity, label, max, onChange, size = "default" }: QuantityControlProps) {
+export function QuantityControl({
+  quantity,
+  label,
+  max,
+  onChange,
+  size = "default",
+}: QuantityControlProps) {
   if (quantity === 0) {
     return (
       <button
@@ -28,8 +34,17 @@ export function QuantityControl({ quantity, label, max, onChange, size = "defaul
   const atLimit = max !== undefined && quantity >= max;
 
   return (
-    <div className={clsx("stepper", size === "large" && "stepper--large")} role="group" aria-label={`${label} quantity`}>
-      <button type="button" className="stepper__button" onClick={() => onChange(quantity - 1)} aria-label="Remove one">
+    <div
+      className={clsx("stepper", size === "large" && "stepper--large")}
+      role="group"
+      aria-label={`${label} quantity`}
+    >
+      <button
+        type="button"
+        className="stepper__button"
+        onClick={() => onChange(quantity - 1)}
+        aria-label="Remove one"
+      >
         <Icon name={quantity === 1 ? "delete" : "remove"} />
       </button>
       <span className="stepper__count" aria-live="polite">

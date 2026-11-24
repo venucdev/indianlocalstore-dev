@@ -14,7 +14,13 @@ import { cityFromDistrict, cleanOfficeName } from "~/features/location/place";
 import { ApiError } from "~/lib/api-client";
 import { GeolocationError, getPosition } from "~/lib/geolocation";
 import { useCreateShop, useUpdateShop } from "./queries";
-import { DAYS, shopSchema, shopToValues, valuesToShopInput, type ShopFormValues } from "./shop-form";
+import {
+  DAYS,
+  shopSchema,
+  shopToValues,
+  valuesToShopInput,
+  type ShopFormValues,
+} from "./shop-form";
 import type { SellerShop } from "./types";
 
 const SERVER_FIELDS = [
@@ -38,9 +44,7 @@ const SERVER_FIELDS = [
 ] as const;
 
 interface ShopFormProps {
-  /** The shop being edited. Leave out to open a new one. */
   shop?: SellerShop;
-  /** Pre-fills the phone number for a new shop. */
   defaultPhone?: string;
   onSaved: (shop: SellerShop) => void;
 }
@@ -115,7 +119,11 @@ export function ShopForm({ shop, defaultPhone = "", onSaved }: ShopFormProps) {
       const { lat, lng } = await getPosition();
       setLocation(lat, lng);
     } catch (error) {
-      setLocationError(error instanceof GeolocationError ? error.message : "Something went wrong. Please try again.");
+      setLocationError(
+        error instanceof GeolocationError
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
     } finally {
       setLocating(false);
     }
@@ -160,7 +168,10 @@ export function ShopForm({ shop, defaultPhone = "", onSaved }: ShopFormProps) {
         <SelectField
           label="What do you mainly sell?"
           placeholder="Choose a category"
-          options={(categories.data ?? []).map((category) => ({ value: category.slug, label: category.name }))}
+          options={(categories.data ?? []).map((category) => ({
+            value: category.slug,
+            label: category.name,
+          }))}
           error={errors.category?.message}
           {...register("category")}
         />
@@ -195,7 +206,12 @@ export function ShopForm({ shop, defaultPhone = "", onSaved }: ShopFormProps) {
             <p className="form-card__hint">Shoppers nearby find you by this address.</p>
           </div>
         </header>
-        <TextField label="Building and street" autoComplete="address-line1" error={errors.line1?.message} {...register("line1")} />
+        <TextField
+          label="Building and street"
+          autoComplete="address-line1"
+          error={errors.line1?.message}
+          {...register("line1")}
+        />
         <TextField
           label="PIN code"
           autoComplete="postal-code"
@@ -204,10 +220,24 @@ export function ShopForm({ shop, defaultPhone = "", onSaved }: ShopFormProps) {
           error={errors.pincode?.message}
           {...register("pincode", { onBlur: fillFromPincode })}
         />
-        <TextField label="Area or locality" error={errors.locality?.message} {...register("locality")} />
+        <TextField
+          label="Area or locality"
+          error={errors.locality?.message}
+          {...register("locality")}
+        />
         <div className="field-pair">
-          <TextField label="City" autoComplete="address-level2" error={errors.city?.message} {...register("city")} />
-          <TextField label="State" autoComplete="address-level1" error={errors.state?.message} {...register("state")} />
+          <TextField
+            label="City"
+            autoComplete="address-level2"
+            error={errors.city?.message}
+            {...register("city")}
+          />
+          <TextField
+            label="State"
+            autoComplete="address-level1"
+            error={errors.state?.message}
+            {...register("state")}
+          />
         </div>
 
         <div className="location-box" aria-live="polite">
@@ -222,7 +252,9 @@ export function ShopForm({ shop, defaultPhone = "", onSaved }: ShopFormProps) {
                 "Stand in your shop and tap the button for the most accurate pin."
               )}
             </p>
-            {errors.latitude?.message && <p className="form-message form-message--error">{errors.latitude.message}</p>}
+            {errors.latitude?.message && (
+              <p className="form-message form-message--error">{errors.latitude.message}</p>
+            )}
             {locationError && <p className="form-message form-message--error">{locationError}</p>}
           </div>
           <div className="location-box__actions">
@@ -230,7 +262,10 @@ export function ShopForm({ shop, defaultPhone = "", onSaved }: ShopFormProps) {
               {hasLocation ? "Update" : "Use my location"}
             </Button>
             {pinCentre && !hasLocation && (
-              <Button variant="text" onClick={() => setLocation(pinCentre.latitude, pinCentre.longitude)}>
+              <Button
+                variant="text"
+                onClick={() => setLocation(pinCentre.latitude, pinCentre.longitude)}
+              >
                 Use my PIN code area
               </Button>
             )}
@@ -250,8 +285,16 @@ export function ShopForm({ shop, defaultPhone = "", onSaved }: ShopFormProps) {
             <p className="form-card__hint">How shoppers get their orders.</p>
           </div>
         </header>
-        <Switch label="Deliver to shoppers" description="You bring orders to their door." {...register("offers_delivery")} />
-        <Switch label="Shoppers can pick up" description="They collect from your shop." {...register("offers_pickup")} />
+        <Switch
+          label="Deliver to shoppers"
+          description="You bring orders to their door."
+          {...register("offers_delivery")}
+        />
+        <Switch
+          label="Shoppers can pick up"
+          description="They collect from your shop."
+          {...register("offers_pickup")}
+        />
         {errors.offers_pickup?.message && (
           <p className="form-message form-message--error">{errors.offers_pickup.message}</p>
         )}
@@ -326,7 +369,11 @@ export function ShopForm({ shop, defaultPhone = "", onSaved }: ShopFormProps) {
               {DAYS.map(({ key, label }) => (
                 <li key={key} className="hours-row">
                   <label className="hours-row__day">
-                    <input type="checkbox" className="hours-row__check" {...register(`hours.${key}.open`)} />
+                    <input
+                      type="checkbox"
+                      className="hours-row__check"
+                      {...register(`hours.${key}.open`)}
+                    />
                     <span>{label}</span>
                   </label>
                   {hours?.[key]?.open ? (
@@ -350,7 +397,9 @@ export function ShopForm({ shop, defaultPhone = "", onSaved }: ShopFormProps) {
                     <span className="hours-row__closed">Closed</span>
                   )}
                   {errors.hours?.[key]?.to?.message && (
-                    <p className="form-message form-message--error hours-row__error">{errors.hours[key].to.message}</p>
+                    <p className="form-message form-message--error hours-row__error">
+                      {errors.hours[key].to.message}
+                    </p>
                   )}
                 </li>
               ))}

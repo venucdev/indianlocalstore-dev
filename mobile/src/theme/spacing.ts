@@ -1,4 +1,4 @@
-/** The same 4-point scale as the web's --app-space-* tokens. */
+// Same scale as the web's --app-space-* tokens.
 export const space = {
   1: 4,
   2: 8,
@@ -9,7 +9,6 @@ export const space = {
   8: 32,
 } as const;
 
-/** Corner radii from the M3 shape scale, matching the web. */
 export const radius = {
   small: 8,
   medium: 12,

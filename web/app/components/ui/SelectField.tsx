@@ -33,7 +33,8 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
         >
           <option value="">{placeholder}</option>
           {options.map((option) => {
-            const { value, label: text } = typeof option === "string" ? { value: option, label: option } : option;
+            const { value, label: text } =
+              typeof option === "string" ? { value: option, label: option } : option;
             return (
               <option key={value} value={value}>
                 {text}

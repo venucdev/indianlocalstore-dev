@@ -3,7 +3,7 @@ import { MD3DarkTheme, MD3LightTheme, type MD3Theme } from "react-native-paper";
 
 type Roles = (typeof tokens)["light"];
 
-/** Colour roles Paper has no slot for. Read them with useAppColors(). */
+// Colour roles Paper has no slot for; read them with useAppColors().
 export interface AppColors {
   warning: string;
   onWarning: string;
@@ -28,7 +28,7 @@ export function appColorsFrom(roles: Roles): AppColors {
   };
 }
 
-/** Paper's themes with every colour replaced by the roles generated for the web, so both match. */
+// Paper's themes with the colours swapped for the roles generated for the web.
 function createTheme(base: MD3Theme, roles: Roles, isDark: boolean): MD3Theme {
   return {
     ...base,

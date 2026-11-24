@@ -2,7 +2,6 @@ import type { OpeningHours } from "~/features/shops/hours";
 
 // TODO(T-0.8): replace with types generated from the backend's OpenAPI schema.
 
-/** Where a shop is in the approval process. Only active shops are visible to shoppers. */
 export type ShopStatus = "pending_kyc" | "active" | "suspended" | "rejected";
 
 /** The shop as its owner sees it. Money and distances arrive as strings. */
@@ -12,7 +11,6 @@ export interface SellerShop {
   status: ShopStatus;
   name: string;
   description: string;
-  /** Slug of a top-level category. */
   primary_category: string | null;
   phone: string;
   line1: string;
@@ -43,8 +41,9 @@ export type ShopInput = Partial<
   Omit<SellerShop, "id" | "slug" | "status" | "is_accepting_orders" | "rating_avg" | "rating_count">
 >;
 
-/** The switches flipped during the day. */
-export type ShopSwitches = Partial<Pick<SellerShop, "is_open" | "auto_accept_orders" | "offers_delivery" | "offers_pickup">>;
+export type ShopSwitches = Partial<
+  Pick<SellerShop, "is_open" | "auto_accept_orders" | "offers_delivery" | "offers_pickup">
+>;
 
 export interface SellerVariant {
   id: string;
@@ -64,7 +63,6 @@ export interface SellerProduct {
   name: string;
   brand: string;
   description: string;
-  /** Slug of the category. */
   category: string;
   is_available: boolean;
   is_archived: boolean;
@@ -89,6 +87,8 @@ export interface NewProductInput {
   variants: NewVariantInput[];
 }
 
-export type ProductUpdate = Partial<Pick<SellerProduct, "name" | "brand" | "description" | "category" | "is_available">>;
+export type ProductUpdate = Partial<
+  Pick<SellerProduct, "name" | "brand" | "description" | "category" | "is_available">
+>;
 
 export type StockReason = "restock" | "adjustment";

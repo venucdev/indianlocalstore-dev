@@ -74,8 +74,16 @@
   min-height: 100dvh;
   padding: var(--app-space-6) var(--app-gutter);
   background:
-    radial-gradient(circle at 15% 0%, color-mix(in srgb, var(--md-sys-color-primary-container) 55%, transparent), transparent 45%),
-    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--md-sys-color-tertiary-container) 40%, transparent), transparent 40%),
+    radial-gradient(
+      circle at 15% 0%,
+      color-mix(in srgb, var(--md-sys-color-primary-container) 55%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      color-mix(in srgb, var(--md-sys-color-tertiary-container) 40%, transparent),
+      transparent 40%
+    ),
     var(--md-sys-color-surface);
 }
 
@@ -107,7 +115,10 @@
 }
 
 .start-selling__title {
-  font: var(--md-sys-typescale-emphasized-headline-small, var(--md-sys-typescale-emphasized-title-large));
+  font: var(
+    --md-sys-typescale-emphasized-headline-small,
+    var(--md-sys-typescale-emphasized-title-large)
+  );
 }
 
 .start-selling__lead {

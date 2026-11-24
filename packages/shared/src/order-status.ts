@@ -28,12 +28,24 @@ interface StatusDisplay {
 }
 
 export const ORDER_STATUS_DISPLAY: Record<OrderStatus, StatusDisplay> = {
-  payment_pending: { label: "Payment pending", icon: "hourglass_top", containerRole: "surfaceContainerHighest" },
+  payment_pending: {
+    label: "Payment pending",
+    icon: "hourglass_top",
+    containerRole: "surfaceContainerHighest",
+  },
   pending: { label: "Waiting for shop", icon: "schedule", containerRole: "tertiaryContainer" },
   accepted: { label: "Accepted", icon: "storefront", containerRole: "secondaryContainer" },
   preparing: { label: "Preparing", icon: "skillet", containerRole: "secondaryContainer" },
-  out_for_delivery: { label: "Out for delivery", icon: "two_wheeler", containerRole: "primaryContainer" },
-  ready_for_pickup: { label: "Ready for pickup", icon: "shopping_bag", containerRole: "primaryContainer" },
+  out_for_delivery: {
+    label: "Out for delivery",
+    icon: "two_wheeler",
+    containerRole: "primaryContainer",
+  },
+  ready_for_pickup: {
+    label: "Ready for pickup",
+    icon: "shopping_bag",
+    containerRole: "primaryContainer",
+  },
   delivered: { label: "Delivered", icon: "check_circle", containerRole: "surfaceContainerHigh" },
   rejected: { label: "Rejected", icon: "cancel", containerRole: "errorContainer" },
   cancelled: { label: "Cancelled", icon: "cancel", containerRole: "errorContainer" },
@@ -46,7 +58,11 @@ type FulfillmentType = "delivery" | "pickup";
 /** Mirror of the backend state machine. Used only to decide which buttons to show. */
 const TRANSITIONS: Partial<Record<OrderStatus, Partial<Record<OrderStatus, Actor[]>>>> = {
   payment_pending: { pending: ["system"], cancelled: ["customer", "system"] },
-  pending: { accepted: ["seller", "system"], rejected: ["seller"], cancelled: ["customer", "system"] },
+  pending: {
+    accepted: ["seller", "system"],
+    rejected: ["seller"],
+    cancelled: ["customer", "system"],
+  },
   accepted: { preparing: ["seller"], cancelled: ["seller"] },
   preparing: { out_for_delivery: ["seller"], ready_for_pickup: ["seller"] },
   out_for_delivery: { delivered: ["seller"] },

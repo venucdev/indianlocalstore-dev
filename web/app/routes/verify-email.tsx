@@ -18,7 +18,9 @@ export default function VerifyEmail() {
   const email = params.get("email");
 
   if (!email) return <Navigate to="/register" replace />;
-  return <VerifyForm email={email} next={params.get("next")} justSent={Boolean(params.get("sent"))} />;
+  return (
+    <VerifyForm email={email} next={params.get("next")} justSent={Boolean(params.get("sent"))} />
+  );
 }
 
 interface VerifyFormProps {

@@ -28,24 +28,46 @@ export default function Profile() {
       <AccountCard user={user} />
 
       <View style={[styles.group, { backgroundColor: theme.colors.elevation.level1 }]}>
-        <List.Item title="Your orders" description="Track and reorder" left={(props) => <List.Icon {...props} icon="receipt-text-outline" />} />
-        <List.Item title="Saved addresses" description="Where we deliver" left={(props) => <List.Icon {...props} icon="home-map-marker" />} />
-        <List.Item title="Notifications" description="Order updates and offers" left={(props) => <List.Icon {...props} icon="bell-outline" />} />
+        <List.Item
+          title="Your orders"
+          description="Track and reorder"
+          left={(props) => <List.Icon {...props} icon="receipt-text-outline" />}
+        />
+        <List.Item
+          title="Saved addresses"
+          description="Where we deliver"
+          left={(props) => <List.Icon {...props} icon="home-map-marker" />}
+        />
+        <List.Item
+          title="Notifications"
+          description="Order updates and offers"
+          left={(props) => <List.Icon {...props} icon="bell-outline" />}
+        />
       </View>
 
       <View style={[styles.sell, { backgroundColor: theme.colors.tertiaryContainer }]}>
         <List.Icon icon="storefront-outline" color={theme.colors.onTertiaryContainer} />
         <View style={styles.sellText}>
-          <Text variant="titleMedium" style={{ color: theme.colors.onTertiaryContainer, fontWeight: "700" }}>
+          <Text
+            variant="titleMedium"
+            style={{ color: theme.colors.onTertiaryContainer, fontWeight: "700" }}
+          >
             Own a shop?
           </Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onTertiaryContainer }}>
-            Put it in front of neighbours who are already looking for you. Set up your shop from the IndianLocalStore website.
+            Put it in front of neighbours who are already looking for you. Set up your shop from the
+            IndianLocalStore website.
           </Text>
         </View>
       </View>
 
-      <Button mode="outlined" icon="logout" loading={signingOut} disabled={signingOut} onPress={signOut}>
+      <Button
+        mode="outlined"
+        icon="logout"
+        loading={signingOut}
+        disabled={signingOut}
+        onPress={signOut}
+      >
         Sign out
       </Button>
     </Screen>

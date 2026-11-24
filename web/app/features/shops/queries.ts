@@ -18,7 +18,6 @@ export const shopQueryOptions = (slug: string | undefined, place: Position) => (
   staleTime: FRESH_FOR_MS,
 });
 
-/** Approved shops around the chosen area, taking orders first and then closest. */
 export function useNearbyShops(radiusKm: number, category?: string) {
   const { place } = useLocationContext();
   return useQuery({
@@ -29,7 +28,6 @@ export function useNearbyShops(radiusKm: number, category?: string) {
   });
 }
 
-/** One shop with its distance and delivery reach worked out from the chosen area. */
 export function useShop(slug: string | undefined) {
   const { place } = useLocationContext();
   return useQuery({ ...shopQueryOptions(slug, place), select: presentShop });
