@@ -194,6 +194,19 @@ class MeView(APIView):
         return Response(UserSerializer(request.user).data)
 
 
+class BecomeSellerView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=None,
+        responses={200: UserSerializer},
+        description="Turns a customer account into a seller account. Safe to call twice.",
+        tags=["me"],
+    )
+    def post(self, request):
+        return Response(UserSerializer(services.become_seller(request.user)).data)
+
+
 class AddressListCreateView(generics.ListCreateAPIView):
     """The signed-in user's address book. At most 10 addresses, so the list is not paginated."""
 

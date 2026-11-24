@@ -11,6 +11,7 @@ urlpatterns = [
     path("auth/logout/", views.LogoutView.as_view(), name="auth-logout"),
     path("auth/password/reset/", views.PasswordResetView.as_view(), name="auth-password-reset"),
     path("me/", views.MeView.as_view(), name="me"),
+    path("me/become-seller/", views.BecomeSellerView.as_view(), name="me-become-seller"),
     path("me/addresses/", views.AddressListCreateView.as_view(), name="address-list"),
     path("me/addresses/<uuid:pk>/", views.AddressDetailView.as_view(), name="address-detail"),
     path(

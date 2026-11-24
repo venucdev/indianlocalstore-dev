@@ -54,6 +54,23 @@ class OtpLocked(DomainError):
     status_code = 429
 
 
+class NotAllowedToSell(DomainError):
+    code = "not_allowed_to_sell"
+    status_code = 403
+    message = "This account can't open a shop."
+
+
+def become_seller(user: User) -> User:
+    """Let a customer open a shop. Sellers keep working as they were; admins can't switch."""
+    if user.role == User.Role.SELLER:
+        return user
+    if user.role != User.Role.CUSTOMER:
+        raise NotAllowedToSell()
+    user.role = User.Role.SELLER
+    user.save(update_fields=["role", "updated_at"])
+    return user
+
+
 def _new_code() -> str:
     return f"{secrets.randbelow(1_000_000):06d}"
 
