@@ -1,0 +1,41 @@
+.snackbar {
+  position: fixed;
+  z-index: 35;
+  inset-inline: var(--app-space-4);
+  /* Above the floating bottom bar on phones. */
+  inset-block-end: calc(96px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  max-width: 480px;
+  margin-inline: auto;
+  padding: var(--app-space-1) var(--app-space-1) var(--app-space-1) var(--app-space-4);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  box-shadow: var(--md-sys-elevation-3);
+  animation: snackbar-in var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.snackbar__text {
+  flex: 1;
+  padding-block: var(--app-space-3);
+  font: var(--md-sys-typescale-body-medium);
+}
+
+.snackbar .icon-button {
+  --_icon: var(--md-sys-color-inverse-on-surface);
+}
+
+@media (width >= 600px) {
+  .snackbar {
+    inset-block-end: var(--app-space-6);
+  }
+}
+
+@keyframes snackbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

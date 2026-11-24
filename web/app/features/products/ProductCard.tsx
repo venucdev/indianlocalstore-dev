@@ -5,7 +5,7 @@ import { formatINR } from "@ils/shared";
 
 import { Icon } from "~/components/ui/Icon";
 import { QuantityControl } from "~/components/ui/Stepper";
-import { toCartVariant, useCart } from "~/features/cart/cart-context";
+import { useCart } from "~/features/cart/cart-context";
 import type { Listing } from "~/features/catalog/products";
 import { toneClassName } from "~/lib/tone";
 
@@ -60,12 +60,7 @@ export function ProductCard({ listing, showShop = true }: ProductCardProps) {
               quantity={quantityOf(variant.id)}
               label={`${listing.name} ${variant.name}`}
               max={variant.maxQuantity}
-              onChange={(quantity) =>
-                setQuantity(
-                  toCartVariant({ id: listing.productId, name: listing.name, shopSlug: shop.slug }, variant),
-                  quantity,
-                )
-              }
+              onChange={(quantity) => setQuantity(variant.id, quantity)}
             />
           )}
         </div>

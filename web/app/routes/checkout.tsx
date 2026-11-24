@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 
 import { formatINR } from "@ils/shared";
@@ -14,10 +14,15 @@ import { TextAreaField } from "~/components/ui/TextField";
 import { checkDeliveryAddress } from "~/features/account/addresses/delivery";
 import { formatAddress } from "~/features/account/addresses/format";
 import { useAddresses } from "~/features/account/addresses/queries";
-import { useCart } from "~/features/cart/cart-context";
-import { useOrders, type Fulfillment, type PaymentMethod } from "~/features/orders/orders-context";
+import { useCart, type CartGroup } from "~/features/cart/cart-context";
+import { useNotifications } from "~/features/notifications/notifications-context";
+import { orderNotification } from "~/features/orders/order-notifications";
+import type { Fulfillment, PaymentMethod } from "~/features/orders/orders";
+import { usePlaceOrder } from "~/features/orders/queries";
 import { useShop } from "~/features/shops/queries";
 import type { ShopView } from "~/features/shops/shop-view";
+import { ApiError } from "~/lib/api-client";
+import { newId } from "~/lib/id";
 
 export default function Checkout() {
   const { shopSlug } = useParams();
@@ -43,8 +48,12 @@ export default function Checkout() {
 
 function CheckoutPage({ shop }: { shop: ShopView }) {
   const navigate = useNavigate();
-  const { groups, clearShop, loading: cartLoading } = useCart();
-  const { placeOrder } = useOrders();
+  const { groups, loading: cartLoading } = useCart();
+  const placeOrder = usePlaceOrder();
+  const { notify } = useNotifications();
+  // One key per visit: pressing the button twice, or retrying after a dropped connection, can never
+  // create a second order.
+  const idempotencyKey = useRef(newId());
 
   const group = groups.find((g) => g.shop.slug === shop.slug);
   const [fulfillment, setFulfillment] = useState<Fulfillment>(shop.canDeliver ? "delivery" : "pickup");
@@ -52,9 +61,10 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   const [searchParams] = useSearchParams();
   // Coming back from the address form, ?address= names the one that was just added or edited.
   const [chosenAddressId, setChosenAddressId] = useState(searchParams.get("address") ?? undefined);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("online");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [note, setNote] = useState("");
   const [placing, setPlacing] = useState(false);
+  const [placeError, setPlaceError] = useState<string>();
 
   if (!group) {
     // The cart is cleared the moment the order is placed; render nothing while we navigate away.
@@ -91,33 +101,29 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
       ? `The minimum order is ${formatINR(shop.minOrder)}.`
       : addressProblem;
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (blocker || addressesUnavailable || !group) return;
     setPlacing(true);
+    setPlaceError(undefined);
 
-    // TODO(T-5.9): call POST /orders/checkout/ and open Razorpay for online payments.
-    const order = placeOrder({
-      shopSlug: shop.slug,
-      shopName: shop.name,
-      shopPhone: shop.phone,
-      shopAddress: shop.address,
-      fulfillment,
-      paymentMethod,
-      items: group.lines.map((line) => ({
-        name: line.productName,
-        variantName: line.variantName,
-        unitPrice: line.price,
-        quantity: line.quantity,
-      })),
-      subtotal: group.subtotal,
-      deliveryFee,
-      total,
-      address: fulfillment === "delivery" && address ? formatAddress(address) : undefined,
-      note: note.trim() || undefined,
-    });
-    clearShop(shop.slug);
-    navigate(`/orders/${order.id}`, { replace: true });
+    try {
+      const { order } = await placeOrder.mutateAsync({
+        key: idempotencyKey.current,
+        input: {
+          shop_id: group.shop.id,
+          fulfillment_type: fulfillment,
+          payment_method: paymentMethod,
+          address_id: fulfillment === "delivery" ? address?.id : undefined,
+          note: note.trim() || undefined,
+        },
+      });
+      notify(orderNotification({ id: order.id, number: order.number }, order.status, shop.name));
+      navigate(`/orders/${order.id}`, { replace: true });
+    } catch (error) {
+      setPlacing(false);
+      setPlaceError(describeCheckoutFailure(error, group));
+    }
   }
 
   return (
@@ -220,9 +226,10 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
               name="payment"
               icon="payments"
               title="Pay online"
-              description="UPI, cards or netbanking"
-              checked={paymentMethod === "online"}
-              onSelect={() => setPaymentMethod("online")}
+              description="UPI, cards or netbanking · coming soon"
+              checked={false}
+              disabled
+              onSelect={() => undefined}
             />
             <OptionCard
               name="payment"
@@ -280,10 +287,35 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
           </p>
         )}
 
+        {placeError && (
+          <p className="notice notice--warning" role="alert">
+            <Icon name="info" />
+            {placeError}
+          </p>
+        )}
+
         <Button type="submit" block loading={placing} disabled={Boolean(blocker) || addressesUnavailable}>
-          {paymentMethod === "online" ? `Pay ${formatINR(total)}` : `Place order · ${formatINR(total)}`}
+          Place order · {formatINR(total)}
         </Button>
       </form>
     </div>
   );
+}
+
+/** A plain-words reason a checkout failed, naming the items when stock is the problem. */
+function describeCheckoutFailure(error: unknown, group: CartGroup): string {
+  if (!(error instanceof ApiError)) return "Something went wrong. Please try again.";
+
+  if (error.code === "checkout_invalid") {
+    const problems = (error.fields.items as unknown as { variant_id: string; problem: string; available?: number }[]) ?? [];
+    const lines = problems.map((problem) => {
+      const line = group.lines.find((item) => item.variantId === problem.variant_id);
+      const name = line ? `${line.productName} (${line.variantName})` : "An item";
+      return problem.problem === "out_of_stock"
+        ? `${name}: only ${problem.available ?? 0} left`
+        : `${name} is no longer available`;
+    });
+    return `Some items changed: ${lines.join("; ")}. Update your cart and try again.`;
+  }
+  return error.message;
 }

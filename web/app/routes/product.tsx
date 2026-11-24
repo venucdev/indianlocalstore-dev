@@ -12,7 +12,7 @@ import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { QuantityControl } from "~/components/ui/Stepper";
 import { CartBar } from "~/features/cart/CartBar";
-import { toCartVariant, useCart } from "~/features/cart/cart-context";
+import { useCart } from "~/features/cart/cart-context";
 import type { ProductPage } from "~/features/catalog/products";
 import { useProduct, useShopProducts } from "~/features/catalog/queries";
 import { ProductCard } from "~/features/products/ProductCard";
@@ -134,9 +134,7 @@ function ProductView({ product }: { product: ProductPage }) {
                 quantity={quantityOf(variant.id)}
                 label={`${product.name} ${variant.name}`}
                 max={variant.maxQuantity}
-                onChange={(quantity) =>
-                  setQuantity(toCartVariant({ id: product.id, name: product.name, shopSlug: shop.slug }, variant), quantity)
-                }
+                onChange={(quantity) => setQuantity(variant.id, quantity)}
               />
             )}
           </div>

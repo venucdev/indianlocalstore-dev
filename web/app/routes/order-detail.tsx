@@ -1,15 +1,18 @@
 import clsx from "clsx";
 import { useState } from "react";
+import { useParams } from "react-router";
 
 import { formatDateTime, formatINR, ORDER_STATUS_DISPLAY, type OrderStatus } from "@ils/shared";
 
-import type { Route } from "./+types/order-detail";
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
+import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
+import { ApiError } from "~/lib/api-client";
 import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
-import { useOrders, type Order } from "~/features/orders/orders-context";
+import type { Order } from "~/features/orders/orders";
+import { useCancelOrder, useOrder } from "~/features/orders/queries";
 
 const DELIVERY_STEPS: OrderStatus[] = ["pending", "accepted", "preparing", "out_for_delivery", "delivered"];
 const PICKUP_STEPS: OrderStatus[] = ["pending", "accepted", "preparing", "ready_for_pickup", "delivered"];
@@ -41,28 +44,43 @@ function buildSteps(order: Order): Step[] {
   }));
 }
 
-export default function OrderDetail({ params }: Route.ComponentProps) {
-  const { findOrder, cancelOrder } = useOrders();
-  const [confirmingCancel, setConfirmingCancel] = useState(false);
-  const order = findOrder(params.id);
+export default function OrderDetail() {
+  const { id } = useParams();
+  const query = useOrder(id);
 
-  if (!order) {
+  if (query.isPending) return <LoadingScreen />;
+
+  if (query.isError) {
+    const missing = query.error instanceof ApiError && query.error.status === 404;
     return (
       <div className="page page--medium">
         <title>Order not found · IndianLocalStore</title>
         <PageHeader title="Order" fallbackTo="/orders" />
         <EmptyState
           icon="receipt_long"
-          title="We couldn't find that order"
-          body="It may have been placed in another session."
-          action={<ButtonLink to="/orders">See your orders</ButtonLink>}
+          title={missing ? "We couldn't find that order" : "We couldn't load this order"}
+          body={missing ? "It may belong to another account." : "Check your connection and try again."}
+          action={
+            missing ? (
+              <ButtonLink to="/orders">See your orders</ButtonLink>
+            ) : (
+              <Button onClick={() => query.refetch()}>Try again</Button>
+            )
+          }
         />
       </div>
     );
   }
 
+  return <OrderView order={query.data} />;
+}
+
+function OrderView({ order }: { order: Order }) {
+  const cancel = useCancelOrder(order.id);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+
   const steps = buildSteps(order);
-  const canCancel = order.status === "pending";
+  const canCancel = order.canCancel;
 
   return (
     <div className="page page--medium">
@@ -71,7 +89,10 @@ export default function OrderDetail({ params }: Route.ComponentProps) {
 
       <section className="order-status">
         <OrderStatusChip status={order.status} />
-        <p className="order-status__hint">{statusHint(order)}</p>
+        <p className="order-status__hint">
+          {statusHint(order)}
+          {order.reason && ` “${order.reason}”`}
+        </p>
       </section>
 
       <section className="stack" aria-labelledby="progress-heading">
@@ -161,10 +182,15 @@ export default function OrderDetail({ params }: Route.ComponentProps) {
               <Button variant="text" onClick={() => setConfirmingCancel(false)}>
                 Keep order
               </Button>
-              <Button variant="tonal" onClick={() => cancelOrder(order.id)}>
+              <Button variant="tonal" loading={cancel.isPending} onClick={() => cancel.mutate()}>
                 Yes, cancel
               </Button>
             </div>
+            {cancel.isError && (
+              <p className="form-message form-message--error" role="alert">
+                {cancel.error instanceof ApiError ? cancel.error.message : "We couldn't cancel it. Please try again."}
+              </p>
+            )}
           </div>
         ) : (
           <Button variant="outlined" block onClick={() => setConfirmingCancel(true)}>

@@ -32,10 +32,15 @@ interface RequestOptions {
   body?: unknown;
   /** Attach the access token. Sign-in calls turn this off. */
   auth?: boolean;
+  /** Extra headers, such as an Idempotency-Key. */
+  headers?: Record<string, string>;
 }
 
-async function send(path: string, { method = "GET", body, auth = true }: RequestOptions): Promise<Response> {
-  const headers: Record<string, string> = { Accept: "application/json" };
+async function send(
+  path: string,
+  { method = "GET", body, auth = true, headers: extraHeaders }: RequestOptions,
+): Promise<Response> {
+  const headers: Record<string, string> = { Accept: "application/json", ...extraHeaders };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
 

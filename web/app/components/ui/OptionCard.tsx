@@ -11,13 +11,30 @@ interface OptionCardProps {
   title: string;
   description?: string;
   trailing?: ReactNode;
+  disabled?: boolean;
 }
 
 /** A radio choice drawn as a card. The native radio stays in the DOM for keyboard and screen readers. */
-export function OptionCard({ name, checked, onSelect, icon, title, description, trailing }: OptionCardProps) {
+export function OptionCard({
+  name,
+  checked,
+  onSelect,
+  icon,
+  title,
+  description,
+  trailing,
+  disabled = false,
+}: OptionCardProps) {
   return (
-    <label className={clsx("option-card", checked && "option-card--checked")}>
-      <input type="radio" className="visually-hidden" name={name} checked={checked} onChange={onSelect} />
+    <label className={clsx("option-card", checked && "option-card--checked", disabled && "option-card--disabled")}>
+      <input
+        type="radio"
+        className="visually-hidden"
+        name={name}
+        checked={checked}
+        disabled={disabled}
+        onChange={onSelect}
+      />
       {icon && (
         <span className="option-card__icon">
           <Icon name={icon} />

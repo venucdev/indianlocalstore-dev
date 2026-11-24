@@ -2,21 +2,21 @@ import { Link, Outlet } from "react-router";
 
 import { Icon } from "~/components/ui/Icon";
 import { NavigationBar, NavigationRail, type NavigationItem } from "~/components/ui/Navigation";
+import { Snackbar } from "~/components/ui/Snackbar";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
 import { CartProvider, useCart } from "~/features/cart/cart-context";
 import { LocationProvider, useLocationContext } from "~/features/location/location-context";
 import { NotificationsMenu } from "~/features/notifications/NotificationsMenu";
 import { NotificationsProvider } from "~/features/notifications/notifications-context";
-import { OrdersProvider } from "~/features/orders/orders-context";
+import { OrderWatcher } from "~/features/orders/OrderWatcher";
 
 export default function CustomerLayout() {
   return (
     <LocationProvider>
       <CartProvider>
         <NotificationsProvider>
-          <OrdersProvider>
-            <CustomerShell />
-          </OrdersProvider>
+          <OrderWatcher />
+          <CustomerShell />
         </NotificationsProvider>
       </CartProvider>
     </LocationProvider>
@@ -24,7 +24,7 @@ export default function CustomerLayout() {
 }
 
 function CustomerShell() {
-  const { itemCount } = useCart();
+  const { itemCount, message, dismissMessage } = useCart();
   const { place } = useLocationContext();
 
   const navigation: NavigationItem[] = [
@@ -76,6 +76,8 @@ function CustomerShell() {
           <Outlet />
         </main>
       </div>
+
+      {message && <Snackbar message={message} onDismiss={dismissMessage} />}
 
       <div className="app-shell__bar">
         <NavigationBar items={navigation} />

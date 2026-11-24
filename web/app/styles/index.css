@@ -18,6 +18,7 @@
 @import "./components/segmented.css";
 @import "./components/option-card.css";
 @import "./components/switch.css";
+@import "./components/snackbar.css";
 @import "./components/page-header.css";
 
 @import "./features/hero.css";

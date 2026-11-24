@@ -1,24 +1,21 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { formatDateTime, formatINR, TERMINAL_STATUSES } from "@ils/shared";
+import { formatDateTime, formatINR } from "@ils/shared";
 
-import { ButtonLink } from "~/components/ui/Button";
+import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { SegmentedButton } from "~/components/ui/SegmentedButton";
 import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
-import { useOrders, type Order } from "~/features/orders/orders-context";
-
-type Tab = "active" | "past";
+import type { Order, OrderScope } from "~/features/orders/orders";
+import { useOrders } from "~/features/orders/queries";
 
 export default function Orders() {
-  const { orders } = useOrders();
-  const [tab, setTab] = useState<Tab>("active");
-
-  const isPast = (order: Order) => TERMINAL_STATUSES.includes(order.status);
-  const visible = orders.filter((order) => (tab === "past") === isPast(order));
+  const [tab, setTab] = useState<OrderScope>("active");
+  const query = useOrders(tab);
+  const visible = query.data?.orders ?? [];
 
   return (
     <div className="page page--medium">
@@ -35,7 +32,18 @@ export default function Orders() {
         ]}
       />
 
-      {visible.length === 0 ? (
+      {query.isError ? (
+        <EmptyState
+          icon="info"
+          title="We couldn't load your orders"
+          body="Check your connection and try again."
+          action={<Button onClick={() => query.refetch()}>Try again</Button>}
+        />
+      ) : query.isPending ? (
+        <p className="form-message" role="status">
+          Loading your orders…
+        </p>
+      ) : visible.length === 0 ? (
         <EmptyState
           icon="receipt_long"
           title={tab === "active" ? "No active orders" : "No past orders yet"}
@@ -43,13 +51,20 @@ export default function Orders() {
           action={tab === "active" ? <ButtonLink to="/nearby">Browse nearby shops</ButtonLink> : undefined}
         />
       ) : (
-        <ul className="stack" role="list">
-          {visible.map((order) => (
-            <li key={order.id}>
-              <OrderCard order={order} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="stack" role="list">
+            {visible.map((order) => (
+              <li key={order.id}>
+                <OrderCard order={order} />
+              </li>
+            ))}
+          </ul>
+          {query.hasNextPage && (
+            <Button variant="tonal" block loading={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>
+              Show more
+            </Button>
+          )}
+        </>
       )}
     </div>
   );

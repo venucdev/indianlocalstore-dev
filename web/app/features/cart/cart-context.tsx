@@ -1,140 +1,132 @@
-import { useQueries } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router";
 
+import { useAuth } from "~/features/auth/auth-context";
 import { ApiError } from "~/lib/api-client";
-import { useLocationContext } from "~/features/location/location-context";
-import { presentShop, shopQueryOptions } from "~/features/shops/queries";
-import { deliveryFeeFor, type ShopView } from "~/features/shops/shop-view";
-import { usePersistedState } from "~/lib/storage";
+import {
+  addToCart,
+  clearShopFromCart,
+  findLine,
+  getCart,
+  setLineQuantity,
+  toCart,
+  type ApiCart,
+  type Cart,
+  type CartGroup,
+} from "./cart";
 
-// TODO(T-5.8): the cart lives in this browser so the UI can be tried end to end. Each line keeps a
-// snapshot of what was added; the cart API (T-3.1) will price and check stock on the server.
-
-/** What the cart needs to know about a size to hold it. */
-export interface CartVariant {
-  variantId: string;
-  productId: string;
-  productName: string;
-  variantName: string;
-  /** What the customer pays for one. */
-  price: number;
-  shopSlug: string;
-  /** The most that can be ordered at once, from stock and the per-order limit. */
-  maxQuantity: number;
-}
-
-interface StoredLine extends CartVariant {
-  quantity: number;
-}
-
-export interface CartLine extends StoredLine {
-  lineTotal: number;
-}
-
-export interface CartGroup {
-  shop: ShopView;
-  lines: CartLine[];
-  subtotal: number;
-  deliveryFee: number;
-  meetsMinimum: boolean;
-}
+export type { CartGroup, CartLine } from "./cart";
 
 interface CartContextValue {
-  quantityOf: (variantId: string) => number;
-  setQuantity: (variant: CartVariant, quantity: number) => void;
-  /** Takes every item of one shop out of the cart. */
-  clearShop: (shopSlug: string) => void;
-  /** One group per shop that has loaded. */
   groups: CartGroup[];
-  /** Shops in the cart that are still loading. */
-  loading: boolean;
-  /** Shops in the cart that no longer exist for customers. Their items can only be removed. */
-  unavailableShops: string[];
   itemCount: number;
+  /** The cart is still being fetched for the first time. */
+  loading: boolean;
+  /** How many of this size are in the cart, including a change still on its way to the server. */
+  quantityOf: (variantId: string) => number;
+  /** Set how many of a size are in the cart. Sends the customer to sign in first if they haven't. */
+  setQuantity: (variantId: string, quantity: number) => void;
+  /** Takes every item of one shop out of the cart. */
+  clearShop: (shopId: string) => void;
+  /** A short message about the last thing that went wrong, or null. */
+  message: string | null;
+  dismissMessage: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-// A new key, because the first carts stored sample-shop ids that no longer exist.
-const STORAGE_KEY = "ils.cart.v2";
-
-function buildGroup(shop: ShopView, lines: StoredLine[]): CartGroup {
-  const priced = lines.map((line) => ({ ...line, lineTotal: line.price * line.quantity }));
-  const subtotal = priced.reduce((sum, line) => sum + line.lineTotal, 0);
-  return {
-    shop,
-    lines: priced,
-    subtotal,
-    deliveryFee: deliveryFeeFor(shop, subtotal),
-    meetsMinimum: subtotal >= shop.minOrder,
-  };
-}
+const EMPTY_CART: Cart = { groups: [], itemCount: 0 };
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const { place } = useLocationContext();
-  const [lines, setLines] = usePersistedState<StoredLine[]>(STORAGE_KEY, []);
+  const { user, status } = useAuth();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const shopSlugs = useMemo(() => [...new Set(lines.map((line) => line.shopSlug))], [lines]);
-  const shops = useQueries({
-    queries: shopSlugs.map((slug) => ({ ...shopQueryOptions(slug, place), select: presentShop })),
-    // Only what the cart reads, so it re-renders when a shop arrives, not on every cache tick.
-    combine: (results) => results.map(({ data, error, isPending }) => ({ data, error, isPending })),
+  // The user id is part of the key, so one person's cart is never shown to the next.
+  const cartKey = useMemo(() => ["cart", user?.id] as const, [user?.id]);
+  const query = useQuery({
+    queryKey: cartKey,
+    queryFn: async () => toCart(await getCart()),
+    enabled: status === "authenticated",
+  });
+  const cart = query.data ?? EMPTY_CART;
+
+  // Taps show at once. Each size's wanted quantity waits here until the server has caught up.
+  const [wanted, setWanted] = useState<Record<string, number>>({});
+  const inFlight = useRef(0);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const change = useMutation({
+    // One at a time and in order, so quick taps on + and - can't overtake each other.
+    scope: { id: "cart" },
+    mutationFn: async ({ variantId, quantity }: { variantId: string; quantity: number }): Promise<ApiCart | null> => {
+      const line = findLine(queryClient.getQueryData<Cart>(cartKey), variantId);
+      if (line) return setLineQuantity(line.id, quantity);
+      return quantity > 0 ? addToCart(variantId, quantity) : null;
+    },
+    onSuccess: (updated) => {
+      if (updated) queryClient.setQueryData(cartKey, toCart(updated));
+    },
+    onError: (error) => {
+      setMessage(error instanceof ApiError ? error.message : "We couldn't update your cart. Please try again.");
+      void queryClient.invalidateQueries({ queryKey: cartKey });
+    },
+    onSettled: () => {
+      inFlight.current -= 1;
+      if (inFlight.current === 0) setWanted({});
+    },
   });
 
   const setQuantity = useCallback(
-    (variant: CartVariant, quantity: number) => {
-      const clamped = Math.min(Math.max(quantity, 0), variant.maxQuantity);
-      setLines((current) => {
-        if (clamped === 0) return current.filter((line) => line.variantId !== variant.variantId);
-        // Spelled out so a cart line passed in whole doesn't drag its derived totals into storage.
-        const line: StoredLine = {
-          variantId: variant.variantId,
-          productId: variant.productId,
-          productName: variant.productName,
-          variantName: variant.variantName,
-          price: variant.price,
-          shopSlug: variant.shopSlug,
-          maxQuantity: variant.maxQuantity,
-          quantity: clamped,
-        };
-        // Keep a line where it is when its quantity changes, so the cart doesn't shuffle.
-        return current.some((existing) => existing.variantId === line.variantId)
-          ? current.map((existing) => (existing.variantId === line.variantId ? line : existing))
-          : [...current, line];
-      });
+    (variantId: string, quantity: number) => {
+      if (status !== "authenticated") {
+        const next = encodeURIComponent(location.pathname + location.search);
+        navigate(`/login?next=${next}`);
+        return;
+      }
+      const clamped = Math.max(0, Math.floor(quantity));
+      inFlight.current += 1;
+      setWanted((current) => ({ ...current, [variantId]: clamped }));
+      change.mutate({ variantId, quantity: clamped });
     },
-    [setLines],
+    [status, location.pathname, location.search, navigate, change],
   );
 
+  const dismissMessage = useCallback(() => setMessage(null), []);
+
   const clearShop = useCallback(
-    (shopSlug: string) => setLines((current) => current.filter((line) => line.shopSlug !== shopSlug)),
-    [setLines],
+    (shopId: string) => {
+      void clearShopFromCart(shopId).finally(() => queryClient.invalidateQueries({ queryKey: cartKey }));
+    },
+    [queryClient, cartKey],
   );
 
   const value = useMemo<CartContextValue>(() => {
-    const groups: CartGroup[] = [];
-    const unavailableShops: string[] = [];
+    const quantityOf = (variantId: string) => wanted[variantId] ?? findLine(cart, variantId)?.quantity ?? 0;
 
-    shopSlugs.forEach((slug, index) => {
-      const { data, error } = shops[index];
-      const shopLines = lines.filter((line) => line.shopSlug === slug);
-      if (data) {
-        groups.push(buildGroup(data, shopLines));
-      } else if (error instanceof ApiError && error.status === 404) {
-        unavailableShops.push(slug);
-      }
-    });
+    // The badge follows taps too: server lines with their wanted quantity, plus sizes not in the cart yet.
+    const known = new Set(cart.groups.flatMap((group) => group.lines.map((line) => line.variantId)));
+    const fromLines = cart.groups.reduce(
+      (sum, group) => sum + group.lines.reduce((inner, line) => inner + quantityOf(line.variantId), 0),
+      0,
+    );
+    const added = Object.entries(wanted)
+      .filter(([variantId]) => !known.has(variantId))
+      .reduce((sum, [, quantity]) => sum + quantity, 0);
 
     return {
-      groups,
-      unavailableShops,
-      loading: shops.some((shop) => shop.isPending),
-      itemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
-      quantityOf: (variantId) => lines.find((line) => line.variantId === variantId)?.quantity ?? 0,
+      groups: cart.groups,
+      itemCount: fromLines + added,
+      loading: status === "loading" || (status === "authenticated" && query.isPending),
+      quantityOf,
       setQuantity,
       clearShop,
+      message,
+      dismissMessage,
     };
-  }, [lines, shops, shopSlugs, setQuantity, clearShop]);
+  }, [cart, wanted, status, query.isPending, setQuantity, clearShop, message, dismissMessage]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
@@ -145,20 +137,4 @@ export function useCart(): CartContextValue {
     throw new Error("useCart must be used inside <CartProvider>");
   }
   return cart;
-}
-
-/** The cart's snapshot of one size, taken from what the customer is looking at. */
-export function toCartVariant(
-  product: { id: string; name: string; shopSlug: string },
-  variant: { id: string; name: string; price: number; maxQuantity: number },
-): CartVariant {
-  return {
-    variantId: variant.id,
-    productId: product.id,
-    productName: product.name,
-    variantName: variant.name,
-    price: variant.price,
-    shopSlug: product.shopSlug,
-    maxQuantity: variant.maxQuantity,
-  };
 }

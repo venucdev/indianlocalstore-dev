@@ -79,3 +79,8 @@
   border-radius: 50%;
   background: var(--md-sys-color-primary);
 }
+
+.option-card--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
