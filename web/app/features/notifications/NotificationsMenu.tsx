@@ -36,6 +36,18 @@ export function NotificationsMenu() {
   const anchorRef = useRef<HTMLSpanElement>(null);
   const close = useCallback(() => setPanelOpen(false), [setPanelOpen]);
 
+  // The bell rings when it first shows something unread, and again whenever something new arrives.
+  const [ringing, setRinging] = useState(false);
+  const previousCount = useRef(0);
+  useEffect(() => {
+    const gotMore = unreadCount > previousCount.current;
+    previousCount.current = unreadCount;
+    if (!gotMore) return;
+    setRinging(true);
+    const timer = window.setTimeout(() => setRinging(false), 1400);
+    return () => window.clearTimeout(timer);
+  }, [unreadCount]);
+
   return (
     <span ref={anchorRef} className="notif-anchor">
       <IconButton
@@ -43,6 +55,7 @@ export function NotificationsMenu() {
         filledIcon={unreadCount > 0}
         label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
         badge={unreadCount > 0 ? <Badge count={unreadCount} /> : undefined}
+        className={clsx("notif-bell", unreadCount > 0 && "notif-bell--unread", ringing && "notif-bell--ringing")}
         aria-haspopup="dialog"
         aria-expanded={panelOpen}
         onClick={() => setPanelOpen(!panelOpen)}

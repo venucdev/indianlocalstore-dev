@@ -1,4 +1,3 @@
-import clsx from "clsx";
 import { Link } from "react-router";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
@@ -7,13 +6,6 @@ import { PageHeader } from "~/components/ui/PageHeader";
 import { useAuth } from "~/features/auth/auth-context";
 import { useLocationContext } from "~/features/location/location-context";
 import { useMyShop } from "~/features/seller/queries";
-import { useTheme, type ThemePreference } from "~/lib/theme";
-
-const THEMES: { value: ThemePreference; label: string; icon: string }[] = [
-  { value: "system", label: "Device", icon: "brightness_auto" },
-  { value: "light", label: "Light", icon: "light_mode" },
-  { value: "dark", label: "Dark", icon: "dark_mode" },
-];
 
 /** "Lakshmi K" becomes "LK". */
 function initials(name: string): string {
@@ -36,7 +28,6 @@ export default function Account() {
       {user ? <ProfileHero name={user.full_name} email={user.email} verified={user.is_verified} seller={user.role === "seller"} /> : <GuestHero ready={status === "anonymous"} />}
 
       <QuickLinks signedIn={Boolean(user)} />
-      <ThemePicker />
       <ShopCard role={user?.role} />
 
       {user && (
@@ -129,39 +120,6 @@ function QuickLinks({ signedIn }: { signedIn: boolean }) {
         </span>
       </Link>
     </nav>
-  );
-}
-
-function ThemePicker() {
-  const { theme, setTheme } = useTheme();
-
-  return (
-    <section className="stack" aria-labelledby="appearance-heading">
-      <h2 className="section__title" id="appearance-heading">
-        Appearance
-      </h2>
-      <div className="theme-picker" role="group" aria-label="Theme">
-        {THEMES.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            className={clsx("theme-option", `theme-option--${option.value}`, theme === option.value && "theme-option--selected")}
-            aria-pressed={theme === option.value}
-            onClick={() => setTheme(option.value)}
-          >
-            <span className="theme-option__preview" aria-hidden="true">
-              <span className="theme-option__bar" />
-              <span className="theme-option__line" />
-              <span className="theme-option__line theme-option__line--short" />
-            </span>
-            <span className="theme-option__label">
-              <Icon name={theme === option.value ? "check_circle" : option.icon} filled={theme === option.value} />
-              {option.label}
-            </span>
-          </button>
-        ))}
-      </div>
-    </section>
   );
 }
 

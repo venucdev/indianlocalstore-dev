@@ -286,3 +286,81 @@
     animation: none;
   }
 }
+
+/* --- The bell ---------------------------------------------------------------------------- */
+
+.notif-bell {
+  transition: transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.notif-bell:active {
+  transform: scale(0.92);
+}
+
+/* With something unread, the bell sits on a warm tonal disc so it reads as "look here". */
+.notif-bell--unread {
+  --_container: var(--md-sys-color-tertiary-container);
+  --_icon: var(--md-sys-color-on-tertiary-container);
+}
+
+.notif-bell--unread::before {
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-sys-color-tertiary) 35%, transparent);
+  animation: bell-halo 1.8s ease-out 3;
+}
+
+.notif-bell--ringing .material-symbols-rounded {
+  transform-origin: 50% 12%;
+  animation: bell-ring 0.9s ease-in-out;
+}
+
+/* The count: a warm gradient chip with a ring in the page colour so it never blends into the bar. */
+.notif-bell .badge {
+  min-width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, #ff5f5f, #e8433f);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--md-sys-color-surface);
+  animation: badge-pop var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+@keyframes bell-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(16deg);
+  }
+  30% {
+    transform: rotate(-14deg);
+  }
+  45% {
+    transform: rotate(10deg);
+  }
+  60% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes bell-halo {
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@keyframes badge-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notif-bell--unread::before,
+  .notif-bell--ringing .material-symbols-rounded,
+  .notif-bell .badge {
+    animation: none;
+  }
+}
