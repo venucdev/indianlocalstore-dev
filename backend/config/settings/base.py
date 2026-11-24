@@ -3,6 +3,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import environ
+from corsheaders.defaults import default_headers
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -146,3 +147,7 @@ REFRESH_COOKIE_PATH = "/api/v1/auth/"
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="IndianLocalStore <no-reply@localhost>")
 WEB_APP_URL = env("WEB_APP_URL", default="http://localhost:5173")
 PLATFORM_COMMISSION_PERCENT = Decimal(env("PLATFORM_COMMISSION_PERCENT", default="5.00"))
+
+# Headers our own clients add, beyond the browser defaults. Native apps ignore CORS, but the app's
+# browser build (used for development) and any future web client on another origin need these.
+CORS_ALLOW_HEADERS = (*default_headers, "x-client", "idempotency-key")

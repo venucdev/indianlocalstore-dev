@@ -1,0 +1,60 @@
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { Button, List, Text, useTheme } from "react-native-paper";
+
+import { AccountCard } from "~/components/AccountCard";
+import { Screen } from "~/components/Screen";
+import { useAuth } from "~/lib/auth";
+import { radius, space } from "~/theme/spacing";
+
+export default function Profile() {
+  const { user, logout } = useAuth();
+  const theme = useTheme();
+  const [signingOut, setSigningOut] = useState(false);
+
+  if (!user) return null;
+
+  async function signOut() {
+    setSigningOut(true);
+    await logout();
+  }
+
+  return (
+    <Screen>
+      <Text variant="headlineSmall" style={styles.title}>
+        Your profile
+      </Text>
+
+      <AccountCard user={user} />
+
+      <View style={[styles.group, { backgroundColor: theme.colors.elevation.level1 }]}>
+        <List.Item title="Your orders" description="Track and reorder" left={(props) => <List.Icon {...props} icon="receipt-text-outline" />} />
+        <List.Item title="Saved addresses" description="Where we deliver" left={(props) => <List.Icon {...props} icon="home-map-marker" />} />
+        <List.Item title="Notifications" description="Order updates and offers" left={(props) => <List.Icon {...props} icon="bell-outline" />} />
+      </View>
+
+      <View style={[styles.sell, { backgroundColor: theme.colors.tertiaryContainer }]}>
+        <List.Icon icon="storefront-outline" color={theme.colors.onTertiaryContainer} />
+        <View style={styles.sellText}>
+          <Text variant="titleMedium" style={{ color: theme.colors.onTertiaryContainer, fontWeight: "700" }}>
+            Own a shop?
+          </Text>
+          <Text variant="bodyMedium" style={{ color: theme.colors.onTertiaryContainer }}>
+            Put it in front of neighbours who are already looking for you. Set up your shop from the IndianLocalStore website.
+          </Text>
+        </View>
+      </View>
+
+      <Button mode="outlined" icon="logout" loading={signingOut} disabled={signingOut} onPress={signOut}>
+        Sign out
+      </Button>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { fontWeight: "700" },
+  group: { borderRadius: radius.extraLarge, overflow: "hidden" },
+  sell: { flexDirection: "row", gap: space[3], padding: space[5], borderRadius: radius.extraLarge },
+  sellText: { flex: 1, gap: space[1] },
+});
