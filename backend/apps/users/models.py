@@ -90,3 +90,44 @@ class EmailOTP(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.purpose} for {self.email}"
+
+
+class Address(BaseModel):
+    """A delivery address in a customer's address book."""
+
+    class Label(models.TextChoices):
+        HOME = "home", "Home"
+        WORK = "work", "Work"
+        OTHER = "other", "Other"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="addresses")
+    label = models.CharField(max_length=10, choices=Label.choices, default=Label.HOME)
+    recipient_name = models.CharField(max_length=120)
+    phone = models.CharField(max_length=16, validators=[phone_validator])
+    line1 = models.CharField(max_length=200)
+    line2 = models.CharField(max_length=200, blank=True)
+    landmark = models.CharField(max_length=120, blank=True)
+    locality = models.CharField(max_length=100)
+    city = models.CharField(max_length=80)
+    district = models.CharField(max_length=80, blank=True)
+    state = models.CharField(max_length=60)
+    pincode = models.CharField(
+        max_length=6, validators=[RegexValidator(r"^[1-9]\d{5}$", "Enter a 6-digit PIN code.")]
+    )
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    is_default = models.BooleanField(default=False)
+
+    class Meta(BaseModel.Meta):
+        verbose_name_plural = "addresses"
+        ordering = ["-is_default", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=models.Q(is_default=True),
+                name="one_default_address_per_user",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.label}: {self.line1}, {self.locality}, {self.pincode}"

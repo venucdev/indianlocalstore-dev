@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 
-from .models import EmailOTP, User
+from .models import Address, EmailOTP, User
 
 
 @admin.register(User)
@@ -54,3 +54,11 @@ class EmailOTPAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(Address)
+class AddressAdmin(admin.ModelAdmin):
+    list_display = ("user", "label", "locality", "city", "pincode", "is_default")
+    list_filter = ("label", "state", "is_default")
+    search_fields = ("user__email", "recipient_name", "pincode", "locality")
+    raw_id_fields = ("user",)

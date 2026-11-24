@@ -1,6 +1,6 @@
 import factory
 
-from apps.users.models import User
+from apps.users.models import Address, User
 
 DEFAULT_PASSWORD = "Sturdy-pass-2026"
 
@@ -25,3 +25,18 @@ class UserFactory(factory.django.DjangoModelFactory):
 
 class SellerFactory(UserFactory):
     role = User.Role.SELLER
+
+
+class AddressFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Address
+
+    user = factory.SubFactory(UserFactory)
+    label = Address.Label.HOME
+    recipient_name = "Lakshmi K"
+    phone = "+919876543210"
+    line1 = "Flat 302, Sunrise Apartments"
+    locality = "Koramangala"
+    city = "Bengaluru"
+    state = "Karnataka"
+    pincode = "560095"

@@ -1,0 +1,800 @@
+[
+  {
+    "model": "products.category",
+    "pk": "66b93ab1-6ebf-54ff-af98-01945dda00bc",
+    "fields": {
+      "name": "Grocery & Staples",
+      "slug": "grocery",
+      "parent": null,
+      "icon": "local_grocery_store",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "b8532d5b-e495-5da7-a0f8-5c83ba159534",
+    "fields": {
+      "name": "Rice & Flour",
+      "slug": "rice-and-flour",
+      "parent": "66b93ab1-6ebf-54ff-af98-01945dda00bc",
+      "icon": "category",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "1f23f359-9986-5793-9ebd-51c3ecf1a25b",
+    "fields": {
+      "name": "Dals & Pulses",
+      "slug": "dals-and-pulses",
+      "parent": "66b93ab1-6ebf-54ff-af98-01945dda00bc",
+      "icon": "category",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "2390c8d3-ec12-5efb-b02f-9824b17f93e1",
+    "fields": {
+      "name": "Cooking Oils & Ghee",
+      "slug": "cooking-oils-and-ghee",
+      "parent": "66b93ab1-6ebf-54ff-af98-01945dda00bc",
+      "icon": "category",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "c749e1ad-8e0a-52a2-98cb-0e5bb61cd1a3",
+    "fields": {
+      "name": "Spices & Masalas",
+      "slug": "spices-and-masalas",
+      "parent": "66b93ab1-6ebf-54ff-af98-01945dda00bc",
+      "icon": "category",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "825f4c2b-a787-5039-b3f9-5e1f2212fa57",
+    "fields": {
+      "name": "Snacks & Biscuits",
+      "slug": "snacks-and-biscuits",
+      "parent": "66b93ab1-6ebf-54ff-af98-01945dda00bc",
+      "icon": "category",
+      "sort_order": 40,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "6cca33d1-2e21-514d-b0f1-ec71c8cee210",
+    "fields": {
+      "name": "Tea, Coffee & Drinks",
+      "slug": "tea-coffee-and-drinks",
+      "parent": "66b93ab1-6ebf-54ff-af98-01945dda00bc",
+      "icon": "category",
+      "sort_order": 50,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "8fde515e-6f85-56d7-93db-19fb4b27ce47",
+    "fields": {
+      "name": "Fruits & Vegetables",
+      "slug": "fruits-vegetables",
+      "parent": null,
+      "icon": "nutrition",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "b1bb9314-648a-5b5f-a6d8-fb5df01450b2",
+    "fields": {
+      "name": "Fresh Vegetables",
+      "slug": "fresh-vegetables",
+      "parent": "8fde515e-6f85-56d7-93db-19fb4b27ce47",
+      "icon": "category",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "5b50e018-3890-582e-8e8e-fe716d0cdc0c",
+    "fields": {
+      "name": "Fresh Fruits",
+      "slug": "fresh-fruits",
+      "parent": "8fde515e-6f85-56d7-93db-19fb4b27ce47",
+      "icon": "category",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "a9897765-da47-5447-8d23-1165db732a22",
+    "fields": {
+      "name": "Leafy Greens & Herbs",
+      "slug": "leafy-greens-and-herbs",
+      "parent": "8fde515e-6f85-56d7-93db-19fb4b27ce47",
+      "icon": "category",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "829bdfb6-e4cd-5be7-85e1-150ec073123f",
+    "fields": {
+      "name": "Exotic & Organic",
+      "slug": "exotic-and-organic",
+      "parent": "8fde515e-6f85-56d7-93db-19fb4b27ce47",
+      "icon": "category",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "e50b0197-a71d-5f1a-9956-f60127130c81",
+    "fields": {
+      "name": "Dairy & Bakery",
+      "slug": "dairy-bakery",
+      "parent": null,
+      "icon": "bakery_dining",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "e5286aab-08fe-584d-b55f-32e8918c2b05",
+    "fields": {
+      "name": "Milk & Curd",
+      "slug": "milk-and-curd",
+      "parent": "e50b0197-a71d-5f1a-9956-f60127130c81",
+      "icon": "category",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "a214b1e1-5673-596e-8a4a-08dc0e13ca5c",
+    "fields": {
+      "name": "Butter & Ghee",
+      "slug": "butter-and-ghee",
+      "parent": "e50b0197-a71d-5f1a-9956-f60127130c81",
+      "icon": "category",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "ea24d6d8-c5df-5463-a418-19eb6b1bdde2",
+    "fields": {
+      "name": "Cheese & Paneer",
+      "slug": "cheese-and-paneer",
+      "parent": "e50b0197-a71d-5f1a-9956-f60127130c81",
+      "icon": "category",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "e8b13dcf-5bb3-59c2-8bd6-10e8f5c154ac",
+    "fields": {
+      "name": "Bread & Buns",
+      "slug": "bread-and-buns",
+      "parent": "e50b0197-a71d-5f1a-9956-f60127130c81",
+      "icon": "bakery_dining",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "0d81e34a-b57f-5ef0-9d34-3b39318389be",
+    "fields": {
+      "name": "Eggs",
+      "slug": "eggs",
+      "parent": "e50b0197-a71d-5f1a-9956-f60127130c81",
+      "icon": "egg_alt",
+      "sort_order": 40,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "f42bc783-be00-5296-a60a-e30f19d7a09c",
+    "fields": {
+      "name": "Cakes & Sweets",
+      "slug": "cakes-and-sweets",
+      "parent": "e50b0197-a71d-5f1a-9956-f60127130c81",
+      "icon": "icecream",
+      "sort_order": 50,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "934e7e51-241b-5e7c-ad7c-4427082341de",
+    "fields": {
+      "name": "Pharmacy",
+      "slug": "pharmacy",
+      "parent": null,
+      "icon": "local_pharmacy",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "5b754beb-6dc6-58b0-aecf-b57e3846096b",
+    "fields": {
+      "name": "Medicines",
+      "slug": "medicines",
+      "parent": "934e7e51-241b-5e7c-ad7c-4427082341de",
+      "icon": "category",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "5604e153-4adf-51fc-84a9-634d764211af",
+    "fields": {
+      "name": "Health Supplements",
+      "slug": "health-supplements",
+      "parent": "934e7e51-241b-5e7c-ad7c-4427082341de",
+      "icon": "category",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "fd956f7f-d628-533e-833e-ecfb4399a7b7",
+    "fields": {
+      "name": "First Aid & Care",
+      "slug": "first-aid-and-care",
+      "parent": "934e7e51-241b-5e7c-ad7c-4427082341de",
+      "icon": "category",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "a621af17-0aab-51a5-8e46-1e8a6a8e9877",
+    "fields": {
+      "name": "Baby Care",
+      "slug": "baby-care",
+      "parent": "934e7e51-241b-5e7c-ad7c-4427082341de",
+      "icon": "child_care",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "7b5cbf8c-781f-597a-963e-4dc925721ebe",
+    "fields": {
+      "name": "Health Devices",
+      "slug": "health-devices",
+      "parent": "934e7e51-241b-5e7c-ad7c-4427082341de",
+      "icon": "category",
+      "sort_order": 40,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "047e1e7e-7300-58ea-a26c-b8b2b7f9d830",
+    "fields": {
+      "name": "Electronics",
+      "slug": "electronics",
+      "parent": null,
+      "icon": "devices",
+      "sort_order": 40,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "875dba4c-9955-500e-9b81-8e88f36e40dd",
+    "fields": {
+      "name": "Chargers & Cables",
+      "slug": "chargers-and-cables",
+      "parent": "047e1e7e-7300-58ea-a26c-b8b2b7f9d830",
+      "icon": "category",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "8c00215b-97af-5952-b060-70b2e75016da",
+    "fields": {
+      "name": "Bulbs & Lighting",
+      "slug": "bulbs-and-lighting",
+      "parent": "047e1e7e-7300-58ea-a26c-b8b2b7f9d830",
+      "icon": "category",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "4f6f45bc-9491-5d2e-9236-148ba2bac99d",
+    "fields": {
+      "name": "Batteries",
+      "slug": "batteries",
+      "parent": "047e1e7e-7300-58ea-a26c-b8b2b7f9d830",
+      "icon": "category",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "a843cb1e-ef33-5fdb-9409-6a9faa7303dd",
+    "fields": {
+      "name": "Fans & Appliances",
+      "slug": "fans-and-appliances",
+      "parent": "047e1e7e-7300-58ea-a26c-b8b2b7f9d830",
+      "icon": "category",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "fc62d4da-999b-5855-a1a3-51a3651da277",
+    "fields": {
+      "name": "Mobile Accessories",
+      "slug": "mobile-accessories",
+      "parent": "047e1e7e-7300-58ea-a26c-b8b2b7f9d830",
+      "icon": "category",
+      "sort_order": 40,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "439f0361-497f-5449-941e-c9a2435bd3cc",
+    "fields": {
+      "name": "Hardware",
+      "slug": "hardware",
+      "parent": null,
+      "icon": "hardware",
+      "sort_order": 50,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "60e7d8b4-f1ea-5472-9f51-a0a858d701f0",
+    "fields": {
+      "name": "Hand Tools",
+      "slug": "hand-tools",
+      "parent": "439f0361-497f-5449-941e-c9a2435bd3cc",
+      "icon": "category",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "5a675369-6606-5256-8e29-042812bf3182",
+    "fields": {
+      "name": "Electrical Fittings",
+      "slug": "electrical-fittings",
+      "parent": "439f0361-497f-5449-941e-c9a2435bd3cc",
+      "icon": "category",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "c7e22c6f-46c4-5526-a4bc-81d4bc61ab6f",
+    "fields": {
+      "name": "Plumbing",
+      "slug": "plumbing",
+      "parent": "439f0361-497f-5449-941e-c9a2435bd3cc",
+      "icon": "category",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "0e1ff579-5a39-5989-bbfa-9930bdcdc70e",
+    "fields": {
+      "name": "Paints & Brushes",
+      "slug": "paints-and-brushes",
+      "parent": "439f0361-497f-5449-941e-c9a2435bd3cc",
+      "icon": "category",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "27ddf8b0-3838-578a-aba0-cf2e8d865ac6",
+    "fields": {
+      "name": "Fasteners & Adhesives",
+      "slug": "fasteners-and-adhesives",
+      "parent": "439f0361-497f-5449-941e-c9a2435bd3cc",
+      "icon": "category",
+      "sort_order": 40,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "5aec9e0b-674d-56bf-a973-b43b6d751aa3",
+    "fields": {
+      "name": "Stationery",
+      "slug": "stationery",
+      "parent": null,
+      "icon": "edit_note",
+      "sort_order": 60,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "b5fac28f-262d-5ec0-a53f-8da80607cde6",
+    "fields": {
+      "name": "Notebooks & Paper",
+      "slug": "notebooks-and-paper",
+      "parent": "5aec9e0b-674d-56bf-a973-b43b6d751aa3",
+      "icon": "category",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "08bf36c4-303d-5b12-86e4-8296a79fb135",
+    "fields": {
+      "name": "Pens & Pencils",
+      "slug": "pens-and-pencils",
+      "parent": "5aec9e0b-674d-56bf-a973-b43b6d751aa3",
+      "icon": "category",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "12b23552-431f-5cc1-bb62-39c6eea8925a",
+    "fields": {
+      "name": "School Supplies",
+      "slug": "school-supplies",
+      "parent": "5aec9e0b-674d-56bf-a973-b43b6d751aa3",
+      "icon": "category",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "608f6693-c9ae-5871-b732-bda8344ae042",
+    "fields": {
+      "name": "Office Supplies",
+      "slug": "office-supplies",
+      "parent": "5aec9e0b-674d-56bf-a973-b43b6d751aa3",
+      "icon": "category",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "c3ab2b85-6aa8-57ae-a45a-978e2a29b3ce",
+    "fields": {
+      "name": "Home & Kitchen",
+      "slug": "home-kitchen",
+      "parent": null,
+      "icon": "kitchen",
+      "sort_order": 70,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "439c56e1-13cc-54bd-bbd0-99575ab63ba0",
+    "fields": {
+      "name": "Cookware",
+      "slug": "cookware",
+      "parent": "c3ab2b85-6aa8-57ae-a45a-978e2a29b3ce",
+      "icon": "category",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "07f65669-15c0-5309-a202-60e904a7285b",
+    "fields": {
+      "name": "Storage & Containers",
+      "slug": "storage-and-containers",
+      "parent": "c3ab2b85-6aa8-57ae-a45a-978e2a29b3ce",
+      "icon": "category",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "cb5f3c56-9828-5c8b-8376-bc601f1fe972",
+    "fields": {
+      "name": "Cleaning Supplies",
+      "slug": "cleaning-supplies",
+      "parent": "c3ab2b85-6aa8-57ae-a45a-978e2a29b3ce",
+      "icon": "cleaning_services",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "05bf045f-c57b-566f-a4ed-354419e13b50",
+    "fields": {
+      "name": "Home Essentials",
+      "slug": "home-essentials",
+      "parent": "c3ab2b85-6aa8-57ae-a45a-978e2a29b3ce",
+      "icon": "category",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "d60913da-0c99-5710-8d22-4e9a298b546e",
+    "fields": {
+      "name": "Personal Care",
+      "slug": "personal-care",
+      "parent": null,
+      "icon": "spa",
+      "sort_order": 80,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "a2a841bd-6d92-51c7-b0b4-9e30dfadd97d",
+    "fields": {
+      "name": "Bath & Body",
+      "slug": "bath-and-body",
+      "parent": "d60913da-0c99-5710-8d22-4e9a298b546e",
+      "icon": "category",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "f77d826e-2d55-5ff2-932c-7629b62beaa7",
+    "fields": {
+      "name": "Hair Care",
+      "slug": "hair-care",
+      "parent": "d60913da-0c99-5710-8d22-4e9a298b546e",
+      "icon": "category",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "fa9e17a6-4472-5f13-8d37-90c846985b0b",
+    "fields": {
+      "name": "Oral Care",
+      "slug": "oral-care",
+      "parent": "d60913da-0c99-5710-8d22-4e9a298b546e",
+      "icon": "category",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "815127f4-e689-58e9-90f9-293228a1d079",
+    "fields": {
+      "name": "Skin Care",
+      "slug": "skin-care",
+      "parent": "d60913da-0c99-5710-8d22-4e9a298b546e",
+      "icon": "category",
+      "sort_order": 30,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "3d7e041d-b8ab-56d1-a9a1-1851811aec5c",
+    "fields": {
+      "name": "Hygiene",
+      "slug": "hygiene",
+      "parent": "d60913da-0c99-5710-8d22-4e9a298b546e",
+      "icon": "category",
+      "sort_order": 40,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "d38274c9-1725-5545-a240-dfc21d81091c",
+    "fields": {
+      "name": "Pet Supplies",
+      "slug": "pet-supplies",
+      "parent": null,
+      "icon": "pets",
+      "sort_order": 90,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "c31747f6-c517-56ba-a665-a935bf48d38b",
+    "fields": {
+      "name": "Dog Food",
+      "slug": "dog-food",
+      "parent": "d38274c9-1725-5545-a240-dfc21d81091c",
+      "icon": "category",
+      "sort_order": 0,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "6114372e-1524-569d-a0c5-32fb6cfe34fd",
+    "fields": {
+      "name": "Cat Food",
+      "slug": "cat-food",
+      "parent": "d38274c9-1725-5545-a240-dfc21d81091c",
+      "icon": "category",
+      "sort_order": 10,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": "7de03994-178b-5106-bc38-ecc079b4c3d9",
+    "fields": {
+      "name": "Pet Accessories",
+      "slug": "pet-accessories",
+      "parent": "d38274c9-1725-5545-a240-dfc21d81091c",
+      "icon": "category",
+      "sort_order": 20,
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  }
+]

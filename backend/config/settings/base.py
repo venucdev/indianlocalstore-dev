@@ -27,6 +27,9 @@ INSTALLED_APPS = [
     "corsheaders",
     "apps.core",
     "apps.users",
+    "apps.locations",
+    "apps.products",
+    "apps.shops",
 ]
 
 MIDDLEWARE = [

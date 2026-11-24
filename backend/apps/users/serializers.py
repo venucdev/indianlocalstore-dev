@@ -2,7 +2,9 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from .models import EmailOTP, User, default_notification_preferences, phone_validator
+from apps.core.geo import INDIA_LAT, INDIA_LNG
+
+from .models import Address, EmailOTP, User, default_notification_preferences, phone_validator
 
 NOTIFICATION_KEYS = set(default_notification_preferences())
 
@@ -115,3 +117,52 @@ class AccessTokenSerializer(serializers.Serializer):
         required=False, help_text="Only sent to the mobile app (X-Client: mobile)."
     )
     user = UserSerializer()
+
+
+class AddressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Address
+        fields = [
+            "id",
+            "label",
+            "recipient_name",
+            "phone",
+            "line1",
+            "line2",
+            "landmark",
+            "locality",
+            "city",
+            "district",
+            "state",
+            "pincode",
+            "latitude",
+            "longitude",
+            "is_default",
+        ]
+        read_only_fields = ["id"]
+        extra_kwargs = {
+            "is_default": {
+                "help_text": (
+                    "True makes this the default address. False is ignored: "
+                    "pick another address to move the default."
+                )
+            }
+        }
+
+    def validate(self, attrs):
+        # On a partial update only one coordinate may be sent, so fall back to the saved value.
+        latitude = attrs.get("latitude", getattr(self.instance, "latitude", None))
+        longitude = attrs.get("longitude", getattr(self.instance, "longitude", None))
+
+        if (latitude is None) != (longitude is None):
+            raise serializers.ValidationError(
+                {"latitude": ["Send both latitude and longitude, or neither."]}
+            )
+        if latitude is not None:
+            if not INDIA_LAT[0] <= float(latitude) <= INDIA_LAT[1]:
+                raise serializers.ValidationError({"latitude": ["This location is outside India."]})
+            if not INDIA_LNG[0] <= float(longitude) <= INDIA_LNG[1]:
+                raise serializers.ValidationError(
+                    {"longitude": ["This location is outside India."]}
+                )
+        return attrs

@@ -2,7 +2,7 @@ import contextlib
 
 from django.conf import settings
 from drf_spectacular.utils import OpenApiResponse, extend_schema
-from rest_framework import status
+from rest_framework import generics, status
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -13,9 +13,11 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core.throttles import LoginRateThrottle, OtpSendRateThrottle
 
-from . import services
+from . import addresses, services
+from .models import Address
 from .serializers import (
     AccessTokenSerializer,
+    AddressSerializer,
     LoginSerializer,
     OtpSendSerializer,
     OtpVerifySerializer,
@@ -190,3 +192,44 @@ class MeView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(UserSerializer(request.user).data)
+
+
+class AddressListCreateView(generics.ListCreateAPIView):
+    """The signed-in user's address book. At most 10 addresses, so the list is not paginated."""
+
+    serializer_class = AddressSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        return Address.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.instance = addresses.create_address(
+            user=self.request.user, **serializer.validated_data
+        )
+
+
+class AddressDetailView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = AddressSerializer
+    http_method_names = ["get", "patch", "delete", "head", "options"]
+
+    def get_queryset(self):
+        # Filtering by owner means someone else's address is simply "not found".
+        return Address.objects.filter(user=self.request.user).select_related("user")
+
+    def perform_update(self, serializer):
+        serializer.instance = addresses.update_address(
+            address=serializer.instance, **serializer.validated_data
+        )
+
+    def perform_destroy(self, instance):
+        addresses.delete_address(address=instance)
+
+
+class AddressMakeDefaultView(APIView):
+    @extend_schema(request=None, responses={200: AddressSerializer}, tags=["me"])
+    def post(self, request, pk):
+        address = generics.get_object_or_404(
+            Address.objects.select_related("user"), pk=pk, user=request.user
+        )
+        return Response(AddressSerializer(addresses.make_default(address=address)).data)
