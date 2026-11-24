@@ -17,7 +17,6 @@ export default [
     route("shops/:slug", "routes/shop.tsx"),
     route("products/:id", "routes/product.tsx"),
     route("cart", "routes/cart.tsx"),
-    route("notifications", "routes/notifications.tsx"),
     route("account", "routes/account.tsx"),
     layout("layouts/RequireAuth.tsx", [
       route("checkout/:shopSlug", "routes/checkout.tsx"),
@@ -26,6 +25,17 @@ export default [
       route("account/addresses", "routes/addresses.tsx"),
       route("account/addresses/new", "routes/address-form.tsx", { id: "address-new" }),
       route("account/addresses/:id", "routes/address-form.tsx", { id: "address-edit" }),
+    ]),
+  ]),
+  // The seller workspace has its own shell, so it sits beside the customer one, not inside it.
+  layout("layouts/RequireAuth.tsx", { id: "seller-auth" }, [
+    layout("layouts/SellerLayout.tsx", [
+      route("seller", "routes/seller.tsx"),
+      route("seller/setup", "routes/seller-setup.tsx"),
+      route("seller/shop", "routes/seller-shop.tsx"),
+      route("seller/products", "routes/seller-products.tsx"),
+      route("seller/products/new", "routes/seller-product-form.tsx", { id: "seller-product-new" }),
+      route("seller/products/:id", "routes/seller-product-form.tsx", { id: "seller-product-edit" }),
     ]),
   ]),
 ] satisfies RouteConfig;

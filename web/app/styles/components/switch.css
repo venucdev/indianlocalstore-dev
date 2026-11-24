@@ -1,0 +1,83 @@
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-4);
+  min-height: 56px;
+  cursor: pointer;
+}
+
+.switch-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.switch-row__label {
+  font: var(--md-sys-typescale-body-large);
+}
+
+.switch-row__description {
+  font: var(--md-sys-typescale-body-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* The track is the input; the thumb is its ::after, so no extra markup is needed. */
+.switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-highest);
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-outline);
+  cursor: pointer;
+  transition:
+    background-color var(--md-sys-motion-duration-short4) linear,
+    box-shadow var(--md-sys-motion-duration-short4) linear;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--md-sys-color-outline);
+  transition:
+    transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate),
+    width var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate),
+    height var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate),
+    background-color var(--md-sys-motion-duration-short4) linear;
+}
+
+.switch:checked {
+  background: var(--md-sys-color-primary);
+  box-shadow: none;
+}
+
+.switch:checked::after {
+  width: 24px;
+  height: 24px;
+  transform: translate(20px, -4px);
+  background: var(--md-sys-color-on-primary);
+}
+
+.switch:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.switch:disabled ~ *,
+.switch-row:has(.switch:disabled) {
+  cursor: not-allowed;
+}

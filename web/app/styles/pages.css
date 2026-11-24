@@ -57,6 +57,10 @@
   color: var(--md-sys-color-error);
 }
 
+.form-message--success {
+  color: var(--md-sys-color-primary);
+}
+
 /* Inline notices: stock warnings, closed shops, validation blockers */
 .notice {
   display: flex;
@@ -77,6 +81,11 @@
 .notice--warning {
   background: var(--md-sys-color-warning-container);
   color: var(--md-sys-color-on-warning-container);
+}
+
+.notice--success {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
 }
 
 .detail-list {
@@ -240,183 +249,6 @@
   }
 }
 
-/* Account */
-.profile-card {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-4);
-  padding: var(--app-space-5);
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-}
-
-.profile-card__avatar {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-}
-
-.profile-card__name {
-  font: var(--md-sys-typescale-emphasized-title-large);
-}
-
-.profile-card__hint {
-  font: var(--md-sys-typescale-body-medium);
-  opacity: 0.85;
-}
-
-.menu-list {
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: var(--app-card-container);
-  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
-  overflow: hidden;
-}
-
-.menu-list__item {
-  display: flex;
-  align-items: center;
-  gap: var(--app-space-4);
-  min-height: 64px;
-  padding: var(--app-space-3) var(--app-space-4);
-  font: var(--md-sys-typescale-title-medium);
-  transition: background-color var(--md-sys-motion-duration-short2) linear;
-}
-
-.menu-list__item + .menu-list__item {
-  box-shadow: inset 0 1px 0 var(--md-sys-color-outline-variant);
-}
-
-.menu-list__item:hover {
-  background: color-mix(in srgb, var(--md-sys-color-primary) 6%, transparent);
-}
-
-.menu-list__item > span {
-  flex: 1;
-}
-
-.menu-list__item small {
-  display: block;
-  font: var(--md-sys-typescale-body-medium);
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.menu-list__item > .material-symbols-rounded:first-child {
-  color: var(--md-sys-color-primary);
-}
-
-.menu-list__item > .material-symbols-rounded:last-child {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.sell-card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--app-space-4);
-  padding: var(--app-space-5);
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: var(--md-sys-color-tertiary-container);
-  color: var(--md-sys-color-on-tertiary-container);
-}
-
-.sell-card > .material-symbols-rounded {
-  font-size: 32px;
-}
-
-.sell-card__title {
-  font: var(--md-sys-typescale-emphasized-title-medium);
-}
-
-.sell-card__body {
-  font: var(--md-sys-typescale-body-medium);
-  opacity: 0.9;
-}
-
-/* Notifications feed */
-.notification-list {
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: var(--app-card-container);
-  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
-  overflow: hidden;
-}
-
-.notification-list > li + li {
-  box-shadow: inset 0 1px 0 var(--md-sys-color-outline-variant);
-}
-
-.notification {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--app-space-4);
-  padding: var(--app-space-4);
-  transition: background-color var(--md-sys-motion-duration-short2) linear;
-}
-
-.notification:hover {
-  background: color-mix(in srgb, var(--md-sys-color-primary) 6%, transparent);
-}
-
-.notification--unread {
-  background: color-mix(in srgb, var(--md-sys-color-primary-container) 30%, transparent);
-}
-
-.notification__icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.notification--unread .notification__icon {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-}
-
-.notification__text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.notification__title {
-  font: var(--md-sys-typescale-emphasized-title-medium);
-}
-
-.notification__body {
-  font: var(--md-sys-typescale-body-medium);
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.notification__time {
-  margin-top: 2px;
-  font: var(--md-sys-typescale-label-medium);
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.notification__dot {
-  width: 10px;
-  height: 10px;
-  margin-top: 6px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--md-sys-color-primary);
-}
-
 /* Sign-in screens */
 .auth-shell {
   display: flex;
@@ -525,25 +357,6 @@
   border-block-start-color: var(--md-sys-color-primary);
   border-radius: 50%;
   animation: button-spin 0.8s linear infinite;
-}
-
-/* Signed-in profile card */
-.profile-card__identity {
-  min-width: 0;
-}
-
-.profile-card__email {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font: var(--md-sys-typescale-body-medium);
-  opacity: 0.85;
-}
-
-.profile-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--app-space-2);
-  margin-top: var(--app-space-3);
 }
 
 /* Address book and address form */

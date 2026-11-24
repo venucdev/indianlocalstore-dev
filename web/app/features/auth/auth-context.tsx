@@ -19,6 +19,8 @@ interface AuthContextValue {
   register: (input: RegisterInput) => Promise<void>;
   verifyEmail: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Replace the signed-in user with a fresher copy from the server, such as after a role change. */
+  setUser: (user: User) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -97,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         signOutLocally();
       },
+      setUser,
     }),
     [status, user, signIn, signOutLocally],
   );

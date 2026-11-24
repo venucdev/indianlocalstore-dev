@@ -17,6 +17,7 @@
 @import "./components/text-field.css";
 @import "./components/segmented.css";
 @import "./components/option-card.css";
+@import "./components/switch.css";
 @import "./components/page-header.css";
 
 @import "./features/hero.css";
@@ -26,3 +27,6 @@
 @import "./features/product-card.css";
 @import "./features/detail.css";
 @import "./features/orders.css";
+@import "./features/notifications.css";
+@import "./features/account.css";
+@import "./features/seller.css";

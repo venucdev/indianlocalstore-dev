@@ -1,0 +1,344 @@
+/* The profile page: hero, quick links, theme picker and the shop card. */
+
+.profile-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-5);
+  padding: var(--app-space-6) var(--app-space-5);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--app-hero-container);
+  color: var(--app-on-hero);
+  overflow: hidden;
+}
+
+/* Two soft glows, so the card has depth without an image. */
+.profile-hero::before,
+.profile-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.profile-hero::before {
+  inset-block-start: -60px;
+  inset-inline-end: -40px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--md-sys-color-tertiary-container) 70%, transparent),
+    transparent 70%
+  );
+}
+
+.profile-hero::after {
+  inset-block-end: -80px;
+  inset-inline-start: -50px;
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--md-sys-color-primary-container) 55%, transparent),
+    transparent 70%
+  );
+}
+
+.profile-hero__avatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+  font: var(--md-sys-typescale-emphasized-title-large);
+  font-size: 1.75rem;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.profile-hero__avatar .material-symbols-rounded {
+  font-size: 36px;
+}
+
+.profile-hero__identity {
+  min-width: 0;
+}
+
+.profile-hero__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: var(--md-sys-typescale-emphasized-title-large);
+}
+
+.profile-hero__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: var(--md-sys-typescale-body-medium);
+  opacity: 0.88;
+}
+
+.profile-hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  margin-top: var(--app-space-3);
+}
+
+.profile-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-1);
+  padding: 4px var(--app-space-3) 4px var(--app-space-2);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font: var(--md-sys-typescale-label-medium);
+}
+
+.profile-hero__badge .material-symbols-rounded {
+  font-size: 16px;
+}
+
+.profile-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  margin-top: var(--app-space-3);
+}
+
+/* --- Quick links ------------------------------------------------------------------------- */
+
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--app-space-3);
+}
+
+.quick-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--app-space-4);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--app-card-container);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+  transition:
+    transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate),
+    box-shadow var(--md-sys-motion-duration-short4) linear;
+}
+
+.quick-link:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px var(--md-sys-color-outline-variant),
+    var(--md-sys-elevation-2);
+}
+
+.quick-link__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--app-space-3);
+  border-radius: var(--md-sys-shape-corner-large);
+}
+
+.quick-link__icon--primary {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.quick-link__icon--secondary {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.quick-link__icon--tertiary {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.quick-link__title {
+  font: var(--md-sys-typescale-emphasized-title-medium);
+}
+
+.quick-link__hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--md-sys-typescale-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* --- Theme picker ------------------------------------------------------------------------ */
+
+.theme-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--app-space-3);
+}
+
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+  padding: var(--app-space-2);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--app-card-container);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+  cursor: pointer;
+  text-align: start;
+  transition: box-shadow var(--md-sys-motion-duration-short4) linear;
+}
+
+.theme-option--selected {
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+}
+
+/* A miniature of the app: a top bar and two text lines on the theme's own surface. */
+.theme-option__preview {
+  --_surface: #f4faf5;
+  --_bar: #006c4c;
+  --_line: #c4d4c9;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 72px;
+  padding: var(--app-space-2);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--_surface);
+  overflow: hidden;
+}
+
+.theme-option--dark .theme-option__preview {
+  --_surface: #101512;
+  --_bar: #6fdcae;
+  --_line: #3a463f;
+}
+
+.theme-option--system .theme-option__preview {
+  background: linear-gradient(115deg, #f4faf5 50%, #101512 50%);
+}
+
+.theme-option__bar {
+  width: 55%;
+  height: 10px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--_bar);
+}
+
+.theme-option--system .theme-option__bar {
+  background: linear-gradient(90deg, #006c4c 50%, #6fdcae 50%);
+}
+
+.theme-option__line {
+  height: 6px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--_line);
+}
+
+.theme-option--system .theme-option__line {
+  background: linear-gradient(90deg, #c4d4c9 50%, #3a463f 50%);
+}
+
+.theme-option__line--short {
+  width: 60%;
+}
+
+.theme-option__label {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-1);
+  padding-inline: var(--app-space-1);
+  font: var(--md-sys-typescale-label-large);
+}
+
+.theme-option__label .material-symbols-rounded {
+  font-size: 18px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.theme-option--selected .theme-option__label .material-symbols-rounded {
+  color: var(--md-sys-color-primary);
+}
+
+/* --- Shop card --------------------------------------------------------------------------- */
+
+.shop-promo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-space-4);
+  padding: var(--app-space-5);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, #fff 35%, transparent), transparent 55%),
+    var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.shop-promo--own {
+  align-items: center;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.shop-promo__art {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.shop-promo__art .material-symbols-rounded {
+  font-size: 28px;
+}
+
+.shop-promo__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-1);
+  align-items: flex-start;
+}
+
+.shop-promo__eyebrow {
+  font: var(--md-sys-typescale-label-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+
+.shop-promo__title {
+  font: var(--md-sys-typescale-emphasized-title-medium);
+}
+
+.shop-promo__body {
+  font: var(--md-sys-typescale-body-medium);
+  opacity: 0.9;
+}
+
+.shop-promo__text .button {
+  margin-top: var(--app-space-2);
+}
+
+@media (width < 480px) {
+  .profile-hero {
+    padding-inline: var(--app-space-4);
+    gap: var(--app-space-4);
+  }
+
+  .profile-hero__avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 1.4rem;
+  }
+}

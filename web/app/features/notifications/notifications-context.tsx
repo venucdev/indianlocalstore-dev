@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
 import { useAuth } from "~/features/auth/auth-context";
 import { newId } from "~/lib/id";
@@ -23,6 +23,9 @@ export type NewNotification = Pick<AppNotification, "title" | "body" | "icon" | 
 interface NotificationsContextValue {
   notifications: AppNotification[];
   unreadCount: number;
+  /** Whether the panel under the bell is showing. Lives here so other screens can open it. */
+  panelOpen: boolean;
+  setPanelOpen: (open: boolean) => void;
   notify: (notification: NewNotification) => void;
   markRead: (id: string) => void;
   markAllRead: () => void;
@@ -64,6 +67,7 @@ const seedNotifications: AppNotification[] = [
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const [panelOpen, setPanelOpen] = useState(false);
   const [notifications, setNotifications] = usePersistedState(
     `ils.notifications.${user?.id ?? "guest"}`,
     seedNotifications,
@@ -73,6 +77,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     () => ({
       notifications,
       unreadCount: notifications.filter((item) => !item.read).length,
+      panelOpen,
+      setPanelOpen,
       notify: (notification) => {
         const entry: AppNotification = {
           ...notification,
@@ -89,7 +95,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         setNotifications((current) => current.map((item) => ({ ...item, read: true })));
       },
     }),
-    [notifications, setNotifications],
+    [notifications, setNotifications, panelOpen],
   );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;

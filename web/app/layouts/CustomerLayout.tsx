@@ -1,13 +1,12 @@
-import { Link, Outlet, useNavigate } from "react-router";
+import { Link, Outlet } from "react-router";
 
-import { Badge } from "~/components/ui/Badge";
 import { Icon } from "~/components/ui/Icon";
-import { IconButton } from "~/components/ui/IconButton";
 import { NavigationBar, NavigationRail, type NavigationItem } from "~/components/ui/Navigation";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
 import { CartProvider, useCart } from "~/features/cart/cart-context";
 import { LocationProvider, useLocationContext } from "~/features/location/location-context";
-import { NotificationsProvider, useNotifications } from "~/features/notifications/notifications-context";
+import { NotificationsMenu } from "~/features/notifications/NotificationsMenu";
+import { NotificationsProvider } from "~/features/notifications/notifications-context";
 import { OrdersProvider } from "~/features/orders/orders-context";
 
 export default function CustomerLayout() {
@@ -27,8 +26,6 @@ export default function CustomerLayout() {
 function CustomerShell() {
   const { itemCount } = useCart();
   const { place } = useLocationContext();
-  const { unreadCount } = useNotifications();
-  const navigate = useNavigate();
 
   const navigation: NavigationItem[] = [
     { to: "/", label: "Home", icon: "home" },
@@ -70,12 +67,7 @@ function CustomerShell() {
 
             <div className="top-app-bar__actions">
               <ThemeToggle />
-              <IconButton
-                icon="notifications"
-                label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
-                badge={unreadCount > 0 ? <Badge count={unreadCount} /> : undefined}
-                onClick={() => navigate("/notifications")}
-              />
+              <NotificationsMenu />
             </div>
           </div>
         </header>

@@ -8,6 +8,8 @@ export interface NavigationItem {
   label: string;
   icon: string;
   badgeCount?: number;
+  /** Match only this exact path, so a parent link isn't lit on its child pages. */
+  end?: boolean;
 }
 
 interface NavigationProps {
@@ -16,7 +18,7 @@ interface NavigationProps {
 
 function NavigationLink({ item }: { item: NavigationItem }) {
   return (
-    <NavLink to={item.to} end={item.to === "/"} className="nav-item">
+    <NavLink to={item.to} end={item.to === "/" || item.end} className="nav-item">
       {({ isActive }) => (
         <>
           <span className="nav-item__indicator">

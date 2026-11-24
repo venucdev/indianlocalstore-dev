@@ -31,7 +31,7 @@ export function Hero({ openShopCount, fastestMinutes }: HeroProps) {
       <div className="hero__facts">
         <span className="hero__fact">
           <Icon name="storefront" />
-          {openShopCount} shops open now
+          {openShopCount} {openShopCount === 1 ? "shop" : "shops"} open now
         </span>
         {fastestMinutes !== null && (
           <span className="hero__fact">
