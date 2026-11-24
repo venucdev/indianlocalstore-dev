@@ -1,13 +1,12 @@
-const rupees = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
+const options = { style: "currency", currency: "INR" } as const;
+const wholeRupees = new Intl.NumberFormat("en-IN", { ...options, minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const withPaise = new Intl.NumberFormat("en-IN", { ...options, minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** Formats a money string or number from the API, e.g. "285.00" -> "₹285". */
+/** Formats a money string or number from the API: "285.00" -> "₹285", "99.5" -> "₹99.50". */
 export function formatINR(amount: string | number): string {
-  return rupees.format(Number(amount));
+  const value = Number(amount);
+  // Whole rupees read cleaner without ".00", but paise always show both digits.
+  return Number.isInteger(value) ? wholeRupees.format(value) : withPaise.format(value);
 }
 
 /** "0.4" -> "400 m", "1.24" -> "1.2 km". */

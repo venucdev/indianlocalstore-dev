@@ -9,8 +9,10 @@ describe("formatINR", () => {
     expect(formatINR(1234567)).toBe("₹12,34,567");
   });
 
-  it("keeps real paise", () => {
-    expect(formatINR("99.50")).toBe("₹99.5");
+  it("keeps real paise, always with two digits", () => {
+    expect(formatINR("99.50")).toBe("₹99.50");
+    expect(formatINR(7.5)).toBe("₹7.50");
+    expect(formatINR("142.05")).toBe("₹142.05");
   });
 });
 

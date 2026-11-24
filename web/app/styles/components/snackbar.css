@@ -23,6 +23,13 @@
   font: var(--md-sys-typescale-body-medium);
 }
 
+.snackbar__action {
+  padding: var(--app-space-2) var(--app-space-3);
+  border-radius: var(--md-sys-shape-corner-full);
+  color: var(--md-sys-color-inverse-primary, #6fdcae);
+  font: var(--md-sys-typescale-label-large);
+}
+
 .snackbar .icon-button {
   --_icon: var(--md-sys-color-inverse-on-surface);
 }

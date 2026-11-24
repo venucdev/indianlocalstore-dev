@@ -1,19 +1,17 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Outlet } from "react-router";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
 import { NavigationBar, NavigationRail, type NavigationItem } from "~/components/ui/Navigation";
+import { Snackbar } from "~/components/ui/Snackbar";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
 import { useAuth } from "~/features/auth/auth-context";
+import { useWaitingOrders } from "~/features/seller/order-queries";
 import { useBecomeSeller, useMyShop } from "~/features/seller/queries";
 import { ApiError } from "~/lib/api-client";
 
-const NAVIGATION: NavigationItem[] = [
-  { to: "/seller", label: "Dashboard", icon: "dashboard", end: true },
-  { to: "/seller/products", label: "Products", icon: "inventory_2" },
-  { to: "/seller/shop", label: "My shop", icon: "storefront" },
-];
 
 /** Everything under /seller. Customers are offered a way in; sellers get their own workspace. */
 export default function SellerLayout() {
@@ -37,11 +35,34 @@ export default function SellerLayout() {
 
 function SellerShell() {
   const shop = useMyShop();
+  const waiting = useWaitingOrders();
+
+  const navigation = useMemo<NavigationItem[]>(
+    () => [
+      { to: "/seller", label: "Dashboard", icon: "dashboard", end: true },
+      { to: "/seller/orders", label: "Orders", icon: "receipt_long", badgeCount: waiting.data?.count },
+      { to: "/seller/products", label: "Products", icon: "inventory_2" },
+      { to: "/seller/shop", label: "My shop", icon: "storefront" },
+    ],
+    [waiting.data?.count],
+  );
+
+  // Tell the shop the moment a new order lands. The first answer only sets the baseline, so
+  // opening the app never announces orders that were already waiting.
+  const lastCount = useRef<number | null>(null);
+  const [alert, setAlert] = useState<string | null>(null);
+  useEffect(() => {
+    if (!waiting.data) return;
+    if (lastCount.current !== null && waiting.data.count > lastCount.current) {
+      setAlert(waiting.data.newest ? `New order ${waiting.data.newest}` : "You have a new order");
+    }
+    lastCount.current = waiting.data.count;
+  }, [waiting.data]);
 
   return (
     <div className="app-shell">
       <div className="app-shell__rail">
-        <NavigationRail items={NAVIGATION} />
+        <NavigationRail items={navigation} />
       </div>
 
       <div className="app-shell__main">
@@ -84,8 +105,12 @@ function SellerShell() {
         </main>
       </div>
 
+      {alert && (
+        <Snackbar message={alert} onDismiss={() => setAlert(null)} action={{ label: "View", to: "/seller/orders" }} />
+      )}
+
       <div className="app-shell__bar">
-        <NavigationBar items={NAVIGATION} />
+        <NavigationBar items={navigation} />
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { ButtonLink } from "~/components/ui/Button";
 import { Icon } from "~/components/ui/Icon";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { Switch } from "~/components/ui/Switch";
+import { useWaitingOrders } from "~/features/seller/order-queries";
 import { useMyProducts, useMyShop, useShopSwitches } from "~/features/seller/queries";
 import type { SellerShop, ShopStatus } from "~/features/seller/types";
 
@@ -42,6 +43,7 @@ function Dashboard({ shop }: { shop: SellerShop }) {
   const switches = useShopSwitches();
   const products = useMyProducts({ text: "", lowStock: false }, 1);
   const lowStock = useMyProducts({ text: "", lowStock: true }, 1);
+  const waiting = useWaitingOrders();
 
   const status = STATUS[shop.status];
   const productCount = products.data?.count;
@@ -115,10 +117,10 @@ function Dashboard({ shop }: { shop: SellerShop }) {
           <span className="stat__value">{lowCount ?? "–"}</span>
           <span className="stat__label">Running low</span>
         </Link>
-        <div className="stat stat--soon">
-          <span className="stat__value">Soon</span>
-          <span className="stat__label">Orders</span>
-        </div>
+        <Link to="/seller/orders" className={clsx("stat", (waiting.data?.count ?? 0) > 0 && "stat--attention")}>
+          <span className="stat__value">{waiting.data?.count ?? "–"}</span>
+          <span className="stat__label">New orders</span>
+        </Link>
       </section>
 
       {doneCount < steps.length && (

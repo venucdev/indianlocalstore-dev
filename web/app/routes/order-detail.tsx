@@ -1,8 +1,7 @@
-import clsx from "clsx";
 import { useState } from "react";
 import { useParams } from "react-router";
 
-import { formatDateTime, formatINR, ORDER_STATUS_DISPLAY, type OrderStatus } from "@ils/shared";
+import { formatINR } from "@ils/shared";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -11,38 +10,9 @@ import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { ApiError } from "~/lib/api-client";
 import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
+import { OrderTimeline } from "~/features/orders/OrderTimeline";
 import type { Order } from "~/features/orders/orders";
 import { useCancelOrder, useOrder } from "~/features/orders/queries";
-
-const DELIVERY_STEPS: OrderStatus[] = ["pending", "accepted", "preparing", "out_for_delivery", "delivered"];
-const PICKUP_STEPS: OrderStatus[] = ["pending", "accepted", "preparing", "ready_for_pickup", "delivered"];
-
-interface Step {
-  status: OrderStatus;
-  at?: string;
-  state: "done" | "current" | "upcoming";
-}
-
-/** Steps the order has been through, plus the ones still ahead while it is in progress. */
-function buildSteps(order: Order): Step[] {
-  const reached = new Map(order.timeline.map((event) => [event.status, event.at]));
-  const failed = order.status === "cancelled" || order.status === "rejected";
-
-  if (failed) {
-    return order.timeline.map((event, index) => ({
-      status: event.status,
-      at: event.at,
-      state: index === order.timeline.length - 1 ? "current" : "done",
-    }));
-  }
-
-  const plan = order.fulfillment === "delivery" ? DELIVERY_STEPS : PICKUP_STEPS;
-  return plan.map((status) => ({
-    status,
-    at: reached.get(status),
-    state: status === order.status ? "current" : reached.has(status) ? "done" : "upcoming",
-  }));
-}
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -79,7 +49,6 @@ function OrderView({ order }: { order: Order }) {
   const cancel = useCancelOrder(order.id);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
 
-  const steps = buildSteps(order);
   const canCancel = order.canCancel;
 
   return (
@@ -99,17 +68,7 @@ function OrderView({ order }: { order: Order }) {
         <h2 className="section__title" id="progress-heading">
           Progress
         </h2>
-        <ol className="timeline" role="list">
-          {steps.map((step) => (
-            <li key={step.status} className={clsx("timeline__step", `timeline__step--${step.state}`)}>
-              <span className="timeline__dot">
-                {step.state === "done" ? <Icon name="check" /> : null}
-              </span>
-              <span className="timeline__label">{ORDER_STATUS_DISPLAY[step.status].label}</span>
-              {step.at && <span className="timeline__time">{formatDateTime(step.at)}</span>}
-            </li>
-          ))}
-        </ol>
+        <OrderTimeline order={order} />
       </section>
 
       <section className="stack" aria-labelledby="items-heading">
