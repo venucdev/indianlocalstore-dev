@@ -71,3 +71,36 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Stand-in tile while the categories load. */
+.category-placeholder {
+  display: block;
+  width: 100%;
+  max-width: 72px;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: var(--md-sys-shape-corner-large-increased);
+  background: linear-gradient(
+    90deg,
+    var(--md-sys-color-surface-container-highest) 25%,
+    var(--md-sys-color-surface-container-high) 50%,
+    var(--md-sys-color-surface-container-highest) 75%
+  );
+  background-size: 200% 100%;
+  animation: tile-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes tile-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-placeholder {
+    animation: none;
+  }
+}

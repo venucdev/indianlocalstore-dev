@@ -1,16 +1,21 @@
+import { CATEGORY_ICONS } from "@ils/shared";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 
 import type { Route } from "./+types/root";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { AuthProvider } from "~/features/auth/auth-context";
+import { createQueryClient } from "~/lib/query-client";
 import { themeBootScript } from "~/lib/theme";
 import "./styles/index.css";
 
 // Material Symbols is loaded as a subset. Add a name here (alphabetical order is required
 // by Google Fonts) whenever a new icon is used anywhere in the app.
-const ICON_NAMES = [
+const APP_ICONS = [
   "add",
   "arrow_back",
+  "arrow_drop_down",
   "arrow_forward",
   "bakery_dining",
   "bedtime",
@@ -32,6 +37,7 @@ const ICON_NAMES = [
   "done_all",
   "devices",
   "eco",
+  "edit",
   "edit_note",
   "expand_more",
   "format_paint",
@@ -76,7 +82,10 @@ const ICON_NAMES = [
   "visibility_off",
   "water_drop",
   "work",
-].join(",");
+];
+
+// Category icons come from the API, so every allowed one is always loaded.
+const ICON_NAMES = [...new Set([...APP_ICONS, ...CATEGORY_ICONS])].sort().join(",");
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -114,10 +123,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const [queryClient] = useState(createQueryClient);
+
   return (
-    <AuthProvider>
-      <Outlet />
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <Outlet />
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
 

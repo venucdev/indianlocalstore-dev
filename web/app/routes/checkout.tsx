@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { data, useNavigate } from "react-router";
+import { data, useNavigate, useSearchParams } from "react-router";
 
 import { formatINR } from "@ils/shared";
 
@@ -11,7 +11,9 @@ import { OptionCard } from "~/components/ui/OptionCard";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { SegmentedButton } from "~/components/ui/SegmentedButton";
 import { TextAreaField } from "~/components/ui/TextField";
-import { sampleAddresses } from "~/features/account/sample-addresses";
+import { checkDeliveryAddress } from "~/features/account/addresses/delivery";
+import { formatAddress } from "~/features/account/addresses/format";
+import { useAddresses } from "~/features/account/addresses/queries";
 import { useCart } from "~/features/cart/cart-context";
 import { useOrders, type Fulfillment, type PaymentMethod } from "~/features/orders/orders-context";
 import { findShop } from "~/features/shops/sample-data";
@@ -37,7 +39,10 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
 
   const group = groups.find((g) => g.shop.slug === shop.slug);
   const [fulfillment, setFulfillment] = useState<Fulfillment>(shop.canDeliver ? "delivery" : "pickup");
-  const [addressId, setAddressId] = useState(sampleAddresses[0].id);
+  const { data: addresses, isPending: addressesLoading, isError: addressesFailed, refetch } = useAddresses();
+  const [searchParams] = useSearchParams();
+  // Coming back from the address form, ?address= names the one that was just added or edited.
+  const [chosenAddressId, setChosenAddressId] = useState(searchParams.get("address") ?? undefined);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("online");
   const [note, setNote] = useState("");
   const [placing, setPlacing] = useState(false);
@@ -61,16 +66,24 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
 
   const deliveryFee = fulfillment === "delivery" ? group.deliveryFee : 0;
   const total = group.subtotal + deliveryFee;
-  const address = sampleAddresses.find((a) => a.id === addressId);
+  const address =
+    addresses?.find((a) => a.id === chosenAddressId) ??
+    addresses?.find((a) => a.is_default) ??
+    addresses?.[0];
+  const addressesUnavailable = fulfillment === "delivery" && (addressesLoading || addressesFailed);
+  const addressProblem =
+    fulfillment === "delivery" && !addressesUnavailable ? checkDeliveryAddress(address, shop) : undefined;
+  const nextPath = encodeURIComponent(`/checkout/${shop.slug}`);
+
   const blocker = !shop.isOpen
     ? `${shop.name} is closed. It opens at ${shop.opensAt}.`
     : !group.meetsMinimum
       ? `The minimum order is ${formatINR(shop.minOrder)}.`
-      : undefined;
+      : addressProblem;
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (blocker || !group) return;
+    if (blocker || addressesUnavailable || !group) return;
     setPlacing(true);
 
     // TODO(T-5.9): call POST /orders/checkout/ and open Razorpay for online payments.
@@ -87,7 +100,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
       subtotal: group.subtotal,
       deliveryFee,
       total,
-      address: fulfillment === "delivery" ? address?.line : undefined,
+      address: fulfillment === "delivery" && address ? formatAddress(address) : undefined,
       note: note.trim() || undefined,
     });
     clearShop(shop.slug);
@@ -127,19 +140,55 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
             <h2 className="section__title" id="address-heading">
               Deliver to
             </h2>
-            <div className="stack stack--tight">
-              {sampleAddresses.map((option) => (
-                <OptionCard
-                  key={option.id}
-                  name="address"
-                  icon={option.icon}
-                  title={option.label}
-                  description={option.line}
-                  checked={option.id === addressId}
-                  onSelect={() => setAddressId(option.id)}
-                />
-              ))}
-            </div>
+
+            {addressesLoading && <p className="form-message">Loading your addresses…</p>}
+
+            {addressesFailed && (
+              <p className="notice notice--warning" role="alert">
+                <Icon name="info" />
+                We couldn't load your addresses.
+                <Button variant="text" onClick={() => refetch()}>
+                  Try again
+                </Button>
+              </p>
+            )}
+
+            {addresses?.length === 0 && (
+              <div className="stack stack--tight">
+                <p className="form-message">You haven't saved a delivery address yet.</p>
+                <ButtonLink to={`/account/addresses/new?next=${nextPath}`} icon="add" variant="tonal">
+                  Add an address
+                </ButtonLink>
+              </div>
+            )}
+
+            {addresses && addresses.length > 0 && (
+              <>
+                <div className="stack stack--tight">
+                  {addresses.map((option) => (
+                    <OptionCard
+                      key={option.id}
+                      name="address"
+                      icon={option.label === "work" ? "work" : option.label === "other" ? "location_on" : "home"}
+                      title={`${option.label[0].toUpperCase()}${option.label.slice(1)} · ${option.recipient_name}`}
+                      description={formatAddress(option)}
+                      checked={option.id === address?.id}
+                      onSelect={() => setChosenAddressId(option.id)}
+                    />
+                  ))}
+                </div>
+                <div className="chip-row">
+                  <ButtonLink to={`/account/addresses/new?next=${nextPath}`} variant="text" icon="add">
+                    Add another
+                  </ButtonLink>
+                  {address && (
+                    <ButtonLink to={`/account/addresses/${address.id}?next=${nextPath}`} variant="text" icon="edit">
+                      Edit selected
+                    </ButtonLink>
+                  )}
+                </div>
+              </>
+            )}
           </section>
         )}
 
@@ -212,7 +261,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
           </p>
         )}
 
-        <Button type="submit" block loading={placing} disabled={Boolean(blocker)}>
+        <Button type="submit" block loading={placing} disabled={Boolean(blocker) || addressesUnavailable}>
           {paymentMethod === "online" ? `Pay ${formatINR(total)}` : `Place order · ${formatINR(total)}`}
         </Button>
       </form>

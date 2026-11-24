@@ -1,31 +1,46 @@
-import { data } from "react-router";
+import { useParams } from "react-router";
 
-import type { Route } from "./+types/category";
+import { ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
+import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
+import { useCategories } from "~/features/catalog/categories";
 import { listingFor, sampleProducts } from "~/features/catalog/sample-catalog";
 import { ProductCard } from "~/features/products/ProductCard";
 import { ShopCard } from "~/features/shops/ShopCard";
-import { findCategory } from "~/features/shops/sample-data";
 import { useShops } from "~/features/shops/shop-view";
 
-export function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const category = findCategory(params.slug);
-  if (!category) {
-    throw data("Category not found", { status: 404 });
-  }
-  return { category };
-}
+export default function Category() {
+  const { slug } = useParams();
+  const categories = useCategories();
+  const allShops = useShops();
 
-export default function Category({ loaderData }: Route.ComponentProps) {
-  const { category } = loaderData;
-  const shops = useShops().filter((shop) => shop.categorySlug === category.slug && shop.distanceKm <= 10);
+  if (categories.isPending) return <LoadingScreen />;
+
+  const category = categories.data?.find((item) => item.slug === slug);
+  if (!category) {
+    return (
+      <div className="page">
+        <title>Category not found · IndianLocalStore</title>
+        <PageHeader title="Category" fallbackTo="/categories" />
+        <EmptyState
+          icon="category"
+          title="We couldn't find that category"
+          body="The link may be old, or the category may have been renamed."
+          action={<ButtonLink to="/categories">See all categories</ButtonLink>}
+        />
+      </div>
+    );
+  }
+
+  const shops = allShops.filter((shop) => shop.categorySlug === category.slug && shop.distanceKm <= 10);
   const products = sampleProducts.filter((product) => product.categorySlug === category.slug);
+  const includes = category.children.map((child) => child.name).join(" · ");
 
   return (
     <div className="page">
       <title>{`${category.name} · IndianLocalStore`}</title>
-      <PageHeader title={category.name} fallbackTo="/categories" />
+      <PageHeader title={category.name} subtitle={includes || undefined} fallbackTo="/categories" />
 
       {shops.length === 0 ? (
         <EmptyState

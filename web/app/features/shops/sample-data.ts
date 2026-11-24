@@ -179,24 +179,6 @@ export const sampleShops: SampleShop[] = [
   },
 ];
 
-export interface SampleCategory {
-  slug: string;
-  name: string;
-  icon: string;
-  tone: Tone;
-}
-
-export const sampleCategories: SampleCategory[] = [
-  { slug: "grocery", name: "Grocery", icon: "local_grocery_store", tone: "primary" },
-  { slug: "fruits-vegetables", name: "Fruits & Veg", icon: "nutrition", tone: "tertiary" },
-  { slug: "dairy-bakery", name: "Dairy & Bakery", icon: "bakery_dining", tone: "secondary" },
-  { slug: "pharmacy", name: "Pharmacy", icon: "local_pharmacy", tone: "secondary" },
-  { slug: "electronics", name: "Electronics", icon: "devices", tone: "primary" },
-  { slug: "hardware", name: "Hardware", icon: "hardware", tone: "tertiary" },
-  { slug: "stationery", name: "Stationery", icon: "edit_note", tone: "primary" },
-  { slug: "home-kitchen", name: "Home & Kitchen", icon: "kitchen", tone: "tertiary" },
-];
-
 export interface SamplePromo {
   id: string;
   title: string;
@@ -238,7 +220,6 @@ export const samplePromos: SamplePromo[] = [
 ];
 
 export const findShop = (slug: string) => sampleShops.find((shop) => shop.slug === slug);
-export const findCategory = (slug: string) => sampleCategories.find((c) => c.slug === slug);
 
 /** Shops that fit the delivery-fee rule for a basket of this size. */
 export function deliveryFeeFor(shop: SampleShop, subtotal: number): number {

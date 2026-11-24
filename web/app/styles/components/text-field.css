@@ -92,3 +92,36 @@
   inset-block-start: 4px;
   inset-inline-end: 4px;
 }
+
+/* Select: the label always sits on top, since the box always shows either a value or the prompt. */
+.select-field__input {
+  appearance: none;
+  padding-inline-end: 44px;
+  cursor: pointer;
+}
+
+.select-field__label {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-start: var(--app-space-4);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-small);
+  pointer-events: none;
+}
+
+.select-field__input:focus + .select-field__label {
+  color: var(--md-sys-color-primary);
+}
+
+.select-field__arrow {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-end: var(--app-space-3);
+  color: var(--md-sys-color-on-surface-variant);
+  pointer-events: none;
+}
+
+.select-field__input:disabled {
+  cursor: default;
+  opacity: 0.6;
+}

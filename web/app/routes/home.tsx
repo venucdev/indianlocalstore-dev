@@ -2,22 +2,22 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { FilterChip } from "~/components/ui/Chip";
+import { Button } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
 import { CategoryTile } from "~/features/home/CategoryTile";
 import { Hero } from "~/features/home/Hero";
 import { PromoBanner } from "~/features/home/PromoBanner";
 import { ProductCard } from "~/features/products/ProductCard";
+import { toneForIndex, useCategories } from "~/features/catalog/categories";
 import { discountPercent, topDeals } from "~/features/catalog/sample-catalog";
 import { useLocationContext } from "~/features/location/location-context";
 import { ShopCard } from "~/features/shops/ShopCard";
 import { useShops, type ShopView } from "~/features/shops/shop-view";
-import {
-  sampleCategories,
-  samplePromos,
-} from "~/features/shops/sample-data";
+import { samplePromos } from "~/features/shops/sample-data";
 
 const SEARCH_RADIUS_KM = 5;
+const HOME_CATEGORY_COUNT = 8;
 
 type ShopFilter = "open" | "free-delivery" | "top-rated";
 
@@ -32,7 +32,9 @@ export default function Home() {
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
   const [activeFilters, setActiveFilters] = useState<ShopFilter[]>([]);
 
-  const selectedCategory = sampleCategories.find((category) => category.slug === categorySlug);
+  const categories = useCategories();
+  const homeCategories = (categories.data ?? []).slice(0, HOME_CATEGORY_COUNT);
+  const selectedCategory = homeCategories.find((category) => category.slug === categorySlug);
   const nearbyShops = useShops().filter((shop) => shop.distanceKm <= SEARCH_RADIUS_KM);
   const shops = nearbyShops
     .filter((shop) => !selectedCategory || shop.categorySlug === selectedCategory.slug)
@@ -68,20 +70,34 @@ export default function Home() {
             <Icon name="arrow_forward" />
           </Link>
         </div>
-        <div className="category-grid">
-          {sampleCategories.map((category) => (
-            <CategoryTile
-              key={category.slug}
-              name={category.name}
-              icon={category.icon}
-              tone={category.tone}
-              selected={categorySlug === category.slug}
-              onToggle={() =>
-                setCategorySlug((current) => (current === category.slug ? null : category.slug))
-              }
-            />
-          ))}
-        </div>
+        {categories.isError ? (
+          <p className="notice notice--warning" role="alert">
+            <Icon name="info" />
+            We couldn't load the categories.
+            <Button variant="text" onClick={() => categories.refetch()}>
+              Try again
+            </Button>
+          </p>
+        ) : (
+          <div className="category-grid" aria-busy={categories.isPending}>
+            {categories.isPending
+              ? Array.from({ length: HOME_CATEGORY_COUNT }, (_, index) => (
+                  <span key={index} className="category-placeholder" aria-hidden="true" />
+                ))
+              : homeCategories.map((category, index) => (
+                  <CategoryTile
+                    key={category.slug}
+                    name={category.name}
+                    icon={category.icon}
+                    tone={toneForIndex(index)}
+                    selected={categorySlug === category.slug}
+                    onToggle={() =>
+                      setCategorySlug((current) => (current === category.slug ? null : category.slug))
+                    }
+                  />
+                ))}
+          </div>
+        )}
       </section>
 
       <div className="scroller scroller--cards promo-row" role="region" aria-label="Offers">

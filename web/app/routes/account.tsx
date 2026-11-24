@@ -50,6 +50,13 @@ export default function Account() {
           <span>Your orders</span>
           <Icon name="arrow_forward" />
         </Link>
+        {user && (
+          <Link to="/account/addresses" className="menu-list__item">
+            <Icon name="location_on" />
+            <span>Saved addresses</span>
+            <Icon name="arrow_forward" />
+          </Link>
+        )}
         <Link to="/notifications" className="menu-list__item">
           <Icon name="notifications" />
           <span>Notifications</span>

@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { api, onSessionLost, refreshAccessToken, setAccessToken, type RefreshResult } from "~/lib/api-client";
@@ -32,11 +33,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("authenticated");
   }, []);
 
+  const queryClient = useQueryClient();
+
   const signOutLocally = useCallback(() => {
     setAccessToken(null);
     setUser(null);
     setStatus("anonymous");
-  }, []);
+    // Nothing the last person loaded should linger in memory for the next one.
+    queryClient.clear();
+  }, [queryClient]);
 
   // Pick the session back up on every page load: the refresh cookie is all that survives a reload.
   useEffect(() => {

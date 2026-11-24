@@ -23,6 +23,9 @@ export default [
       route("checkout/:shopSlug", "routes/checkout.tsx"),
       route("orders", "routes/orders.tsx"),
       route("orders/:id", "routes/order-detail.tsx"),
+      route("account/addresses", "routes/addresses.tsx"),
+      route("account/addresses/new", "routes/address-form.tsx", { id: "address-new" }),
+      route("account/addresses/:id", "routes/address-form.tsx", { id: "address-edit" }),
     ]),
   ]),
 ] satisfies RouteConfig;
