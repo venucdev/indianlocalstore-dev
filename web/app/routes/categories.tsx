@@ -6,7 +6,8 @@ import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
-import { toneForIndex, useCategories, type Category } from "~/features/catalog/categories";
+import type { Category } from "@ils/shared";
+import { toneForIndex, useCategories } from "~/features/catalog/categories";
 import { useNearbyShops } from "~/features/shops/queries";
 import { toneClassName } from "~/lib/tone";
 

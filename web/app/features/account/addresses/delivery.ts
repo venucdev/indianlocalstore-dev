@@ -1,4 +1,4 @@
-import type { ShopView } from "~/features/shops/shop-view";
+import type { ShopView } from "@ils/shared";
 import { haversineKm } from "~/lib/geo";
 import { hasCoordinates } from "./format";
 import type { Address } from "./types";

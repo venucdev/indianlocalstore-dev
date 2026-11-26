@@ -13,7 +13,7 @@ import { PageHeader } from "~/components/ui/PageHeader";
 import { QuantityControl } from "~/components/ui/Stepper";
 import { CartBar } from "~/features/cart/CartBar";
 import { useCart } from "~/features/cart/cart-context";
-import type { ProductPage } from "~/features/catalog/products";
+import type { ProductPage } from "@ils/shared";
 import { useProduct, useShopProducts } from "~/features/catalog/queries";
 import { ProductCard } from "~/features/products/ProductCard";
 import { ApiError } from "~/lib/api-client";

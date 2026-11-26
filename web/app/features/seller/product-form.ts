@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { Category } from "~/features/catalog/categories";
+import type { Category } from "@ils/shared";
 import type { NewProductInput, NewVariantInput } from "./types";
 
 // Typo-catching only. The server checks the same things again, including the 20-size limit.

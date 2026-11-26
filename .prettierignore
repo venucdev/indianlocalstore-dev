@@ -7,3 +7,4 @@ backend
 package-lock.json
 packages/shared/tokens
 web/app/styles/tokens.css
+mobile/expo-env.d.ts

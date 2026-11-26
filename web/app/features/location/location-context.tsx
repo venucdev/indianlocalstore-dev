@@ -8,16 +8,10 @@ import {
   type ReactNode,
 } from "react";
 
+import type { Place } from "@ils/shared";
 import { readStored, writeStored } from "~/lib/storage";
 
-/** The area a shopper is browsing from. Shop distances and delivery checks are worked out from it. */
-export interface Place {
-  area: string;
-  city: string;
-  pincode: string;
-  lat: number;
-  lng: number;
-}
+export type { Place };
 
 const STORAGE_KEY = "ils.location";
 

@@ -14,7 +14,7 @@ import { useDeals } from "~/features/catalog/queries";
 import { useLocationContext } from "~/features/location/location-context";
 import { ShopCard } from "~/features/shops/ShopCard";
 import { useNearbyShops } from "~/features/shops/queries";
-import type { ShopSummary } from "~/features/shops/shop-view";
+import type { ShopSummary } from "@ils/shared";
 import { promos } from "~/features/home/promos";
 
 const SEARCH_RADIUS_KM = 5;

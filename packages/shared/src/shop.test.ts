@@ -6,7 +6,7 @@ import {
   toShopView,
   type ApiShopDetail,
   type ApiShopSummary,
-} from "./shop-view";
+} from "./shop";
 
 const summary: ApiShopSummary = {
   id: "s1",

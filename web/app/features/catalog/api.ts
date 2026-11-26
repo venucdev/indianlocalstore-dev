@@ -1,6 +1,7 @@
 import { api } from "~/lib/api-client";
-import { queryString, type Position } from "~/features/shops/api";
-import type { ApiDeal, ApiProductCard, ApiProductDetail, ApiSearchResult, Page } from "./products";
+import { queryString } from "@ils/shared";
+import type { Position } from "~/features/shops/api";
+import type { ApiDeal, ApiProductCard, ApiProductDetail, ApiSearchResult, Page } from "@ils/shared";
 
 const publicGet = <T>(path: string) => api<T>(path, { auth: false });
 

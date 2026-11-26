@@ -6,7 +6,7 @@ import { formatINR } from "@ils/shared";
 import { Icon } from "~/components/ui/Icon";
 import { QuantityControl } from "~/components/ui/Stepper";
 import { useCart } from "~/features/cart/cart-context";
-import type { Listing } from "~/features/catalog/products";
+import type { Listing } from "@ils/shared";
 import { toneClassName } from "~/lib/tone";
 
 interface ProductCardProps {

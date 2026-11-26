@@ -1,4 +1,4 @@
-import type { OpeningHours } from "~/features/shops/hours";
+import type { OpeningHours } from "@ils/shared";
 
 // TODO(T-0.8): replace with types generated from the backend's OpenAPI schema.
 

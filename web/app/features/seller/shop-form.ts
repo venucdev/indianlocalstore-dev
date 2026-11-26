@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { toApiPhone, toLocalPhone } from "~/features/account/addresses/format";
-import type { OpeningHours } from "~/features/shops/hours";
+import type { OpeningHours } from "@ils/shared";
 import type { SellerShop, ShopInput } from "./types";
 
 // Typo-catching only. The server checks the same things again, including the coordinates.

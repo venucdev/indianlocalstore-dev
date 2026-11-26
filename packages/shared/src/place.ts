@@ -1,5 +1,28 @@
-import type { Place } from "./location-context";
-import type { PincodeSummary, ReverseMatch } from "./types";
+/** The area a shopper is browsing from. Shop distances and delivery checks are worked out from it. */
+export interface Place {
+  area: string;
+  city: string;
+  pincode: string;
+  lat: number;
+  lng: number;
+}
+
+export interface PincodeSummary {
+  pincode: string;
+  district: string;
+  state: string;
+  offices: string[];
+  /** The middle of the PIN code's post offices; null when none of them has coordinates. */
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface ReverseMatch {
+  pincode: string;
+  office_name: string;
+  district: string;
+  state: string;
+}
 
 // India Post names offices like "Koramangala Vi Block S.O" or "Mysuru H.O". The suffix is the
 // office type, which means nothing to a shopper.

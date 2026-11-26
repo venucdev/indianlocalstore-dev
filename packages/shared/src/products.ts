@@ -1,5 +1,5 @@
-import { toneForKey, type Tone } from "~/lib/tone";
-import type { ApiCategoryBadge } from "~/features/shops/shop-view";
+import type { ApiCategoryBadge } from "./shop";
+import { toneForKey, type Tone } from "./tone";
 
 // TODO(T-0.8): replace the API shapes with types generated from the backend's OpenAPI schema.
 export interface Page<T> {

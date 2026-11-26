@@ -5,7 +5,7 @@ import { formatDistance } from "@ils/shared";
 
 import { Icon } from "~/components/ui/Icon";
 import { toneClassName } from "~/lib/tone";
-import type { ShopSummary } from "./shop-view";
+import type { ShopSummary } from "@ils/shared";
 
 interface ShopCardProps {
   shop: ShopSummary;

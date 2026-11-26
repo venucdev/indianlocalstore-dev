@@ -10,7 +10,7 @@ import { TextAreaField, TextField } from "~/components/ui/TextField";
 import { showServerError } from "~/features/auth/form-errors";
 import { useCategories } from "~/features/catalog/categories";
 import { lookupPincode } from "~/features/location/api";
-import { cityFromDistrict, cleanOfficeName } from "~/features/location/place";
+import { cityFromDistrict, cleanOfficeName } from "@ils/shared";
 import { ApiError } from "~/lib/api-client";
 import { GeolocationError, getPosition } from "~/lib/geolocation";
 import { useCreateShop, useUpdateShop } from "./queries";

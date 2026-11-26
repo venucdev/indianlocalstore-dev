@@ -8,7 +8,7 @@ import { SegmentedButton } from "~/components/ui/SegmentedButton";
 import { TextField } from "~/components/ui/TextField";
 import { showServerError } from "~/features/auth/form-errors";
 import { lookupPincode } from "~/features/location/api";
-import { cityFromDistrict, cleanOfficeName } from "~/features/location/place";
+import { cityFromDistrict, cleanOfficeName } from "@ils/shared";
 import { GeolocationError, getPosition } from "~/lib/geolocation";
 import { toApiPhone, toLocalPhone } from "./format";
 import { useSaveAddress } from "./queries";

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useLocationContext } from "~/features/location/location-context";
 import { getShop, listNearbyShops, type Position } from "./api";
-import { toShopSummary, toShopView, type ApiShopDetail, type ApiShopSummary } from "./shop-view";
+import { toShopSummary, toShopView, type ApiShopDetail, type ApiShopSummary } from "@ils/shared";
 
 // The server caches these lists for a minute, so asking more often gains nothing.
 const FRESH_FOR_MS = 60_000;

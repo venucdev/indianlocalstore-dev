@@ -14,7 +14,7 @@ import { CartBar } from "~/features/cart/CartBar";
 import { useShopProducts } from "~/features/catalog/queries";
 import { ProductCard } from "~/features/products/ProductCard";
 import { useShop } from "~/features/shops/queries";
-import type { ShopView } from "~/features/shops/shop-view";
+import type { ShopView } from "@ils/shared";
 import { ApiError } from "~/lib/api-client";
 import { toneClassName } from "~/lib/tone";
 import { useDebouncedValue } from "~/lib/use-debounced-value";

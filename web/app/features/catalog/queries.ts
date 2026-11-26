@@ -11,7 +11,7 @@ import {
   type ApiProductDetail,
   type ApiSearchResult,
   type ListingShop,
-} from "./products";
+} from "@ils/shared";
 
 const FRESH_FOR_MS = 60_000;
 export const MIN_SEARCH_LENGTH = 2;

@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { cityFromDistrict, cleanOfficeName, placeFromPincode, placeFromReverse } from "./place";
-import type { PincodeSummary } from "./types";
+import {
+  cityFromDistrict,
+  cleanOfficeName,
+  placeFromPincode,
+  placeFromReverse,
+  type PincodeSummary,
+} from "./place";
 
 describe("cleanOfficeName", () => {
   it.each([

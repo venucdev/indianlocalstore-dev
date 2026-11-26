@@ -4,7 +4,7 @@ import { checkDeliveryAddress } from "./delivery";
 import { formatAddress, hasCoordinates, toApiPhone, toLocalPhone } from "./format";
 import type { Address } from "./types";
 
-import type { ShopView } from "~/features/shops/shop-view";
+import type { ShopView } from "@ils/shared";
 
 const address: Address = {
   id: "a1",

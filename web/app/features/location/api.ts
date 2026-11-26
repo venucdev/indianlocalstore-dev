@@ -1,5 +1,6 @@
 import { api } from "~/lib/api-client";
-import type { Office, PincodeSummary, ReverseMatch } from "./types";
+import type { PincodeSummary, ReverseMatch } from "@ils/shared";
+import type { Office } from "./types";
 
 // The directory is public, so these calls never carry a token.
 const publicGet = <T>(path: string) => api<T>(path, { auth: false });

@@ -20,7 +20,7 @@ import { orderNotification } from "~/features/orders/order-notifications";
 import type { Fulfillment, PaymentMethod } from "~/features/orders/orders";
 import { usePlaceOrder } from "~/features/orders/queries";
 import { useShop } from "~/features/shops/queries";
-import type { ShopView } from "~/features/shops/shop-view";
+import type { ShopView } from "@ils/shared";
 import { ApiError } from "~/lib/api-client";
 import { newId } from "~/lib/id";
 

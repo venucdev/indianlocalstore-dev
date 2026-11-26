@@ -1,8 +1,8 @@
 import type { OrderStatus } from "@ils/shared";
 
 import { api } from "~/lib/api-client";
-import type { Page } from "~/features/catalog/products";
-import { queryString } from "~/features/shops/api";
+import type { Page } from "@ils/shared";
+import { queryString } from "@ils/shared";
 
 // TODO(T-0.8): replace the API shapes with types generated from the backend's OpenAPI schema.
 
