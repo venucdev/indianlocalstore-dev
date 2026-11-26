@@ -13,3 +13,5 @@ export * from "./cart";
 export * from "./orders";
 export * from "./addresses";
 export * from "./address-schema";
+export * from "./seller-orders";
+export * from "./seller-shop";

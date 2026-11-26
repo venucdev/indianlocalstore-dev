@@ -1,34 +1,20 @@
 import clsx from "clsx";
 import { Link, Navigate } from "react-router";
 
+import { SHOP_STATUS_DISPLAY, type SellerShop, type ShopStatus } from "@ils/shared";
+
 import { ButtonLink } from "~/components/ui/Button";
 import { Icon } from "~/components/ui/Icon";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { Switch } from "~/components/ui/Switch";
 import { useWaitingOrders } from "~/features/seller/order-queries";
 import { useMyProducts, useMyShop, useShopSwitches } from "~/features/seller/queries";
-import type { SellerShop, ShopStatus } from "~/features/seller/types";
 
-const STATUS: Record<ShopStatus, { label: string; icon: string; message: string }> = {
-  pending_kyc: {
-    label: "Waiting for approval",
-    icon: "hourglass_top",
-    message:
-      "Our team is checking your shop. You can add products and set things up now. Shoppers will see you once you're approved.",
-  },
-  active: { label: "Live", icon: "check_circle", message: "" },
-  suspended: {
-    label: "Paused",
-    icon: "pause_circle",
-    message:
-      "Your shop is paused, so shoppers can't see it. Please contact support to find out why.",
-  },
-  rejected: {
-    label: "Not approved",
-    icon: "cancel",
-    message:
-      "We couldn't approve this shop. Update your details and contact support to ask for another look.",
-  },
+const STATUS_ICON: Record<ShopStatus, string> = {
+  pending_kyc: "hourglass_top",
+  active: "check_circle",
+  suspended: "pause_circle",
+  rejected: "cancel",
 };
 
 export default function SellerDashboard() {
@@ -47,7 +33,7 @@ function Dashboard({ shop }: { shop: SellerShop }) {
   const lowStock = useMyProducts({ text: "", lowStock: true }, 1);
   const waiting = useWaitingOrders();
 
-  const status = STATUS[shop.status];
+  const status = { ...SHOP_STATUS_DISPLAY[shop.status], icon: STATUS_ICON[shop.status] };
   const productCount = products.data?.count;
   const lowCount = lowStock.data?.count;
 

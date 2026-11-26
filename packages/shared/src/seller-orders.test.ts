@@ -1,13 +1,14 @@
-import { ORDER_STATUSES } from "@ils/shared";
 import { describe, expect, it } from "vitest";
 
+import { ORDER_STATUSES } from "./order-status";
 import {
   actionLabel,
   NEEDS_REASON,
+  splitActions,
   TAB_STATUSES,
   toSellerOrder,
   type ApiSellerOrder,
-} from "./orders";
+} from "./seller-orders";
 
 const api: ApiSellerOrder = {
   id: "o1",
@@ -105,5 +106,15 @@ describe("actionLabel", () => {
 
   it("asks for a reason only when turning an order away", () => {
     expect(NEEDS_REASON).toEqual(["rejected", "cancelled"]);
+  });
+});
+
+describe("splitActions", () => {
+  it("separates moving an order on from turning it away", () => {
+    const { forward, turnAway } = splitActions({
+      actions: ["accepted", "rejected", "cancelled", "preparing"],
+    });
+    expect(forward).toEqual(["accepted", "preparing"]);
+    expect(turnAway).toEqual(["rejected", "cancelled"]);
   });
 });

@@ -1,15 +1,14 @@
-import { TERMINAL_STATUSES, type OrderStatus } from "@ils/shared";
+import {
+  TAB_STATUSES,
+  TERMINAL_STATUSES,
+  toSellerOrder,
+  type OrderStatus,
+  type OrderTab,
+} from "@ils/shared";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "~/features/auth/auth-context";
-import {
-  getShopOrder,
-  listShopOrders,
-  moveShopOrder,
-  TAB_STATUSES,
-  toSellerOrder,
-  type OrderTab,
-} from "./orders";
+import { getShopOrder, listShopOrders, moveShopOrder } from "./orders";
 
 // Under the same "seller" prefix as the shop and products, so one invalidation refreshes them all.
 const orderKeys = {

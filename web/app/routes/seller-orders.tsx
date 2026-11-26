@@ -1,7 +1,14 @@
 import clsx from "clsx";
 import { Link, useSearchParams } from "react-router";
 
-import { formatINR, formatRelativeTime } from "@ils/shared";
+import {
+  EMPTY_ORDERS,
+  formatINR,
+  formatRelativeTime,
+  ORDER_TABS,
+  type OrderTab,
+  type SellerOrder,
+} from "@ils/shared";
 
 import { Button } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -10,28 +17,9 @@ import { PageHeader } from "~/components/ui/PageHeader";
 import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
 import { useShopOrders, useWaitingOrders } from "~/features/seller/order-queries";
 import { OrderActions } from "~/features/seller/OrderActions";
-import type { OrderTab, SellerOrder } from "~/features/seller/orders";
-
-const TABS: { id: OrderTab; label: string }[] = [
-  { id: "new", label: "New" },
-  { id: "progress", label: "In progress" },
-  { id: "done", label: "Done" },
-];
-
-const EMPTY: Record<OrderTab, { title: string; body: string }> = {
-  new: { title: "No new orders", body: "New orders show up here the moment a shopper places one." },
-  progress: {
-    title: "Nothing in progress",
-    body: "Orders you accept stay here until they are delivered or picked up.",
-  },
-  done: {
-    title: "No finished orders yet",
-    body: "Delivered, rejected and cancelled orders are kept here.",
-  },
-};
 
 function isTab(value: string | null): value is OrderTab {
-  return TABS.some((tab) => tab.id === value);
+  return ORDER_TABS.some((tab) => tab.id === value);
 }
 
 export default function SellerOrders() {
@@ -49,7 +37,7 @@ export default function SellerOrders() {
       <PageHeader title="Orders" fallbackTo="/seller" />
 
       <div className="tab-row" role="tablist" aria-label="Orders">
-        {TABS.map(({ id, label }) => (
+        {ORDER_TABS.map(({ id, label }) => (
           <button
             key={id}
             type="button"
@@ -78,7 +66,11 @@ export default function SellerOrders() {
           Loading orders…
         </p>
       ) : rows.length === 0 ? (
-        <EmptyState icon="receipt_long" title={EMPTY[tab].title} body={EMPTY[tab].body} />
+        <EmptyState
+          icon="receipt_long"
+          title={EMPTY_ORDERS[tab].title}
+          body={EMPTY_ORDERS[tab].body}
+        />
       ) : (
         <>
           <ul className="stack" role="list">

@@ -1,6 +1,6 @@
 import { useParams } from "react-router";
 
-import { formatDateTime, formatINR } from "@ils/shared";
+import { formatDateTime, formatINR, type SellerOrder } from "@ils/shared";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -11,7 +11,6 @@ import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
 import { OrderTimeline } from "~/features/orders/OrderTimeline";
 import { useShopOrder } from "~/features/seller/order-queries";
 import { OrderActions } from "~/features/seller/OrderActions";
-import type { SellerOrder } from "~/features/seller/orders";
 import { ApiError } from "~/lib/api-client";
 
 export default function SellerOrderPage() {

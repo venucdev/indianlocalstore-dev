@@ -1,12 +1,17 @@
 import { useState } from "react";
 
-import type { OrderStatus } from "@ils/shared";
+import {
+  actionLabel,
+  NEEDS_REASON,
+  splitActions,
+  type OrderStatus,
+  type SellerOrder,
+} from "@ils/shared";
 
 import { Button } from "~/components/ui/Button";
 import { TextAreaField } from "~/components/ui/TextField";
 import { ApiError } from "~/lib/api-client";
 import { useMoveOrder } from "./order-queries";
-import { actionLabel, NEEDS_REASON, type SellerOrder } from "./orders";
 
 const ICONS: Partial<Record<OrderStatus, string>> = {
   accepted: "check",
@@ -30,8 +35,7 @@ export function OrderActions({
   const [asking, setAsking] = useState<OrderStatus | null>(null);
   const [reason, setReason] = useState("");
 
-  const forward = order.actions.filter((status) => !NEEDS_REASON.includes(status));
-  const turnAway = order.actions.filter((status) => NEEDS_REASON.includes(status));
+  const { forward, turnAway } = splitActions(order);
 
   if (order.actions.length === 0 || (compact && forward.length === 0)) return null;
 
