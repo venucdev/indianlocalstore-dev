@@ -3,6 +3,7 @@ import type { ColorValue } from "react-native";
 import { Icon } from "react-native-paper";
 
 import { AppTabBar } from "~/components/AppTabBar";
+import { useWaitingOrders } from "~/features/seller/queries";
 
 const icon =
   (focusedName: string, name: string) =>
@@ -12,6 +13,9 @@ const icon =
   );
 
 export default function SellerTabs() {
+  // The orders tab shows how many are waiting, so a new order is hard to miss.
+  const waiting = useWaitingOrders();
+
   return (
     <Tabs tabBar={(props) => <AppTabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen
@@ -23,7 +27,11 @@ export default function SellerTabs() {
       />
       <Tabs.Screen
         name="orders"
-        options={{ title: "Orders", tabBarIcon: icon("receipt-text", "receipt-text-outline") }}
+        options={{
+          title: "Orders",
+          tabBarIcon: icon("receipt-text", "receipt-text-outline"),
+          tabBarBadge: waiting.data && waiting.data > 0 ? waiting.data : undefined,
+        }}
       />
       <Tabs.Screen
         name="products"

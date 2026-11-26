@@ -1,12 +1,4 @@
-import {
-  buildOrderSteps,
-  formatDateTime,
-  formatINR,
-  ORDER_STATUS_DISPLAY,
-  orderStatusHint,
-  paymentLabel,
-  type Order,
-} from "@ils/shared";
+import { formatINR, orderStatusHint, paymentLabel, type Order } from "@ils/shared";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
@@ -14,6 +6,7 @@ import { Button, HelperText, Icon, Text, useTheme } from "react-native-paper";
 
 import { EmptyState } from "~/components/EmptyState";
 import { LoadingScreen } from "~/components/LoadingScreen";
+import { OrderProgress } from "~/components/OrderProgress";
 import { OrderStatusChip } from "~/components/OrderStatusChip";
 import { QueryError } from "~/components/QueryError";
 import { Screen } from "~/components/Screen";
@@ -62,7 +55,6 @@ function OrderView({
   const theme = useTheme();
   const cancel = useCancelOrder(order.id);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
-  const steps = buildOrderSteps(order);
 
   return (
     <Screen topInset={false} refreshing={refreshing} onRefresh={() => void onRefresh()}>
@@ -82,38 +74,7 @@ function OrderView({
 
       <View style={styles.section}>
         <SectionHeader title="Progress" />
-        {steps.map((step) => (
-          <View key={step.status} style={styles.step}>
-            <View
-              style={[
-                styles.dot,
-                {
-                  backgroundColor:
-                    step.state === "upcoming" ? theme.colors.surfaceVariant : theme.colors.primary,
-                },
-              ]}
-            >
-              {step.state === "done" ? (
-                <Icon source="check" size={14} color={theme.colors.onPrimary} />
-              ) : null}
-            </View>
-            <Text
-              variant="bodyLarge"
-              style={[
-                styles.stepLabel,
-                step.state === "current" ? styles.bold : null,
-                step.state === "upcoming" ? { color: theme.colors.onSurfaceVariant } : null,
-              ]}
-            >
-              {ORDER_STATUS_DISPLAY[step.status].label}
-            </Text>
-            {step.at ? (
-              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                {formatDateTime(step.at)}
-              </Text>
-            ) : null}
-          </View>
-        ))}
+        <OrderProgress order={order} />
       </View>
 
       <View style={styles.section}>
