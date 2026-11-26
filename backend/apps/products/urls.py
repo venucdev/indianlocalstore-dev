@@ -8,6 +8,8 @@ urlpatterns = [
     path("shops/<slug:slug>/products/", views.ShopProductsView.as_view(), name="shop-products"),
     path("products/<uuid:product_id>/", views.ProductDetailView.as_view(), name="product-detail"),
     path("search/", views.SearchView.as_view(), name="search"),
+    path("me/wishlist/", views.WishlistView.as_view(), name="wishlist"),
+    path("me/wishlist/<uuid:product_id>/", views.WishlistItemView.as_view(), name="wishlist-item"),
     path("deals/nearby/", views.NearbyDealsView.as_view(), name="deals-nearby"),
     # Sellers
     path("seller/products/", views.SellerProductsView.as_view(), name="seller-products"),

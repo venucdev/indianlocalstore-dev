@@ -158,3 +158,18 @@ class InventoryLog(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.variant} {self.change:+d} -> {self.quantity_after}"
+
+
+class WishlistItem(BaseModel):
+    """A product a shopper has saved to come back to."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="wishlist_items")
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="wished_by")
+
+    class Meta(BaseModel.Meta):
+        constraints = [
+            models.UniqueConstraint(fields=["user", "product"], name="wishlist_once_per_product"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} saved {self.product_id}"

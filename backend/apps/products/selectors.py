@@ -12,7 +12,7 @@ from django.db.models import (
 from apps.shops.models import Shop
 from apps.shops.selectors import NearbyShop, nearby_shops
 
-from .models import Category, InventoryLog, Product, ProductVariant
+from .models import Category, InventoryLog, Product, ProductVariant, WishlistItem
 
 SEARCH_MAX_SHOPS = 30
 SEARCH_PRODUCTS_PER_SHOP = 5
@@ -214,3 +214,24 @@ def deals_nearby(*, lat: float, lng: float, radius_km: float) -> list[dict]:
         }
         for variant in variants
     ]
+
+
+def wishlist(user) -> list[Product]:
+    """The products a shopper has saved, newest first.
+
+    Ones that can no longer be bought are left out of the list but stay saved, in case they
+    come back.
+    """
+    saved = list(
+        WishlistItem.objects.filter(user=user)
+        .order_by("-created_at", "-id")
+        .values_list("product_id", flat=True)
+    )
+    products = {
+        product.id: product
+        for product in _on_sale()
+        .filter(pk__in=saved)
+        .select_related("category", "shop")
+        .prefetch_related(_active_variants())
+    }
+    return [products[product_id] for product_id in saved if product_id in products]

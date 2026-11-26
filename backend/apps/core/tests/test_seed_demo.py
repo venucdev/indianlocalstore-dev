@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from io import StringIO
 
 import pytest
@@ -11,6 +12,9 @@ from apps.shops.models import Shop
 from apps.users.models import Address, User
 
 pytestmark = pytest.mark.django_db
+
+# Opening hours depend on the time of day, so check them at a fixed moment: noon in India.
+MIDDAY_IN_INDIA = datetime(2026, 11, 24, 6, 30, tzinfo=UTC)
 
 
 @pytest.fixture
@@ -52,7 +56,7 @@ class TestWhatItCreates:
         for shop in shops:
             assert shop.status == Shop.Status.ACTIVE
             assert shop.is_open
-            assert shop.accepts_orders()
+            assert shop.accepts_orders(now=MIDDAY_IN_INDIA)
             distance = haversine_km(
                 float(shop.latitude), float(shop.longitude), *demo_data.KORAMANGALA
             )

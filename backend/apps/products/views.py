@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 
 from apps.core.geo import INDIA_LAT, INDIA_LNG
 from apps.core.pagination import DefaultPagination
-from apps.core.permissions import IsSeller
+from apps.core.permissions import IsCustomer, IsSeller
 from apps.shops.models import Shop
 from apps.shops.selectors import DEFAULT_RADIUS_KM, get_owned_shop
 
@@ -330,3 +330,47 @@ class NearbyDealsView(PublicView):
             lat=params["lat"], lng=params["lng"], radius_km=params["radius_km"]
         )
         return Response(DealSerializer(deals, many=True).data)
+
+
+# --- Wishlist ------------------------------------------------------------------------------------
+
+
+class WishlistAddSerializer(serializers.Serializer):
+    product_id = serializers.UUIDField()
+
+
+class WishlistView(APIView):
+    """The shopper's saved products. At most 100, so the list is not paginated."""
+
+    permission_classes = [IsCustomer]
+
+    @extend_schema(responses={200: PublicProductSerializer(many=True)}, tags=["wishlist"])
+    def get(self, request):
+        return Response(PublicProductSerializer(selectors.wishlist(request.user), many=True).data)
+
+    @extend_schema(
+        request=WishlistAddSerializer, responses={201: PublicProductSerializer}, tags=["wishlist"]
+    )
+    def post(self, request):
+        serializer = WishlistAddSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            item, added = services.save_to_wishlist(
+                user=request.user, product_id=serializer.validated_data["product_id"]
+            )
+        except Product.DoesNotExist:
+            raise NotFound() from None
+        product = selectors.public_product(item.product_id)
+        return Response(
+            PublicProductSerializer(product).data,
+            status=status.HTTP_201_CREATED if added else status.HTTP_200_OK,
+        )
+
+
+class WishlistItemView(APIView):
+    permission_classes = [IsCustomer]
+
+    @extend_schema(responses={204: None}, tags=["wishlist"])
+    def delete(self, request, product_id):
+        services.remove_from_wishlist(user=request.user, product_id=product_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)

@@ -6,14 +6,21 @@ from apps.core.exceptions import DomainError
 from apps.shops.models import Shop
 from apps.users.models import User
 
-from .models import Category, InventoryLog, Product, ProductVariant
+from . import selectors
+from .models import Category, InventoryLog, Product, ProductVariant, WishlistItem
 
 MAX_VARIANTS_PER_PRODUCT = 20
+MAX_WISHLIST_ITEMS = 100
 
 
 class OutOfStock(DomainError):
     code = "out_of_stock"
     status_code = 409
+
+
+class WishlistFull(DomainError):
+    code = "wishlist_full"
+    message = f"You can save up to {MAX_WISHLIST_ITEMS} products. Remove one to add another."
 
 
 class VariantLimitReached(DomainError):
@@ -123,3 +130,29 @@ def deactivate_variant(variant: ProductVariant) -> None:
     """Stop selling one size. Orders and stock history that mention it stay valid."""
     variant.is_active = False
     variant.save(update_fields=["is_active", "updated_at"])
+
+
+# --- Wishlist ------------------------------------------------------------------------------------
+
+
+def save_to_wishlist(*, user: User, product_id) -> tuple[WishlistItem, bool]:
+    """Save a product that shoppers can see. Saving one twice is fine and changes nothing.
+
+    Returns the item and whether it was newly added.
+    """
+    product = selectors.public_product(product_id)
+    if product is None:
+        raise Product.DoesNotExist
+
+    with transaction.atomic():
+        existing = WishlistItem.objects.filter(user=user, product=product).first()
+        if existing:
+            return existing, False
+        if WishlistItem.objects.filter(user=user).count() >= MAX_WISHLIST_ITEMS:
+            raise WishlistFull()
+        return WishlistItem.objects.create(user=user, product=product), True
+
+
+def remove_from_wishlist(*, user: User, product_id) -> None:
+    """Take a product off the list. Removing one that isn't there is fine."""
+    WishlistItem.objects.filter(user=user, product_id=product_id).delete()
