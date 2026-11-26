@@ -20,8 +20,6 @@ import { SegmentedButton } from "~/components/ui/SegmentedButton";
 import { TextAreaField } from "~/components/ui/TextField";
 import { useAddresses } from "~/features/account/addresses/queries";
 import { useCart, type CartGroup } from "~/features/cart/cart-context";
-import { useNotifications } from "~/features/notifications/notifications-context";
-import { orderNotification } from "~/features/orders/order-notifications";
 import { usePlaceOrder } from "~/features/orders/queries";
 import { useShop } from "~/features/shops/queries";
 import type { ShopView } from "@ils/shared";
@@ -54,7 +52,6 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   const navigate = useNavigate();
   const { groups, loading: cartLoading } = useCart();
   const placeOrder = usePlaceOrder();
-  const { notify } = useNotifications();
   // One key per visit: pressing the button twice, or retrying after a dropped connection, can never
   // create a second order.
   const idempotencyKey = useRef(newId());
@@ -131,7 +128,6 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
           note: note.trim() || undefined,
         },
       });
-      notify(orderNotification({ id: order.id, number: order.number }, order.status, shop.name));
       navigate(`/orders/${order.id}`, { replace: true });
     } catch (error) {
       setPlacing(false);

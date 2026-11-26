@@ -8,14 +8,12 @@ import { CartProvider, useCart } from "~/features/cart/cart-context";
 import { LocationProvider, useLocationContext } from "~/features/location/location-context";
 import { NotificationsMenu } from "~/features/notifications/NotificationsMenu";
 import { NotificationsProvider } from "~/features/notifications/notifications-context";
-import { OrderWatcher } from "~/features/orders/OrderWatcher";
 
 export default function CustomerLayout() {
   return (
     <LocationProvider>
       <CartProvider>
         <NotificationsProvider>
-          <OrderWatcher />
           <CustomerShell />
         </NotificationsProvider>
       </CartProvider>

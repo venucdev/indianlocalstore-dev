@@ -1,11 +1,16 @@
+import {
+  notificationIcon,
+  toNotificationFeed,
+  type ApiNotificationPage,
+  type NotificationFeed,
+} from "@ils/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
 import { useAuth } from "~/features/auth/auth-context";
-import { newId } from "~/lib/id";
-import { usePersistedState } from "~/lib/storage";
+import { api } from "~/lib/api-client";
 
-// TODO(T-4.1, T-5.11): in-browser feed; replace with GET /me/notifications/ and push.
-
+/** One row in the bell's panel, ready to draw. */
 export interface AppNotification {
   id: string;
   title: string;
@@ -16,87 +21,84 @@ export interface AppNotification {
   read: boolean;
 }
 
-export type NewNotification = Pick<AppNotification, "title" | "body" | "icon" | "to">;
-
 interface NotificationsContextValue {
   notifications: AppNotification[];
   unreadCount: number;
   /** Whether the panel under the bell is showing. Lives here so other screens can open it. */
   panelOpen: boolean;
   setPanelOpen: (open: boolean) => void;
-  notify: (notification: NewNotification) => void;
   markRead: (id: string) => void;
   markAllRead: () => void;
 }
 
 const NotificationsContext = createContext<NotificationsContextValue | null>(null);
 
-const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+// There is no push in the browser, so the bell checks for news now and then.
+const CHECK_EVERY_MS = 20_000;
 
-const seedNotifications: AppNotification[] = [
-  {
-    id: "seed-welcome",
-    title: "Welcome to IndianLocalStore",
-    body: "Shops on your street are now a few taps away. Pick your area to see who delivers to you.",
-    icon: "storefront",
-    to: "/location",
-    at: minutesAgo(180),
-    read: false,
-  },
-  {
-    id: "seed-offer",
-    title: "Up to 25% off staples",
-    body: "Rice, dal and oil from shops near you are on offer this week.",
-    icon: "sell",
-    to: "/nearby",
-    at: minutesAgo(60 * 20),
-    read: false,
-  },
-  {
-    id: "seed-delivered",
-    title: "Order delivered",
-    body: "Delivered orders show up in your order history. Enjoy!",
-    icon: "check_circle",
-    to: "/orders",
-    at: minutesAgo(60 * 49),
-    read: true,
-  },
-];
+// Without a place of its own to go to, a message opens the person's orders.
+const FALLBACK_ROUTE = "/orders";
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [panelOpen, setPanelOpen] = useState(false);
-  const [notifications, setNotifications] = usePersistedState(
-    `ils.notifications.${user?.id ?? "guest"}`,
-    seedNotifications,
-  );
 
-  const value = useMemo<NotificationsContextValue>(
-    () => ({
-      notifications,
-      unreadCount: notifications.filter((item) => !item.read).length,
+  // The user id is part of the key, so one person's messages are never shown to the next.
+  const key = useMemo(() => ["notifications", user?.id] as const, [user?.id]);
+  const feed = useQuery({
+    queryKey: key,
+    queryFn: () => api<ApiNotificationPage>("/me/notifications/?page_size=50"),
+    enabled: Boolean(user),
+    refetchInterval: CHECK_EVERY_MS,
+    select: toNotificationFeed,
+  });
+
+  const markRead = useMutation({
+    mutationFn: (body: { ids: string[] } | { all: true }) =>
+      api<{ updated: number }>("/me/notifications/mark-read/", { method: "POST", body }),
+    // The panel updates at once; the server catches up behind it.
+    onMutate: async (body) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<ApiNotificationPage>(key);
+      if (previous) {
+        const ids = "ids" in body ? new Set(body.ids) : null;
+        const unread = previous.results.filter((item) => !item.read && (!ids || ids.has(item.id)));
+        queryClient.setQueryData<ApiNotificationPage>(key, {
+          ...previous,
+          results: previous.results.map((item) =>
+            !ids || ids.has(item.id) ? { ...item, read: true } : item,
+          ),
+          unread_count: Math.max(0, previous.unread_count - unread.length),
+        });
+      }
+      return { previous };
+    },
+    onError: (_error, _body, context) => queryClient.setQueryData(key, context?.previous),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+
+  const value = useMemo<NotificationsContextValue>(() => {
+    const data: NotificationFeed = feed.data ?? { notifications: [], unreadCount: 0 };
+    return {
+      notifications: data.notifications.map((item) => ({
+        id: item.id,
+        title: item.title,
+        body: item.body,
+        icon: notificationIcon(item),
+        to: item.route ?? FALLBACK_ROUTE,
+        at: item.at,
+        read: item.read,
+      })),
+      unreadCount: data.unreadCount,
       panelOpen,
       setPanelOpen,
-      notify: (notification) => {
-        const entry: AppNotification = {
-          ...notification,
-          id: newId(),
-          at: new Date().toISOString(),
-          read: false,
-        };
-        setNotifications((current) => [entry, ...current].slice(0, 50));
-      },
-      markRead: (id) => {
-        setNotifications((current) =>
-          current.map((item) => (item.id === id ? { ...item, read: true } : item)),
-        );
-      },
-      markAllRead: () => {
-        setNotifications((current) => current.map((item) => ({ ...item, read: true })));
-      },
-    }),
-    [notifications, setNotifications, panelOpen],
-  );
+      markRead: (id) => markRead.mutate({ ids: [id] }),
+      markAllRead: () => markRead.mutate({ all: true }),
+    };
+    // `markRead.mutate` is stable; the mutation object itself is not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [feed.data, panelOpen, markRead.mutate]);
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }

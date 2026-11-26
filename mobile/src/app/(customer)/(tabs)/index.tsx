@@ -7,6 +7,7 @@ import { DealCard } from "~/components/DealCard";
 import { EmptyState } from "~/components/EmptyState";
 import { FilterChip } from "~/components/FilterChip";
 import { LocationBar } from "~/components/LocationBar";
+import { NotificationBell } from "~/components/NotificationBell";
 import { QueryError } from "~/components/QueryError";
 import { Screen } from "~/components/Screen";
 import { SectionHeader } from "~/components/SectionHeader";
@@ -33,7 +34,10 @@ export default function Home() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={reload}>
-      <LocationBar />
+      <View style={styles.topRow}>
+        <LocationBar />
+        <NotificationBell />
+      </View>
 
       <Pressable
         onPress={() => router.push("/search")}
@@ -99,6 +103,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   // Let the chip and card rows run to the screen edges while the rest of the page keeps its gutter.
   chipsScroll: { marginHorizontal: -space[4] },
   chips: { gap: space[2], paddingHorizontal: space[4] },

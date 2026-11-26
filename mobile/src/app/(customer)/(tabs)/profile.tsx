@@ -48,6 +48,8 @@ export default function Profile() {
           title="Notifications"
           description="Order updates and offers"
           left={(props) => <List.Icon {...props} icon="bell-outline" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => router.push("/notifications")}
         />
       </View>
 

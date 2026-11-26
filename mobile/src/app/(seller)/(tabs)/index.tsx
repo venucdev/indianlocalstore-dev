@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { Button, Icon, Switch, Text, TouchableRipple, useTheme } from "react-native-paper";
 
 import { EmptyState } from "~/components/EmptyState";
+import { NotificationBell } from "~/components/NotificationBell";
 import { QueryError } from "~/components/QueryError";
 import { Screen } from "~/components/Screen";
 import { SectionHeader } from "~/components/SectionHeader";
@@ -23,6 +24,13 @@ export default function Dashboard() {
 
   return (
     <Screen refreshing={shop.isRefetching} onRefresh={() => void shop.refetch()}>
+      <View style={styles.topRow}>
+        <Text variant="headlineSmall" style={styles.bold}>
+          Dashboard
+        </Text>
+        <NotificationBell />
+      </View>
+
       {shop.isError ? <QueryError what="your shop" onRetry={() => void shop.refetch()} /> : null}
 
       {shop.data === null ? (
@@ -250,6 +258,7 @@ function SwitchRow({
 }
 
 const styles = StyleSheet.create({
+  topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   banner: { gap: space[1], padding: space[5], borderRadius: radius.extraLarge },
   pill: { flexDirection: "row", alignItems: "center", gap: space[1], marginBottom: space[1] },
   bold: { fontWeight: "700" },
