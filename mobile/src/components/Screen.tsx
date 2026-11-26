@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
@@ -19,10 +20,20 @@ interface ScreenProps {
   scroll?: boolean;
   /** Turn off under a header that already clears the top edge. */
   topInset?: boolean;
+  /** Give `onRefresh` to let the shopper pull down to reload. */
+  refreshing?: boolean;
+  onRefresh?: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
-export function Screen({ children, scroll = true, topInset = true, style }: ScreenProps) {
+export function Screen({
+  children,
+  scroll = true,
+  topInset = true,
+  refreshing = false,
+  onRefresh,
+  style,
+}: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const padding = {
@@ -35,6 +46,9 @@ export function Screen({ children, scroll = true, topInset = true, style }: Scre
       contentContainerStyle={[styles.content, padding, style]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
+      refreshControl={
+        onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined
+      }
     >
       {children}
     </ScrollView>

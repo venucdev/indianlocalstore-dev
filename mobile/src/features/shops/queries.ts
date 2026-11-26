@@ -1,0 +1,57 @@
+import {
+  dealToListing,
+  queryString,
+  toShopSummary,
+  type ApiDeal,
+  type ApiShopSummary,
+  type Category,
+} from "@ils/shared";
+import { useQuery } from "@tanstack/react-query";
+
+import { useLocation } from "~/features/location/location-context";
+import { api } from "~/lib/api-client";
+
+// The server caches these lists for a minute, so asking more often gains nothing.
+const FRESH_FOR_MS = 60_000;
+
+const publicGet = <T>(path: string) => api<T>(path, { auth: false });
+
+const summarise = (shops: ApiShopSummary[]) => shops.map(toShopSummary);
+
+/** Approved shops around the chosen area, taking orders first and then closest. */
+export function useNearbyShops(radiusKm: number, category?: string) {
+  const { place } = useLocation();
+  return useQuery({
+    queryKey: ["shops", "nearby", place.lat, place.lng, radiusKm, category ?? null],
+    queryFn: () =>
+      publicGet<ApiShopSummary[]>(
+        `/shops/nearby/?${queryString({ lat: place.lat, lng: place.lng, radius_km: radiusKm, category })}`,
+      ),
+    staleTime: FRESH_FOR_MS,
+    select: summarise,
+  });
+}
+
+/** The biggest discounts in stock at shops around the chosen area. */
+export function useDeals(radiusKm: number) {
+  const { place } = useLocation();
+  return useQuery({
+    queryKey: ["deals", place.lat, place.lng, radiusKm],
+    queryFn: () =>
+      publicGet<ApiDeal[]>(
+        `/deals/nearby/?${queryString({ lat: place.lat, lng: place.lng, radius_km: radiusKm })}`,
+      ),
+    staleTime: FRESH_FOR_MS,
+    select: (deals) => deals.map(dealToListing),
+  });
+}
+
+// The category tree barely changes, so it is fetched once per run of the app.
+export function useCategories() {
+  return useQuery({
+    queryKey: ["categories"],
+    queryFn: () => publicGet<Category[]>("/categories/"),
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
+}
