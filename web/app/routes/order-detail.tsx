@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router";
 
-import { formatINR } from "@ils/shared";
+import { formatINR, orderStatusHint, paymentLabel, type Order } from "@ils/shared";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -11,7 +11,6 @@ import { PageHeader } from "~/components/ui/PageHeader";
 import { ApiError } from "~/lib/api-client";
 import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
 import { OrderTimeline } from "~/features/orders/OrderTimeline";
-import type { Order } from "~/features/orders/orders";
 import { useCancelOrder, useOrder } from "~/features/orders/queries";
 
 export default function OrderDetail() {
@@ -61,7 +60,7 @@ function OrderView({ order }: { order: Order }) {
       <section className="order-status">
         <OrderStatusChip status={order.status} />
         <p className="order-status__hint">
-          {statusHint(order)}
+          {orderStatusHint(order)}
           {order.reason && ` “${order.reason}”`}
         </p>
       </section>
@@ -110,11 +109,7 @@ function OrderView({ order }: { order: Order }) {
         <ul className="detail-list" role="list">
           <li>
             <Icon name="payments" />
-            {order.paymentMethod === "online"
-              ? "Paid online"
-              : order.fulfillment === "pickup"
-                ? "Pay at the shop"
-                : "Cash on delivery"}
+            {paymentLabel(order)}
           </li>
           <li>
             <Icon name={order.fulfillment === "delivery" ? "two_wheeler" : "shopping_bag"} />
@@ -166,27 +161,4 @@ function OrderView({ order }: { order: Order }) {
         ))}
     </div>
   );
-}
-
-function statusHint(order: Order): string {
-  switch (order.status) {
-    case "pending":
-      return "Waiting for the shop to accept your order.";
-    case "accepted":
-      return "The shop has accepted your order.";
-    case "preparing":
-      return "Your order is being packed.";
-    case "out_for_delivery":
-      return "Your order is on its way.";
-    case "ready_for_pickup":
-      return "Ready. Please collect it from the shop.";
-    case "delivered":
-      return order.fulfillment === "delivery" ? "Delivered. Enjoy!" : "Picked up. Enjoy!";
-    case "cancelled":
-      return "This order was cancelled.";
-    case "rejected":
-      return "The shop couldn't take this order.";
-    case "payment_pending":
-      return "Complete the payment to place your order.";
-  }
 }

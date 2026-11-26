@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "react-router";
 import { Icon } from "~/components/ui/Icon";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { useAuth } from "~/features/auth/auth-context";
-import { toLocalPhone } from "~/features/account/addresses/format";
+import { toLocalPhone } from "@ils/shared";
 import { ShopForm } from "~/features/seller/ShopForm";
 import { useMyShop } from "~/features/seller/queries";
 
@@ -17,7 +17,7 @@ export default function SellerSetup() {
 
   return (
     <div className="page page--narrow">
-      <title>Open your shop · IndianLocalStore</title>
+      <title>Open your shop Â· IndianLocalStore</title>
 
       <section className="setup-hero">
         <span className="setup-hero__art">

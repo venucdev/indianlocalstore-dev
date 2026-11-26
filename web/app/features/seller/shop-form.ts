@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { toApiPhone, toLocalPhone } from "~/features/account/addresses/format";
+import { toApiPhone, toLocalPhone } from "@ils/shared";
 import type { OpeningHours } from "@ils/shared";
 import type { SellerShop, ShopInput } from "./types";
 

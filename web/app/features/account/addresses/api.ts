@@ -1,5 +1,5 @@
 import { api } from "~/lib/api-client";
-import type { Address, AddressInput } from "./types";
+import type { Address, AddressInput } from "@ils/shared";
 
 export const listAddresses = () => api<Address[]>("/me/addresses/");
 

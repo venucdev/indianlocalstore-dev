@@ -1,7 +1,7 @@
 import type { OrderStatus } from "@ils/shared";
 
 import type { Page } from "@ils/shared";
-import { toOrder, type ApiOrder, type Order } from "~/features/orders/orders";
+import { toOrder, type ApiOrder, type Order } from "@ils/shared";
 import { queryString } from "@ils/shared";
 import { api } from "~/lib/api-client";
 

@@ -1,17 +1,14 @@
-import { TERMINAL_STATUSES } from "@ils/shared";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-
-import { useAuth } from "~/features/auth/auth-context";
 import {
-  cancelOrder,
-  getOrder,
-  listOrders,
-  placeOrder,
+  TERMINAL_STATUSES,
   toOrder,
   type ApiOrder,
   type CheckoutInput,
   type OrderScope,
-} from "./orders";
+} from "@ils/shared";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { useAuth } from "~/features/auth/auth-context";
+import { cancelOrder, getOrder, listOrders, placeOrder } from "./orders";
 
 // The user id is part of every key, so one person's orders are never served to another.
 export const orderKeys = {

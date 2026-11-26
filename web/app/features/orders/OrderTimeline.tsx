@@ -1,57 +1,15 @@
 import clsx from "clsx";
 
-import { formatDateTime, ORDER_STATUS_DISPLAY, type OrderStatus } from "@ils/shared";
+import { buildOrderSteps, formatDateTime, ORDER_STATUS_DISPLAY, type Order } from "@ils/shared";
 
 import { Icon } from "~/components/ui/Icon";
-import type { Order } from "./orders";
-
-const DELIVERY_STEPS: OrderStatus[] = [
-  "pending",
-  "accepted",
-  "preparing",
-  "out_for_delivery",
-  "delivered",
-];
-const PICKUP_STEPS: OrderStatus[] = [
-  "pending",
-  "accepted",
-  "preparing",
-  "ready_for_pickup",
-  "delivered",
-];
-
-interface Step {
-  status: OrderStatus;
-  at?: string;
-  state: "done" | "current" | "upcoming";
-}
-
-function buildSteps(order: Pick<Order, "status" | "fulfillment" | "timeline">): Step[] {
-  const reached = new Map(order.timeline.map((event) => [event.status, event.at]));
-  const failed = order.status === "cancelled" || order.status === "rejected";
-
-  if (failed) {
-    return order.timeline.map((event, index) => ({
-      status: event.status,
-      at: event.at,
-      state: index === order.timeline.length - 1 ? "current" : "done",
-    }));
-  }
-
-  const plan = order.fulfillment === "delivery" ? DELIVERY_STEPS : PICKUP_STEPS;
-  return plan.map((status) => ({
-    status,
-    at: reached.get(status),
-    state: status === order.status ? "current" : reached.has(status) ? "done" : "upcoming",
-  }));
-}
 
 export function OrderTimeline({
   order,
 }: {
   order: Pick<Order, "status" | "fulfillment" | "timeline">;
 }) {
-  const steps = buildSteps(order);
+  const steps = buildOrderSteps(order);
   return (
     <ol className="timeline" role="list">
       {steps.map((step) => (

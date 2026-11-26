@@ -8,7 +8,7 @@ import {
   makeDefaultAddress,
   updateAddress,
 } from "./api";
-import type { Address, AddressInput } from "./types";
+import type { Address, AddressInput } from "@ils/shared";
 
 // The signed-in user's id is part of the key, so one person's addresses are never served to another.
 const addressKeys = {

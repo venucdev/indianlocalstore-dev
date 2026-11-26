@@ -1,7 +1,14 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 
-import { formatINR } from "@ils/shared";
+import {
+  checkDeliveryAddress,
+  describeCheckoutProblems,
+  formatAddress,
+  formatINR,
+  type Fulfillment,
+  type PaymentMethod,
+} from "@ils/shared";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -11,13 +18,10 @@ import { OptionCard } from "~/components/ui/OptionCard";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { SegmentedButton } from "~/components/ui/SegmentedButton";
 import { TextAreaField } from "~/components/ui/TextField";
-import { checkDeliveryAddress } from "~/features/account/addresses/delivery";
-import { formatAddress } from "~/features/account/addresses/format";
 import { useAddresses } from "~/features/account/addresses/queries";
 import { useCart, type CartGroup } from "~/features/cart/cart-context";
 import { useNotifications } from "~/features/notifications/notifications-context";
 import { orderNotification } from "~/features/orders/order-notifications";
-import type { Fulfillment, PaymentMethod } from "~/features/orders/orders";
 import { usePlaceOrder } from "~/features/orders/queries";
 import { useShop } from "~/features/shops/queries";
 import type { ShopView } from "@ils/shared";
@@ -356,14 +360,7 @@ function describeCheckoutFailure(error: unknown, group: CartGroup): string {
         problem: string;
         available?: number;
       }[]) ?? [];
-    const lines = problems.map((problem) => {
-      const line = group.lines.find((item) => item.variantId === problem.variant_id);
-      const name = line ? `${line.productName} (${line.variantName})` : "An item";
-      return problem.problem === "out_of_stock"
-        ? `${name}: only ${problem.available ?? 0} left`
-        : `${name} is no longer available`;
-    });
-    return `Some items changed: ${lines.join("; ")}. Update your cart and try again.`;
+    return describeCheckoutProblems(problems, group.lines);
   }
   return error.message;
 }

@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 // Typo-catching only. The server checks the same things again, including the coordinates.
-
 export const addressSchema = z.object({
   label: z.enum(["home", "work", "other"]),
   recipient_name: z.string().trim().min(2, "Enter the name of the person receiving the order."),

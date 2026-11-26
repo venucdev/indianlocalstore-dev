@@ -8,12 +8,17 @@ import { SegmentedButton } from "~/components/ui/SegmentedButton";
 import { TextField } from "~/components/ui/TextField";
 import { showServerError } from "~/features/auth/form-errors";
 import { lookupPincode } from "~/features/location/api";
-import { cityFromDistrict, cleanOfficeName } from "@ils/shared";
+import {
+  cityFromDistrict,
+  cleanOfficeName,
+  toApiPhone,
+  toLocalPhone,
+  addressSchema,
+  type Address,
+  type AddressValues,
+} from "@ils/shared";
 import { GeolocationError, getPosition } from "~/lib/geolocation";
-import { toApiPhone, toLocalPhone } from "./format";
 import { useSaveAddress } from "./queries";
-import { addressSchema, type AddressValues } from "./schema";
-import type { Address } from "./types";
 
 const SERVER_FIELDS = [
   "label",
@@ -179,7 +184,7 @@ export function AddressForm({ address, defaultName, onSaved }: AddressFormProps)
       />
       <TextField
         label="Landmark (optional)"
-        supportingText="Helps the rider find you, for example “Opposite the temple”."
+        supportingText="Helps the rider find you, for example â€œOpposite the templeâ€."
         error={errors.landmark?.message}
         {...register("landmark")}
       />

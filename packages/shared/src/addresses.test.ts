@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { checkDeliveryAddress } from "./delivery";
-import { formatAddress, hasCoordinates, toApiPhone, toLocalPhone } from "./format";
-import type { Address } from "./types";
-
-import type { ShopView } from "@ils/shared";
+import {
+  checkDeliveryAddress,
+  formatAddress,
+  hasCoordinates,
+  toApiPhone,
+  toLocalPhone,
+  type Address,
+} from "./addresses";
+import type { ShopView } from "./shop";
 
 const address: Address = {
   id: "a1",

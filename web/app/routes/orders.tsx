@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { formatDateTime, formatINR } from "@ils/shared";
+import { formatDateTime, formatINR, type Order, type OrderScope } from "@ils/shared";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -9,7 +9,6 @@ import { Icon } from "~/components/ui/Icon";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { SegmentedButton } from "~/components/ui/SegmentedButton";
 import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
-import type { Order, OrderScope } from "~/features/orders/orders";
 import { useOrders } from "~/features/orders/queries";
 
 export default function Orders() {

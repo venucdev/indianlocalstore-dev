@@ -13,18 +13,16 @@ import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "~/features/auth/auth-context";
 import { ApiError } from "~/lib/api-client";
 import {
-  addToCart,
-  clearShopFromCart,
   findLine,
-  getCart,
-  setLineQuantity,
   toCart,
   type ApiCart,
   type Cart,
   type CartGroup,
-} from "./cart";
+  type CartLine,
+} from "@ils/shared";
+import { addToCart, clearShopFromCart, getCart, setLineQuantity } from "./cart";
 
-export type { CartGroup, CartLine } from "./cart";
+export type { CartGroup, CartLine };
 
 interface CartContextValue {
   groups: CartGroup[];

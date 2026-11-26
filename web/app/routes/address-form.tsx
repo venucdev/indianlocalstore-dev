@@ -5,7 +5,7 @@ import { EmptyState } from "~/components/ui/EmptyState";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { AddressForm } from "~/features/account/addresses/AddressForm";
-import type { Address } from "~/features/account/addresses/types";
+import type { Address } from "@ils/shared";
 import { useAddresses } from "~/features/account/addresses/queries";
 import { useAuth } from "~/features/auth/auth-context";
 import { safeNext } from "~/features/auth/form-errors";

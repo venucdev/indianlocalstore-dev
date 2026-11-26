@@ -5,13 +5,12 @@ import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
-import { formatAddress, hasCoordinates } from "~/features/account/addresses/format";
 import {
   useAddresses,
   useDeleteAddress,
   useMakeDefaultAddress,
 } from "~/features/account/addresses/queries";
-import type { Address } from "~/features/account/addresses/types";
+import { formatAddress, hasCoordinates, type Address } from "@ils/shared";
 import { ApiError } from "~/lib/api-client";
 
 const LABEL_ICONS = { home: "home", work: "work", other: "location_on" } as const;
