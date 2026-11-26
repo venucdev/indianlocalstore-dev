@@ -76,7 +76,8 @@ export default function Home() {
             style={styles.dealsScroll}
           >
             {deals.data.map((listing) => (
-              <DealCard key={listing.productId} listing={listing} />
+              // A product can be on sale in more than one size, so the size is part of the key.
+              <DealCard key={`${listing.productId}-${listing.variant.id}`} listing={listing} />
             ))}
           </ScrollView>
         </View>
