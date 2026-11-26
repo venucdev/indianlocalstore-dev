@@ -14,6 +14,10 @@ export function AppTabBar({ state, descriptors, insets, navigateToTab }: BottomT
       getLabelText={({ route }) =>
         descriptors[route.key].options.title ?? descriptors[route.key].route.name
       }
+      getBadge={({ route }) => {
+        const badge = descriptors[route.key].options.tabBarBadge;
+        return typeof badge === "number" ? badge : undefined;
+      }}
     />
   );
 }

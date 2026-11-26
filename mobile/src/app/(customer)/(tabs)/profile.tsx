@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button, List, Text, useTheme } from "react-native-paper";
@@ -9,6 +10,7 @@ import { radius, space } from "~/theme/spacing";
 
 export default function Profile() {
   const { user, logout } = useAuth();
+  const router = useRouter();
   const theme = useTheme();
   const [signingOut, setSigningOut] = useState(false);
 
@@ -30,13 +32,17 @@ export default function Profile() {
       <View style={[styles.group, { backgroundColor: theme.colors.elevation.level1 }]}>
         <List.Item
           title="Your orders"
-          description="Track and reorder"
+          description="Track your orders"
           left={(props) => <List.Icon {...props} icon="receipt-text-outline" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => router.push("/orders")}
         />
         <List.Item
           title="Saved addresses"
           description="Where we deliver"
           left={(props) => <List.Icon {...props} icon="home-map-marker" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => router.push("/addresses")}
         />
         <List.Item
           title="Notifications"

@@ -2,7 +2,9 @@ import {
   dealToListing,
   queryString,
   toShopSummary,
+  toShopView,
   type ApiDeal,
+  type ApiShopDetail,
   type ApiShopSummary,
   type Category,
 } from "@ils/shared";
@@ -43,6 +45,20 @@ export function useDeals(radiusKm: number) {
       ),
     staleTime: FRESH_FOR_MS,
     select: (deals) => deals.map(dealToListing),
+  });
+}
+
+export function useShop(slug: string | undefined) {
+  const { place } = useLocation();
+  return useQuery({
+    queryKey: ["shops", "detail", slug, place.lat, place.lng],
+    queryFn: () =>
+      publicGet<ApiShopDetail>(
+        `/shops/${encodeURIComponent(slug as string)}/?${queryString({ lat: place.lat, lng: place.lng })}`,
+      ),
+    enabled: Boolean(slug),
+    staleTime: FRESH_FOR_MS,
+    select: (shop) => toShopView(shop),
   });
 }
 

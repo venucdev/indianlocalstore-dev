@@ -3,6 +3,7 @@ import type { ColorValue } from "react-native";
 import { Icon } from "react-native-paper";
 
 import { AppTabBar } from "~/components/AppTabBar";
+import { useCart } from "~/features/cart/cart-context";
 
 const icon =
   (focusedName: string, name: string) =>
@@ -12,6 +13,8 @@ const icon =
   );
 
 export default function CustomerTabs() {
+  const { itemCount } = useCart();
+
   return (
     <Tabs tabBar={(props) => <AppTabBar {...props} />} screenOptions={{ headerShown: false }}>
       <Tabs.Screen
@@ -31,7 +34,11 @@ export default function CustomerTabs() {
       />
       <Tabs.Screen
         name="cart"
-        options={{ title: "Cart", tabBarIcon: icon("cart", "cart-outline") }}
+        options={{
+          title: "Cart",
+          tabBarIcon: icon("cart", "cart-outline"),
+          tabBarBadge: itemCount > 0 ? itemCount : undefined,
+        }}
       />
       <Tabs.Screen
         name="profile"

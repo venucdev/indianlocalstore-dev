@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { ActivityIndicator } from "react-native-paper";
+import { useRouter } from "expo-router";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Searchbar } from "react-native-paper";
 
 import { DealCard } from "~/components/DealCard";
 import { EmptyState } from "~/components/EmptyState";
@@ -17,6 +18,7 @@ const RADIUS_KM = 5;
 const SHOPS_ON_HOME = 10;
 
 export default function Home() {
+  const router = useRouter();
   const [category, setCategory] = useState<string | undefined>();
 
   const categories = useCategories();
@@ -32,6 +34,16 @@ export default function Home() {
   return (
     <Screen refreshing={refreshing} onRefresh={reload}>
       <LocationBar />
+
+      <Pressable
+        onPress={() => router.push("/search")}
+        accessibilityRole="search"
+        accessibilityLabel="Search products and shops"
+      >
+        <View pointerEvents="none">
+          <Searchbar placeholder="Search atta, milk, medicines…" value="" editable={false} />
+        </View>
+      </Pressable>
 
       <ScrollView
         horizontal
