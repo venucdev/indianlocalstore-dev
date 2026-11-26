@@ -31,6 +31,27 @@ npm test
 npm run build --workspace web
 ```
 
+## Demo data
+
+With the backend set up, this fills the database with six shops around Koramangala (about 150
+products, some on sale and a few running low), two shoppers and a shop owner for each shop:
+
+```powershell
+cd backend
+python manage.py seed_demo
+```
+
+It only runs when `DEBUG` is on, and it is safe to run again: nothing that exists is changed. New
+accounts get a random password, printed once when they are created and never saved anywhere else.
+Note them down, or delete the account and run the command again to get a new one.
+
+| Account                          | Role       |
+| -------------------------------- | ---------- |
+| `demo-admin@example.com`         | admin      |
+| `demo-customer-1@example.com`    | shopper    |
+| `demo-customer-2@example.com`    | shopper    |
+| `demo-seller-1@example.com` to 6 | shop owner |
+
 ## Build scripts
 
 Each script has a `.sh` (macOS, Linux, Git Bash) and a `.bat` (Windows) version in `scripts/`. They
