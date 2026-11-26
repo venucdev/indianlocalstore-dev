@@ -53,7 +53,6 @@ def change_stock(
         actor=actor,
         note=note,
     )
-    # TODO(T-4.4): tell the seller when stock drops to or below the low-stock threshold.
     return variant
 
 

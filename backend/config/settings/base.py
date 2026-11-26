@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.products",
     "apps.shops",
     "apps.orders",
+    "apps.notifications",
 ]
 
 MIDDLEWARE = [
@@ -151,3 +152,8 @@ PLATFORM_COMMISSION_PERCENT = Decimal(env("PLATFORM_COMMISSION_PERCENT", default
 # Headers our own clients add, beyond the browser defaults. Native apps ignore CORS, but the app's
 # browser build (used for development) and any future web client on another origin need these.
 CORS_ALLOW_HEADERS = (*default_headers, "x-client", "idempotency-key")
+
+# Push messages go through Expo. They are only sent when this is on, which by default means once an
+# access token is set, so local work and tests never call out.
+EXPO_ACCESS_TOKEN = env("EXPO_ACCESS_TOKEN", default="")
+EXPO_PUSH_ENABLED = env.bool("EXPO_PUSH_ENABLED", default=bool(EXPO_ACCESS_TOKEN))

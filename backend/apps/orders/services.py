@@ -7,6 +7,9 @@ from django.utils import timezone
 
 from apps.core.exceptions import DomainError
 from apps.core.geo import haversine_km
+from apps.notifications import messages
+from apps.notifications import services as notifications
+from apps.notifications.models import Notification
 from apps.products.models import InventoryLog, ProductVariant
 from apps.products.services import change_stock
 from apps.shops.models import Shop
@@ -358,6 +361,7 @@ def _place_order(
             quantity=item.quantity,
             line_total=variant.effective_price * item.quantity,
         )
+        had_stock, was_low = variant.stock_quantity > 0, variant.is_low_stock
         change_stock(
             variant=variant,
             change=-item.quantity,
@@ -365,10 +369,15 @@ def _place_order(
             actor=customer,
             order_id=order.id,
         )
+        # Once when a size drops to its low-stock mark, and again when it runs out.
+        crossed = variant.is_low_stock and not was_low
+        ran_out = had_stock and variant.stock_quantity == 0
+        if crossed or ran_out:
+            _tell_shop_stock_is_low(shop, variant)
 
     CartItem.objects.filter(pk__in=[item.pk for item in items]).delete()
 
-    # TODO(T-4.4): tell the seller about the new order once notifications exist.
+    _tell_shop_about_new_order(order)
     if shop.auto_accept_orders:
         transition_order(order, Status.ACCEPTED, actor=Actor.SYSTEM)
         order.refresh_from_db()
@@ -376,6 +385,60 @@ def _place_order(
 
 
 # --- Moving an order along ---------------------------------------------------------------------
+
+
+# --- Telling people ----------------------------------------------------------------------------
+
+
+def _order_data(order: Order, *, for_shop: bool) -> dict:
+    route = f"/seller/orders/{order.id}" if for_shop else f"/orders/{order.id}"
+    return {"order_id": str(order.id), "status": order.status, "route": route}
+
+
+def _tell_shop_about_new_order(order: Order) -> None:
+    title, body = messages.new_order_for_seller(order)
+    notifications.notify_on_commit(
+        user=order.shop.owner,
+        kind=Notification.Kind.ORDER_PLACED,
+        title=title,
+        body=body,
+        data=_order_data(order, for_shop=True),
+    )
+
+
+def _tell_shop_stock_is_low(shop: Shop, variant: ProductVariant) -> None:
+    title, body = messages.low_stock_for_seller(variant)
+    notifications.notify_on_commit(
+        user=shop.owner,
+        kind=Notification.Kind.LOW_STOCK,
+        title=title,
+        body=body,
+        data={"variant_id": str(variant.id), "route": "/seller/products?low=1"},
+    )
+
+
+def _tell_people_about(order: Order, actor: Actor) -> None:
+    if actor == Actor.CUSTOMER:
+        # The customer did this themselves; it is the shop that needs to know.
+        title, body = messages.order_cancelled_for_seller(order)
+        notifications.notify_on_commit(
+            user=order.shop.owner,
+            kind=Notification.Kind.ORDER_STATUS,
+            title=title,
+            body=body,
+            data=_order_data(order, for_shop=True),
+        )
+        return
+
+    update = messages.order_update_for_customer(order)
+    if update:
+        notifications.notify_on_commit(
+            user=order.customer,
+            kind=Notification.Kind.ORDER_STATUS,
+            title=update[0],
+            body=update[1],
+            data=_order_data(order, for_shop=False),
+        )
 
 
 def _record_event(
@@ -460,7 +523,7 @@ def transition_order(
         _record_event(
             locked, from_status=current, to_status=target, actor=actor_user, note=reason[:300]
         )
-        # TODO(T-4.4): notify the customer (and the seller when the customer cancels).
+        _tell_people_about(locked, actor)
         return locked
 
 
