@@ -2,10 +2,18 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 
 // Brand colour the palette is built from; keep it in step with packages/shared/tokens.
 const SEED = "#0F7B5F";
-// A demo build (scripts/builddemoandroid, builddemoios) installs beside the real app, with its own
-// name and id, opens on a choice of demo accounts, and may talk to a plain-http demo server.
-const DEMO = process.env.EXPO_PUBLIC_DEMO === "1";
-const PACKAGE = DEMO ? "in.indianlocalstore.demo" : "in.indianlocalstore.app";
+// Two kinds of demo build install beside the real app, each with its own name and app id, and open
+// on a choice of demo accounts:
+//  - "ILS Demo" (scripts/builddemoandroid, builddemoios) talks to a demo server over plain http.
+//  - "ILS Offline Demo" (scripts/buildofflinedemoandroid, buildofflinedemoios) has the server
+//    built in and needs no network at all.
+const OFFLINE = process.env.EXPO_PUBLIC_DEMO_OFFLINE === "1";
+const DEMO = process.env.EXPO_PUBLIC_DEMO === "1" && !OFFLINE;
+const PACKAGE = OFFLINE
+  ? "in.indianlocalstore.demo.offline"
+  : DEMO
+    ? "in.indianlocalstore.demo"
+    : "in.indianlocalstore.app";
 // Android blocks plain http by default; a demo build talks to a server on a PC.
 const CLEARTEXT_HTTP: [string, object] = [
   "expo-build-properties",
@@ -14,7 +22,7 @@ const CLEARTEXT_HTTP: [string, object] = [
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: DEMO ? "ILS Demo" : "IndianLocalStore",
+  name: OFFLINE ? "ILS Offline Demo" : DEMO ? "ILS Demo" : "IndianLocalStore",
   slug: "indianlocalstore",
   version: "0.1.0",
   orientation: "portrait",
@@ -25,7 +33,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportsTablet: true,
     bundleIdentifier: PACKAGE,
     // iOS refuses plain http unless told otherwise. Only a demo build, pointed at a PC, needs it.
-    ...(DEMO && { infoPlist: { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } } }),
+    ...(DEMO && {
+      infoPlist: { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } },
+    }),
   },
   android: {
     package: PACKAGE,

@@ -10,7 +10,6 @@ import {
 } from "react";
 
 import {
-  demoRequest,
   fetchMe,
   loginRequest,
   logoutRequest,
@@ -24,6 +23,7 @@ import {
   setAccessToken,
   type RefreshResult,
 } from "./api-client";
+import { demoKit } from "./demo";
 import { clearRefreshToken, readRefreshToken, saveRefreshToken } from "./token-store";
 
 export type AuthStatus = "loading" | "authenticated" | "anonymous";
@@ -105,7 +105,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       user,
       login: async (email, password) => signIn(await loginRequest(email, password)),
-      loginDemo: async (role) => signIn(await demoRequest(role)),
+      loginDemo: async (role) => {
+        if (!demoKit) throw new Error("This is not a demo build.");
+        await signIn(await demoKit.demoRequest(role));
+      },
       register: async (input) => {
         await registerRequest(input);
       },

@@ -88,6 +88,49 @@ through `EXPO_PUBLIC_DEMO=1`, which also allows plain-http addresses so a PC on 
 Limits: phones must be on the same Wi-Fi as the computer running the demo server (unless you host
 it publicly), and paying online is not in the mobile app yet, so demo orders use cash.
 
+## Offline demo app (no server at all)
+
+`scripts\buildofflinedemoandroid.bat` (and `buildofflinedemoios.bat`) build **ILS Offline Demo**: an app
+with the server built in. Once installed it needs no computer, no Wi-Fi and no internet. It opens on
+"I'm a shopper" and "I run a shop", and everything works with demo data: browsing, search, cart,
+checkout, orders and their progress, chat, wishlist, addresses; and for the shop owner, orders,
+products and stock, earnings, messages and photos. Changes are forgotten when the app is closed.
+
+How it works: the app's network calls go through one function. In an offline build that function is
+answered by code inside the app (`mobile/src/demo/`), which follows the same rules as the real server.
+Everything that only reads (shops, products, categories) comes from `mobile/src/demo/snapshot.json`,
+a copy of what the real API answered for the demo data. Everything that changes is worked out in the
+app. A few details:
+
+- Other shops answer orders by themselves, one step every few seconds, so a shopper alone can watch an
+  order go from "waiting" to "delivered". The demo shop owner's own shop waits for the owner.
+- Shops reply to chat messages with a short canned reply after about three seconds.
+- Paying online is off in the demo (the mobile app has no online payment yet); orders are cash.
+- Demo data is fixed around Koramangala, Bengaluru, so shop distances don't change if another area
+  is picked.
+
+Update the snapshot whenever the demo data or the API's response shapes change:
+
+```powershell
+cd backend
+.venv\Scripts\python manage.py seed_demo --always-open
+.venv\Scripts\python manage.py export_demo_snapshot ..\mobile\src\demo\snapshot.json
+```
+
+### The demo is not in the real app
+
+Demo code is loaded only through one build-time check (`mobile/src/lib/demo.ts` and
+`mobile/src/lib/http.ts`), so a normal build, the one that goes to the stores, contains none of it:
+not the chooser screen, not the built-in server, not the demo data. `npm run checkdemo --workspace mobile`
+proves it by building the app three ways and searching each build for demo-only text. It also runs in
+the GitHub checks, so a change that leaks demo code into a normal build fails there.
+
+| Build        | Script                        | Chooser | Built-in server |
+| ------------ | ----------------------------- | ------- | --------------- |
+| Real app     | `buildandroid` / `buildios`   | no      | no              |
+| ILS Demo     | `builddemoandroid` / `...ios` | yes     | no (uses PC)    |
+| Offline Demo | `buildofflinedemo...`         | yes     | yes             |
+
 ## Not mocked
 
 - **Expo push messages.** The backend only sends them when an Expo access token is set, so in a demo

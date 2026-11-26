@@ -1,4 +1,5 @@
 import { API_BASE } from "./config";
+import { appFetch } from "./http";
 import { clearRefreshToken, readRefreshToken, saveRefreshToken } from "./token-store";
 
 export class ApiError extends Error {
@@ -49,7 +50,7 @@ async function send(
   if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
   try {
-    return await fetch(`${API_BASE}${path}`, {
+    return await appFetch(`${API_BASE}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),

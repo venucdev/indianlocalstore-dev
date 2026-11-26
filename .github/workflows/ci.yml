@@ -56,3 +56,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build --workspace web
+      # Demo code (the chooser, the built-in demo server) must never be in a normal app build.
+      - name: Demo code stays out of normal builds
+        run: npm run checkdemo --workspace mobile

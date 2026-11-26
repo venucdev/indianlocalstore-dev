@@ -317,6 +317,8 @@ unread counts and notifications; code checks in GitHub (lint, format, types, all
 `scripts\startdemo.bat` to see online payment and photo upload working today (see its README). It
 does not replace the real test-mode check in section 4.
 
+**Offline demo app:** `scripts\buildofflinedemoandroid.bat` builds **ILS Offline Demo**, an app with the server built in that needs no computer, Wi-Fi or internet (see the mock-server README). The real app contains none of the demo code, and `npm run checkdemo --workspace mobile` proves it. Building it needs your `eas login` once.
+
 **Built (website):** pay online and "Pay now" on an unpaid order; customer and shop-owner chat; shop
 logo and banner upload; a Verification page for shop papers; a Settings page.
 

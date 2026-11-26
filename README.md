@@ -67,6 +67,11 @@ shops open around the clock). `scripts/builddemoandroid` (and `builddemoios`) bu
 password. It installs beside the real app and talks to the demo server over Wi-Fi, or to a public
 address you pass in. See [mock-server/README.md](mock-server/README.md#demo-app-on-phones).
 
+`scripts/buildofflinedemoandroid` (and `buildofflinedemoios`) build **ILS Offline Demo**, which has the
+server built in and needs no computer, Wi-Fi or internet. Demo code is never part of a normal build, and
+`npm run checkdemo --workspace mobile` checks that. See
+[mock-server/README.md](mock-server/README.md#offline-demo-app-no-server-at-all).
+
 ## Build scripts
 
 Each script has a `.sh` (macOS, Linux, Git Bash) and a `.bat` (Windows) version in `scripts/`. They

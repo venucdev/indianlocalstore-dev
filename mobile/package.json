@@ -53,6 +53,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "eslint .",
+    "checkdemo": "node ../scripts/lib/checkdemo.mjs",
     "typecheck": "tsc --noEmit",
     "test": "jest"
   },
