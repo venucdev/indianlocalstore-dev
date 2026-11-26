@@ -3,7 +3,7 @@ import contextlib
 from django.conf import settings
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import generics, status
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import AuthenticationFailed, NotFound
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,6 +11,8 @@ from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.core import demo_data
+from apps.core.exceptions import DomainError
 from apps.core.throttles import LoginRateThrottle, OtpSendRateThrottle
 
 from . import addresses, services
@@ -18,6 +20,7 @@ from .models import Address, User
 from .serializers import (
     AccessTokenSerializer,
     AddressSerializer,
+    DemoSignInSerializer,
     LoginSerializer,
     OtpSendSerializer,
     OtpVerifySerializer,
@@ -57,6 +60,12 @@ def _token_response(
     if not _is_mobile(request):
         _set_refresh_cookie(response, refresh)
     return response
+
+
+class DemoNotReady(DomainError):
+    code = "demo_not_ready"
+    status_code = 409
+    message = "The demo accounts don't exist yet. Run: python manage.py seed_demo"
 
 
 def _sign_in_response(request, user) -> Response:
@@ -124,6 +133,30 @@ class LoginView(PublicView):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = services.authenticate_user(**serializer.validated_data)
+        return _sign_in_response(request, user)
+
+
+class DemoSignInView(PublicView):
+    """Sign in as a ready-made demo shopper or shop owner, with no password.
+
+    Only for demo servers: it answers "not found" unless DEMO_MODE is switched on, so a normal
+    server never offers it. The accounts come from `manage.py seed_demo`.
+    """
+
+    throttle_classes = [LoginRateThrottle]
+
+    @extend_schema(
+        request=DemoSignInSerializer, responses={200: AccessTokenSerializer}, tags=["auth"]
+    )
+    def post(self, request):
+        if not settings.DEMO_MODE:
+            raise NotFound()
+        serializer = DemoSignInSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = demo_data.DEMO_ACCOUNTS[serializer.validated_data["role"]]
+        user = User.objects.filter(email=email, is_active=True).first()
+        if user is None:
+            raise DemoNotReady()
         return _sign_in_response(request, user)
 
 

@@ -24,10 +24,19 @@ from apps.users.models import Address, User
 
 CATEGORIES_FIXTURE = settings.BASE_DIR / "fixtures" / "categories.json"
 OPEN_HOURS = {day: {"open": "08:00", "close": "22:00"} for day in DAYS}
+# For demos that must work at any hour of the day.
+ALWAYS_OPEN_HOURS = {day: {"open": "00:00", "close": "23:59"} for day in DAYS}
 
 
 class Command(BaseCommand):
     help = "Create demo shops, products and accounts around Koramangala, Bengaluru."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--always-open",
+            action="store_true",
+            help="Open every demo shop around the clock, so a demo works at any time of day.",
+        )
 
     def handle(self, *args, **options):
         if not settings.DEBUG:
@@ -43,6 +52,13 @@ class Command(BaseCommand):
                 self._make_customer(email, name, phone, line1)
             for spec in demo_data.SHOPS:
                 self._make_shop(spec)
+
+        if options["always_open"]:
+            owners = [spec.owner_email for spec in demo_data.SHOPS]
+            Shop.objects.filter(owner__email__in=owners).update(
+                opening_hours=ALWAYS_OPEN_HOURS, is_open=True
+            )
+            self.stdout.write("Demo shops are open around the clock.")
 
         self._report()
 

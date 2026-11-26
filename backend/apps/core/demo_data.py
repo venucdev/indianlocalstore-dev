@@ -35,6 +35,12 @@ class DemoShop:
 
 
 ADMIN_EMAIL = "demo-admin@example.com"
+# The two accounts the demo app signs in as (see POST /auth/demo/).
+DEMO_ACCOUNTS = {
+    "customer": "demo-customer-1@example.com",
+    "seller": "demo-seller-1@example.com",
+}
+
 CUSTOMERS = [
     (
         "demo-customer-1@example.com",

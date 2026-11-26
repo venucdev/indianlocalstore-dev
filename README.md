@@ -59,6 +59,14 @@ photo uploads, refunds). `scripts/startdemo.bat` (or `.sh`) starts it together w
 the website, already connected to each other, so online payment and photo upload can be shown
 without any keys. See [mock-server/README.md](mock-server/README.md).
 
+## Demo app (no accounts needed)
+
+`scripts/demoserver` starts a demo server (the mock server plus the backend in demo mode, with demo
+shops open around the clock). `scripts/builddemoandroid` (and `builddemoios`) build an app called
+**ILS Demo** that opens on "I'm a shopper" and "I run a shop": one tap signs in, with no sign-up and no
+password. It installs beside the real app and talks to the demo server over Wi-Fi, or to a public
+address you pass in. See [mock-server/README.md](mock-server/README.md#demo-app-on-phones).
+
 ## Build scripts
 
 Each script has a `.sh` (macOS, Linux, Git Bash) and a `.bat` (Windows) version in `scripts/`. They

@@ -88,6 +88,10 @@ class PasswordResetSerializer(serializers.Serializer):
         return _check_password_strength(value, email=self.initial_data.get("email", ""))
 
 
+class DemoSignInSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=["customer", "seller"])
+
+
 class ProfileUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User

@@ -2,11 +2,19 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 
 // Brand colour the palette is built from; keep it in step with packages/shared/tokens.
 const SEED = "#0F7B5F";
-const PACKAGE = "in.indianlocalstore.app";
+// A demo build (scripts/builddemoandroid, builddemoios) installs beside the real app, with its own
+// name and id, opens on a choice of demo accounts, and may talk to a plain-http demo server.
+const DEMO = process.env.EXPO_PUBLIC_DEMO === "1";
+const PACKAGE = DEMO ? "in.indianlocalstore.demo" : "in.indianlocalstore.app";
+// Android blocks plain http by default; a demo build talks to a server on a PC.
+const CLEARTEXT_HTTP: [string, object] = [
+  "expo-build-properties",
+  { android: { usesCleartextTraffic: true } },
+];
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: "IndianLocalStore",
+  name: DEMO ? "ILS Demo" : "IndianLocalStore",
   slug: "indianlocalstore",
   version: "0.1.0",
   orientation: "portrait",
@@ -16,6 +24,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     supportsTablet: true,
     bundleIdentifier: PACKAGE,
+    // iOS refuses plain http unless told otherwise. Only a demo build, pointed at a PC, needs it.
+    ...(DEMO && { infoPlist: { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } } }),
   },
   android: {
     package: PACKAGE,
@@ -35,6 +45,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     "expo-router",
+    ...(DEMO ? [CLEARTEXT_HTTP] : []),
     [
       "expo-splash-screen",
       {

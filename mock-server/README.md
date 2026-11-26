@@ -65,6 +65,29 @@ All optional; they are read in `src/config.mjs`.
 
 `GET http://localhost:4010/` shows how many orders, payments, refunds and uploads it holds.
 
+## Demo app on phones
+
+For showing the apps to people who have no account and nothing installed but the demo app:
+
+1. **Start the demo server** on a computer: `scripts\demoserver.bat` (`scripts/demoserver.sh`). It
+   makes its own database (`backend/demo.sqlite3`), adds demo shops that are open around the clock,
+   starts this mock server, and runs the backend in demo mode on port 8000. Windows asks once whether
+   Node and Python may use the network; allow private networks.
+2. **Build the app**: `scripts\builddemoandroid.bat` (or `builddemoios.bat`). It needs Expo set up
+   once (`npx eas-cli login`, `npx eas-cli init` in `mobile`). The build service makes an app named
+   **ILS Demo** with its own app id, so it installs beside the real one. By default the app is
+   pointed at this computer's Wi-Fi address; pass a public address instead to demo from anywhere:
+   `scripts\builddemoandroid.bat https://my-demo.example.com/api/v1`.
+3. **Install it** from the link Expo gives (Android) and open it. The first screen offers
+   **I'm a shopper** and **I run a shop**. One tap signs in as the ready-made demo account.
+
+How it works: the backend's `DEMO_MODE` turns on `POST /auth/demo/`, which signs in as the first demo
+shopper or shop owner. A normal server answers "not found" there. The build is told it is a demo
+through `EXPO_PUBLIC_DEMO=1`, which also allows plain-http addresses so a PC on Wi-Fi can be reached.
+
+Limits: phones must be on the same Wi-Fi as the computer running the demo server (unless you host
+it publicly), and paying online is not in the mobile app yet, so demo orders use cash.
+
 ## Not mocked
 
 - **Expo push messages.** The backend only sends them when an Expo access token is set, so in a demo

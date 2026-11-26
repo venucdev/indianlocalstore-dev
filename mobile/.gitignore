@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Left behind only if a demo build is interrupted; scripts/lib/demoprofile.mjs restores it.
+eas.json.before-demo

@@ -7,6 +7,7 @@ urlpatterns = [
     path("auth/otp/send/", views.OtpSendView.as_view(), name="auth-otp-send"),
     path("auth/otp/verify/", views.OtpVerifyView.as_view(), name="auth-otp-verify"),
     path("auth/login/", views.LoginView.as_view(), name="auth-login"),
+    path("auth/demo/", views.DemoSignInView.as_view(), name="auth-demo"),
     path("auth/refresh/", views.RefreshView.as_view(), name="auth-refresh"),
     path("auth/logout/", views.LogoutView.as_view(), name="auth-logout"),
     path("auth/password/reset/", views.PasswordResetView.as_view(), name="auth-password-reset"),

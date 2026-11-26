@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import {
+  demoRequest,
   fetchMe,
   loginRequest,
   logoutRequest,
@@ -36,6 +37,8 @@ interface AuthContextValue {
   status: AuthStatus;
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
+  /** Demo builds only: sign in as the ready-made shopper or shop owner. */
+  loginDemo: (role: "customer" | "seller") => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   verifyEmail: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -102,6 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       user,
       login: async (email, password) => signIn(await loginRequest(email, password)),
+      loginDemo: async (role) => signIn(await demoRequest(role)),
       register: async (input) => {
         await registerRequest(input);
       },

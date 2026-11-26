@@ -6,6 +6,10 @@ type OtpPurpose = "verify_email" | "reset_password";
 export const loginRequest = (email: string, password: string) =>
   api<AuthResponse>("/auth/login/", { method: "POST", body: { email, password }, auth: false });
 
+/** Only a demo server answers this (see the backend's DEMO_MODE). */
+export const demoRequest = (role: "customer" | "seller") =>
+  api<AuthResponse>("/auth/demo/", { method: "POST", body: { role }, auth: false });
+
 export const registerRequest = (input: RegisterInput) =>
   api("/auth/register/", { method: "POST", body: input, auth: false });
 
