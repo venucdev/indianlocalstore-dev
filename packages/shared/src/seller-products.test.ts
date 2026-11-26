@@ -7,7 +7,7 @@ import {
   productDetailsSchema,
   toNewProductInput,
   type NewProductValues,
-} from "./product-form";
+} from "./seller-products";
 
 const valid: NewProductValues = {
   name: "Toor Dal",

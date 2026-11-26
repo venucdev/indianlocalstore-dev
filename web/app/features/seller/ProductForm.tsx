@@ -1,4 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  MAX_VARIANTS,
+  blankVariant,
+  categoryOptions,
+  newProductSchema,
+  productDetailsSchema,
+  toNewProductInput,
+  type NewProductValues,
+  type ProductDetailsValues,
+  type SellerProduct,
+} from "@ils/shared";
 import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 
@@ -10,17 +21,6 @@ import { showServerError } from "~/features/auth/form-errors";
 import { useCategories } from "~/features/catalog/categories";
 import { ApiError } from "~/lib/api-client";
 import { useCreateProduct, useUpdateProduct } from "./queries";
-import {
-  MAX_VARIANTS,
-  blankVariant,
-  categoryOptions,
-  newProductSchema,
-  productDetailsSchema,
-  toNewProductInput,
-  type NewProductValues,
-  type ProductDetailsValues,
-} from "./product-form";
-import type { SellerProduct } from "./types";
 
 const DETAIL_FIELDS = ["name", "brand", "description", "category"] as const;
 

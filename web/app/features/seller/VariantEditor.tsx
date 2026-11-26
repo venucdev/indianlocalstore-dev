@@ -2,15 +2,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { formatINR } from "@ils/shared";
+import {
+  blankVariant,
+  formatINR,
+  variantSchema,
+  variantToInput,
+  type SellerProduct,
+  type SellerVariant,
+  type VariantValues,
+} from "@ils/shared";
 
 import { Button } from "~/components/ui/Button";
 import { TextField } from "~/components/ui/TextField";
 import { showServerError } from "~/features/auth/form-errors";
 import { ApiError } from "~/lib/api-client";
 import { useAddVariant, useChangeStock, useDeactivateVariant, useUpdateVariant } from "./queries";
-import { blankVariant, variantSchema, variantToInput, type VariantValues } from "./product-form";
-import type { SellerProduct, SellerVariant } from "./types";
 
 const SIZE_FIELDS = ["name", "price", "sale_price", "stock_quantity"] as const;
 

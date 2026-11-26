@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
-import { formatINR } from "@ils/shared";
+import { formatINR, lowStockCount } from "@ils/shared";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { FilterChip } from "~/components/ui/Chip";
@@ -10,7 +10,7 @@ import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
 import { IconButton } from "~/components/ui/IconButton";
 import { PageHeader } from "~/components/ui/PageHeader";
-import { lowStockCount, useMyProducts, useUpdateProduct } from "~/features/seller/queries";
+import { useMyProducts, useUpdateProduct } from "~/features/seller/queries";
 import type { SellerProduct } from "~/features/seller/types";
 import { toneClassName, toneForKey } from "~/lib/tone";
 import { useDebouncedValue } from "~/lib/use-debounced-value";

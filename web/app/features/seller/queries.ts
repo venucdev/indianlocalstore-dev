@@ -135,8 +135,3 @@ export const useChangeStock = () =>
     ({ id, change, reason }: { id: string; change: number; reason: StockReason }) =>
       changeStock(id, change, reason),
   );
-
-export function lowStockCount(product: SellerProduct): number {
-  return product.variants.filter((v) => v.is_active && v.stock_quantity <= v.low_stock_threshold)
-    .length;
-}
