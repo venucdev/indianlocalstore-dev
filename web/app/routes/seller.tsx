@@ -1,13 +1,14 @@
 import clsx from "clsx";
 import { Link, Navigate } from "react-router";
 
-import { SHOP_STATUS_DISPLAY, type SellerShop, type ShopStatus } from "@ils/shared";
+import { formatINR, SHOP_STATUS_DISPLAY, type SellerShop, type ShopStatus } from "@ils/shared";
 
 import { ButtonLink } from "~/components/ui/Button";
 import { Icon } from "~/components/ui/Icon";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { Switch } from "~/components/ui/Switch";
 import { useWaitingOrders } from "~/features/seller/order-queries";
+import { useDashboard } from "~/features/seller/report-queries";
 import { useMyProducts, useMyShop, useShopSwitches } from "~/features/seller/queries";
 
 const STATUS_ICON: Record<ShopStatus, string> = {
@@ -32,6 +33,7 @@ function Dashboard({ shop }: { shop: SellerShop }) {
   const products = useMyProducts({ text: "", lowStock: false }, 1);
   const lowStock = useMyProducts({ text: "", lowStock: true }, 1);
   const waiting = useWaitingOrders();
+  const today = useDashboard();
 
   const status = { ...SHOP_STATUS_DISPLAY[shop.status], icon: STATUS_ICON[shop.status] };
   const productCount = products.data?.count;
@@ -119,6 +121,37 @@ function Dashboard({ shop }: { shop: SellerShop }) {
           <span className="stat__label">New orders</span>
         </Link>
       </section>
+
+      <section className="stat-row stat-row--two" aria-label="Today">
+        <Link to="/seller/financials" className="stat">
+          <span className="stat__value">{today.data ? formatINR(today.data.salesToday) : "–"}</span>
+          <span className="stat__label">Sales today</span>
+        </Link>
+        <Link to="/seller/orders?tab=progress" className="stat">
+          <span className="stat__value">{today.data?.ordersToday ?? "–"}</span>
+          <span className="stat__label">Orders today</span>
+        </Link>
+      </section>
+
+      {today.data && today.data.lowStock.length > 0 && (
+        <section className="form-card" aria-labelledby="low-heading">
+          <h2 className="form-card__title" id="low-heading">
+            Running low
+          </h2>
+          <ul className="low-stock-list" role="list">
+            {today.data.lowStock.slice(0, 5).map((item) => (
+              <li key={item.variantId}>
+                <span>
+                  {item.productName}{" "}
+                  <span className="low-stock-list__size">({item.variantName})</span>
+                </span>
+                <strong>{item.stock === 0 ? "Out" : `${item.stock} left`}</strong>
+              </li>
+            ))}
+          </ul>
+          <Link to="/seller/products?low=1">See all products running low</Link>
+        </section>
+      )}
 
       {doneCount < steps.length && (
         <section className="form-card" aria-labelledby="checklist-heading">

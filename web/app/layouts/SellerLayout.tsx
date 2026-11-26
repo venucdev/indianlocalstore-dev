@@ -45,6 +45,7 @@ function SellerShell() {
         badgeCount: waiting.data?.count,
       },
       { to: "/seller/products", label: "Products", icon: "inventory_2" },
+      { to: "/seller/financials", label: "Earnings", icon: "payments" },
       { to: "/seller/shop", label: "My shop", icon: "storefront" },
     ],
     [waiting.data?.count],

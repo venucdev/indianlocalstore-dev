@@ -1,4 +1,4 @@
-import { SHOP_STATUS_DISPLAY, type SellerShop } from "@ils/shared";
+import { formatINR, SHOP_STATUS_DISPLAY, type SellerShop } from "@ils/shared";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button, Icon, Switch, Text, TouchableRipple, useTheme } from "react-native-paper";
@@ -7,6 +7,7 @@ import { EmptyState } from "~/components/EmptyState";
 import { QueryError } from "~/components/QueryError";
 import { Screen } from "~/components/Screen";
 import { SectionHeader } from "~/components/SectionHeader";
+import { useDashboard } from "~/features/seller/report-queries";
 import { useMyShop, useShopSwitches, useWaitingOrders } from "~/features/seller/queries";
 import { radius, space } from "~/theme/spacing";
 
@@ -42,6 +43,7 @@ function ShopDashboard({ shop }: { shop: SellerShop }) {
   const router = useRouter();
   const switches = useShopSwitches();
   const waiting = useWaitingOrders();
+  const today = useDashboard();
   const status = SHOP_STATUS_DISPLAY[shop.status];
   const waitingCount = waiting.data ?? 0;
 
@@ -133,6 +135,45 @@ function ShopDashboard({ shop }: { shop: SellerShop }) {
           <Icon source="chevron-right" size={24} color={theme.colors.onSurfaceVariant} />
         </View>
       </TouchableRipple>
+
+      <TouchableRipple
+        onPress={() => router.push("/earnings")}
+        accessibilityRole="button"
+        accessibilityLabel="Today's sales. Open earnings."
+        style={[styles.card, { backgroundColor: theme.colors.elevation.level1 }]}
+      >
+        <View style={styles.statRow}>
+          <View style={styles.flex}>
+            <Text variant="headlineSmall" style={styles.bold}>
+              {today.data ? formatINR(today.data.salesToday) : "–"}
+            </Text>
+            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+              Sales today · {today.data?.ordersToday ?? "–"}{" "}
+              {today.data?.ordersToday === 1 ? "order" : "orders"}
+            </Text>
+          </View>
+          <Text variant="labelLarge" style={{ color: theme.colors.primary }}>
+            Earnings
+          </Text>
+          <Icon source="chevron-right" size={24} color={theme.colors.onSurfaceVariant} />
+        </View>
+      </TouchableRipple>
+
+      {today.data && today.data.lowStock.length > 0 ? (
+        <View style={styles.section}>
+          <SectionHeader title="Running low" />
+          {today.data.lowStock.slice(0, 5).map((item) => (
+            <View key={item.variantId} style={styles.lowRow}>
+              <Text variant="bodyMedium" style={styles.flex}>
+                {item.productName} ({item.variantName})
+              </Text>
+              <Text variant="labelLarge" style={{ color: theme.colors.error }}>
+                {item.stock === 0 ? "Out" : `${item.stock} left`}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       <View style={styles.section}>
         <SectionHeader title="Quick settings" />
@@ -230,5 +271,6 @@ const styles = StyleSheet.create({
   dot: { width: 14, height: 14, borderRadius: 7 },
   statRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: space[4] },
   section: { gap: space[2] },
+  lowRow: { flexDirection: "row", alignItems: "center", gap: space[3] },
   switchRow: { flexDirection: "row", alignItems: "center", gap: space[3] },
 });

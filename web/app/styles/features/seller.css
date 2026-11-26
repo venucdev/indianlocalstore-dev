@@ -901,3 +901,115 @@ a.stat:hover {
 .stat--attention .stat__label {
   color: inherit;
 }
+
+/* Reports: today's figures, the financials page and its chart. */
+
+.stat-row--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stat-row--four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 840px) {
+  .stat-row--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stat--strong {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  box-shadow: none;
+}
+
+.stat--strong .stat__label {
+  color: inherit;
+}
+
+.report--stale {
+  opacity: 0.6;
+  transition: opacity 150ms;
+}
+
+.low-stock-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.low-stock-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+}
+
+.low-stock-list__size {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.bar-chart {
+  margin: 0;
+  padding: var(--app-space-4);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--app-card-container);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+}
+
+.bar-chart svg {
+  display: block;
+  width: 100%;
+  height: 10rem;
+}
+
+.bar-chart__bar {
+  fill: var(--md-sys-color-primary);
+}
+
+.bar-chart__labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--app-space-2);
+  font: var(--md-sys-typescale-label-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--md-sys-shape-corner-large);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--md-sys-typescale-body-medium);
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--app-space-3) var(--app-space-4);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table thead th {
+  font: var(--md-sys-typescale-label-large);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.data-table tbody tr + tr {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.data-table tbody th {
+  font-weight: 600;
+}
+
+.data-table .data-table__num {
+  text-align: right;
+}

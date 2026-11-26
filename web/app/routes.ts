@@ -33,6 +33,7 @@ export default [
       route("seller", "routes/seller.tsx"),
       route("seller/setup", "routes/seller-setup.tsx"),
       route("seller/shop", "routes/seller-shop.tsx"),
+      route("seller/financials", "routes/seller-financials.tsx"),
       route("seller/orders", "routes/seller-orders.tsx"),
       route("seller/orders/:id", "routes/seller-order.tsx"),
       route("seller/products", "routes/seller-products.tsx"),

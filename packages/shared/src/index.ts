@@ -16,3 +16,4 @@ export * from "./address-schema";
 export * from "./seller-orders";
 export * from "./seller-shop";
 export * from "./seller-products";
+export * from "./seller-reports";
