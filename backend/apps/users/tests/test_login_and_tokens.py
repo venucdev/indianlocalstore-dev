@@ -109,6 +109,15 @@ class TestLogin:
 
 
 class TestRefresh:
+    def test_a_token_for_a_deleted_account_is_refused_not_a_server_error(self, mobile_client):
+        user = UserFactory()
+        token = login(mobile_client, user.email).json()["refresh"]
+        user.delete()
+
+        response = refresh(mobile_client, token)
+
+        assert response.status_code == 401
+
     def test_web_refreshes_from_the_cookie_and_the_old_token_stops_working(self, api_client):
         user = UserFactory()
         login(api_client, user.email)

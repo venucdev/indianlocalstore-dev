@@ -14,7 +14,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from apps.core.throttles import LoginRateThrottle, OtpSendRateThrottle
 
 from . import addresses, services
-from .models import Address
+from .models import Address, User
 from .serializers import (
     AccessTokenSerializer,
     AddressSerializer,
@@ -145,6 +145,9 @@ class RefreshView(PublicView):
             serializer.is_valid(raise_exception=True)
         except TokenError as exc:
             raise InvalidToken(exc.args[0]) from exc
+        except User.DoesNotExist as exc:
+            # A correctly signed token for an account that has since been deleted.
+            raise InvalidToken("This account no longer exists.") from exc
 
         tokens = serializer.validated_data
         return _token_response(request, access=tokens["access"], refresh=tokens["refresh"])
