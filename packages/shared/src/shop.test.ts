@@ -24,6 +24,7 @@ const summary: ApiShopSummary = {
   avg_prep_minutes: 30,
   rating_avg: "4.8",
   rating_count: 120,
+  logo: null,
 };
 
 const detail: ApiShopDetail = {
@@ -38,7 +39,23 @@ const detail: ApiShopDetail = {
   delivery_radius_km: "3.0",
   offers_delivery: true,
   opening_hours: { mon: { open: "07:00", close: "22:00" } },
+  logo_url: null,
+  banner_url: null,
 };
+
+describe("shop photos", () => {
+  it("reads the logo from the list and from the shop page", () => {
+    expect(toShopSummary({ ...summary, logo: "https://img/logo" }).logoUrl).toBe(
+      "https://img/logo",
+    );
+    expect(toShopView({ ...detail, logo_url: "https://img/l2" }).logoUrl).toBe("https://img/l2");
+  });
+
+  it("has no photo links when none were uploaded", () => {
+    expect(toShopSummary(summary).logoUrl).toBeNull();
+    expect(toShopView(detail).bannerUrl).toBeNull();
+  });
+});
 
 describe("toShopSummary", () => {
   it("turns money strings into numbers", () => {

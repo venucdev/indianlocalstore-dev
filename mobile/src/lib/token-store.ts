@@ -21,12 +21,16 @@ export async function saveRefreshToken(token: string): Promise<void> {
   try {
     if (useBrowserStorage) window.localStorage.setItem(KEY, token);
     else await SecureStore.setItemAsync(KEY, token);
-  } catch {}
+  } catch {
+    // Storage can be blocked (private browsing, full disk). The user just signs in again.
+  }
 }
 
 export async function clearRefreshToken(): Promise<void> {
   try {
     if (useBrowserStorage) window.localStorage.removeItem(KEY);
     else await SecureStore.deleteItemAsync(KEY);
-  } catch {}
+  } catch {
+    // Nothing to clear if storage is unavailable.
+  }
 }

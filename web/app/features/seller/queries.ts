@@ -22,7 +22,6 @@ import {
 import type {
   NewVariantInput,
   ProductUpdate,
-  SellerProduct,
   SellerShop,
   ShopInput,
   ShopSwitches,

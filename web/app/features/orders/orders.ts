@@ -2,6 +2,7 @@ import {
   queryString,
   type ApiOrder,
   type CheckoutInput,
+  type CheckoutPayment,
   type OrderScope,
   type Page,
 } from "@ils/shared";
@@ -9,7 +10,7 @@ import {
 import { api } from "~/lib/api-client";
 
 export const placeOrder = (input: CheckoutInput, idempotencyKey: string) =>
-  api<{ order: ApiOrder }>("/orders/checkout/", {
+  api<{ order: ApiOrder; payment: CheckoutPayment | null }>("/orders/checkout/", {
     method: "POST",
     body: input,
     headers: { "Idempotency-Key": idempotencyKey },

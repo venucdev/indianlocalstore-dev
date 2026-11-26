@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "react-router dev",
     "build": "react-router build",
+    "lint": "eslint .",
     "typecheck": "react-router typegen && tsc",
     "test": "vitest run"
   },

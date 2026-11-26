@@ -130,6 +130,15 @@ function QuickLinks({ signedIn }: { signedIn: boolean }) {
         </Link>
       )}
       {signedIn && (
+        <Link to="/chats" className="quick-link">
+          <span className="quick-link__icon quick-link__icon--secondary">
+            <Icon name="forum" filled />
+          </span>
+          <span className="quick-link__title">Messages</span>
+          <span className="quick-link__hint">Chat with shops</span>
+        </Link>
+      )}
+      {signedIn && (
         <Link to="/account/wishlist" className="quick-link">
           <span className="quick-link__icon quick-link__icon--tertiary">
             <Icon name="favorite" filled />

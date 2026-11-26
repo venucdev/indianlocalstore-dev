@@ -15,3 +15,12 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+
+# Never talk to real services from tests, whatever a developer's .env contains.
+RAZORPAY_KEY_ID = RAZORPAY_KEY_SECRET = RAZORPAY_WEBHOOK_SECRET = ""
+CLOUDINARY_CLOUD_NAME = CLOUDINARY_API_KEY = CLOUDINARY_API_SECRET = ""
+CRON_SECRET = ""
+EXPO_PUSH_ENABLED = False
+RAZORPAY_API_BASE = "https://api.razorpay.com/v1"
+CLOUDINARY_API_BASE = "https://api.cloudinary.com/v1_1"
+CLOUDINARY_DELIVERY_BASE = "https://res.cloudinary.com"

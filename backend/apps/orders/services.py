@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -7,9 +8,10 @@ from django.utils import timezone
 
 from apps.core.exceptions import DomainError
 from apps.core.geo import haversine_km
-from apps.notifications import messages
+from apps.notifications import emails, messages
 from apps.notifications import services as notifications
 from apps.notifications.models import Notification
+from apps.payments import razorpay
 from apps.products.models import InventoryLog, ProductVariant
 from apps.products.services import change_stock
 from apps.shops.models import Shop
@@ -80,6 +82,12 @@ class OnlinePaymentUnavailable(DomainError):
     code = "online_payment_unavailable"
     status_code = 400
     message = "Online payment isn't available yet. Please choose cash."
+
+
+class PaymentUnavailable(DomainError):
+    code = "payment_unavailable"
+    status_code = 503
+    message = "We couldn't start the payment. Nothing was charged. Please try again."
 
 
 class InvalidTransition(DomainError):
@@ -288,7 +296,8 @@ def _place_order(
         raise ShopNotAccepting("This shop isn't available.")
     if shop.owner_id == customer.id:
         raise OwnShop()
-    if payment_method == Order.PaymentMethod.ONLINE:
+    online = payment_method == Order.PaymentMethod.ONLINE
+    if online and not razorpay.is_enabled():
         raise OnlinePaymentUnavailable()
     if not shop.accepts_orders():
         raise ShopNotAccepting(f"{shop.name} isn't taking orders right now.")
@@ -335,7 +344,8 @@ def _place_order(
     order = Order.objects.create(
         customer=customer,
         shop=shop,
-        status=Status.PENDING,
+        # An online order waits for its payment before the shop hears about it.
+        status=Status.PAYMENT_PENDING if online else Status.PENDING,
         fulfillment_type=fulfillment_type,
         payment_method=payment_method,
         subtotal=subtotal,
@@ -348,7 +358,7 @@ def _place_order(
         idempotency_key=idempotency_key,
         placed_at=now,
     )
-    _record_event(order, from_status="", to_status=Status.PENDING, actor=customer)
+    _record_event(order, from_status="", to_status=order.status, actor=customer)
 
     for item in items:
         variant = variants[item.variant_id]
@@ -377,11 +387,24 @@ def _place_order(
 
     CartItem.objects.filter(pk__in=[item.pk for item in items]).delete()
 
-    _tell_shop_about_new_order(order)
-    if shop.auto_accept_orders:
-        transition_order(order, Status.ACCEPTED, actor=Actor.SYSTEM)
+    if not online:
+        _hand_to_shop(order)
         order.refresh_from_db()
     return order
+
+
+def _hand_to_shop(order: Order) -> None:
+    emails.order_receipt(order)
+    _tell_shop_about_new_order(order)
+    if order.shop.auto_accept_orders:
+        transition_order(order, Status.ACCEPTED, actor=Actor.SYSTEM)
+
+
+def release_to_shop(order: Order) -> None:
+    """An online order has been paid: now the shop hears about it, and its clock starts."""
+    Order.objects.filter(pk=order.pk).update(placed_at=timezone.now())
+    transition_order(order, Status.PENDING, actor=Actor.SYSTEM)
+    _hand_to_shop(order)
 
 
 # --- Moving an order along ---------------------------------------------------------------------
@@ -417,7 +440,41 @@ def _tell_shop_stock_is_low(shop: Shop, variant: ProductVariant) -> None:
     )
 
 
+def _tell_customer_payment_was_not_completed(order: Order) -> None:
+    title, body = messages.payment_not_completed_for_customer(order)
+    notifications.notify_on_commit(
+        user=order.customer,
+        kind=Notification.Kind.ORDER_STATUS,
+        title=title,
+        body=body,
+        data=_order_data(order, for_shop=False),
+    )
+
+
+def _tell_both_about_expiry(order: Order) -> None:
+    for user, text in (
+        (order.customer, messages.order_expired_for_customer(order)),
+        (order.shop.owner, messages.order_expired_for_seller(order)),
+    ):
+        notifications.notify_on_commit(
+            user=user,
+            kind=Notification.Kind.ORDER_STATUS,
+            title=text[0],
+            body=text[1],
+            data=_order_data(order, for_shop=user == order.shop.owner),
+        )
+
+
 def _tell_people_about(order: Order, actor: Actor) -> None:
+    if actor == Actor.SYSTEM and order.status == Status.CANCELLED:
+        if order.payment_method == Order.PaymentMethod.ONLINE and (
+            order.payment_status == Order.PaymentStatus.UNPAID
+        ):
+            _tell_customer_payment_was_not_completed(order)
+        else:
+            _tell_both_about_expiry(order)
+        return
+
     if actor == Actor.CUSTOMER:
         # The customer did this themselves; it is the shop that needs to know.
         title, body = messages.order_cancelled_for_seller(order)
@@ -524,8 +581,75 @@ def transition_order(
             locked, from_status=current, to_status=target, actor=actor_user, note=reason[:300]
         )
         _tell_people_about(locked, actor)
+        if target in (Status.CANCELLED, Status.REJECTED) and (
+            locked.payment_status == Order.PaymentStatus.PAID
+        ):
+            _refund_after_commit(locked)
         return locked
+
+
+def _refund_after_commit(order: Order) -> None:
+    # Imported here because payments builds on orders, not the other way round.
+    from apps.payments import services as payments
+
+    order_id = order.id
+    reason = order.status_reason or "The order was cancelled."
+    transaction.on_commit(lambda: payments.start_refund(order_id, reason=reason))
 
 
 def cancel_order(*, order: Order, customer: User) -> Order:
     return transition_order(order, Status.CANCELLED, actor=Actor.CUSTOMER, actor_user=customer)
+
+
+# --- Orders nobody answered ----------------------------------------------------------------------
+
+PENDING_EXPIRES_AFTER = timedelta(minutes=20)
+
+
+def cancel_stale_pending_orders(*, now=None) -> int:
+    """Cancel orders the shop hasn't accepted or rejected in time, giving stock back.
+
+    Safe to run late or twice: an order that already moved on is simply skipped.
+    """
+    cutoff = (now or timezone.now()) - PENDING_EXPIRES_AFTER
+    stale = Order.objects.filter(status=Status.PENDING, placed_at__lt=cutoff)
+    cancelled = 0
+    for order in stale:
+        try:
+            transition_order(
+                order,
+                Status.CANCELLED,
+                actor=Actor.SYSTEM,
+                reason="The shop didn't accept it in time.",
+            )
+        except InvalidTransition:
+            continue
+        cancelled += 1
+    return cancelled
+
+
+# --- Payments nobody finished --------------------------------------------------------------------
+
+PAYMENT_EXPIRES_AFTER = timedelta(minutes=15)
+
+
+def expire_unpaid_orders(*, now=None) -> int:
+    """Cancel online orders still unpaid after a while, giving the stock back.
+
+    If the customer pays after this, the money is refunded automatically (see payments.services).
+    """
+    cutoff = (now or timezone.now()) - PAYMENT_EXPIRES_AFTER
+    unpaid = Order.objects.filter(status=Status.PAYMENT_PENDING, placed_at__lt=cutoff)
+    cancelled = 0
+    for order in unpaid:
+        try:
+            transition_order(
+                order,
+                Status.CANCELLED,
+                actor=Actor.SYSTEM,
+                reason="The payment wasn't completed in time.",
+            )
+        except InvalidTransition:
+            continue
+        cancelled += 1
+    return cancelled

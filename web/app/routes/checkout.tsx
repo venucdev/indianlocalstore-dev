@@ -21,6 +21,7 @@ import { TextAreaField } from "~/components/ui/TextField";
 import { useAddresses } from "~/features/account/addresses/queries";
 import { useCart, type CartGroup } from "~/features/cart/cart-context";
 import { usePlaceOrder } from "~/features/orders/queries";
+import { useOnlinePayments, usePayForOrder } from "~/features/payments/queries";
 import { useShop } from "~/features/shops/queries";
 import type { ShopView } from "@ils/shared";
 import { ApiError } from "~/lib/api-client";
@@ -52,6 +53,8 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   const navigate = useNavigate();
   const { groups, loading: cartLoading } = useCart();
   const placeOrder = usePlaceOrder();
+  const onlinePayments = useOnlinePayments();
+  const { payWith } = usePayForOrder();
   // One key per visit: pressing the button twice, or retrying after a dropped connection, can never
   // create a second order.
   const idempotencyKey = useRef(newId());
@@ -118,7 +121,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
     setPlaceError(undefined);
 
     try {
-      const { order } = await placeOrder.mutateAsync({
+      const { order, payment } = await placeOrder.mutateAsync({
         key: idempotencyKey.current,
         input: {
           shop_id: group.shop.id,
@@ -128,6 +131,9 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
           note: note.trim() || undefined,
         },
       });
+      // The order exists now. Whatever happens in the payment sheet, the order page shows where it
+      // stands, with a "Pay now" button if the customer closed the sheet.
+      if (payment) await payWith(payment);
       navigate(`/orders/${order.id}`, { replace: true });
     } catch (error) {
       setPlacing(false);
@@ -263,10 +269,14 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
               name="payment"
               icon="payments"
               title="Pay online"
-              description="UPI, cards or netbanking · coming soon"
-              checked={false}
-              disabled
-              onSelect={() => undefined}
+              description={
+                onlinePayments
+                  ? "UPI, cards or netbanking"
+                  : "UPI, cards or netbanking · coming soon"
+              }
+              checked={paymentMethod === "online"}
+              disabled={!onlinePayments}
+              onSelect={() => setPaymentMethod("online")}
             />
             <OptionCard
               name="payment"

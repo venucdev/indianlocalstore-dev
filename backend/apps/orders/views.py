@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from apps.core.pagination import DefaultPagination
 from apps.core.permissions import IsSeller
+from apps.payments import services as payments
 from apps.shops.selectors import get_owned_shop
 
 from . import reports, selectors, services
@@ -131,9 +132,12 @@ class CheckoutView(APIView):
             note=data["note"].strip(),
             idempotency_key=_idempotency_key(request),
         )
+        # Online orders come back with what the app needs to open the payment sheet.
+        payment = payments.checkout_details(order)
         order = selectors.customer_orders(request.user).get(pk=order.pk)
         return Response(
-            {"order": OrderSerializer(order).data, "payment": None}, status=status.HTTP_201_CREATED
+            {"order": OrderSerializer(order).data, "payment": payment},
+            status=status.HTTP_201_CREATED,
         )
 
 

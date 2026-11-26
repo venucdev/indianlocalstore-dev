@@ -96,7 +96,8 @@ def customer_orders(user: User, *, scope: str = "") -> QuerySet[Order]:
 
 
 def seller_orders(shop, *, statuses: list[str] | None = None) -> QuerySet[Order]:
-    orders = _with_details(Order.objects.filter(shop=shop))
+    # An order waiting for its payment doesn't exist yet as far as the shop is concerned.
+    orders = _with_details(Order.objects.filter(shop=shop).exclude(status=Status.PAYMENT_PENDING))
     if statuses:
         orders = orders.filter(status__in=statuses)
     return orders.order_by("-created_at", "-id")

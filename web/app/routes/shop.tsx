@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useState } from "react";
-import { useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
 import { formatDistance, formatINR } from "@ils/shared";
 
@@ -10,7 +10,9 @@ import { Icon } from "~/components/ui/Icon";
 import { IconButton } from "~/components/ui/IconButton";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
+import { useAuth } from "~/features/auth/auth-context";
 import { CartBar } from "~/features/cart/CartBar";
+import { useOpenConversation } from "~/features/chat/queries";
 import { useShopProducts } from "~/features/catalog/queries";
 import { ProductCard } from "~/features/products/ProductCard";
 import { useShop } from "~/features/shops/queries";
@@ -52,6 +54,46 @@ export default function Shop() {
   }
 
   return <ShopPage shop={shop.data} />;
+}
+
+/** "Message the shop": opens (or returns to) the conversation, then goes to it. */
+function MessageShop({ shop }: { shop: ShopView }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const open = useOpenConversation();
+
+  if (!user) {
+    return (
+      <Link to={`/login?next=${encodeURIComponent(`/shops/${shop.slug}`)}`}>
+        Sign in to message
+      </Link>
+    );
+  }
+  // A shopkeeper looking at their own page has no one to message.
+  if (user.role === "seller") return <span>Message customers from your Messages tab</span>;
+
+  return (
+    <>
+      <button
+        type="button"
+        className="link-button"
+        disabled={open.isPending}
+        onClick={() =>
+          open.mutate(shop.id, {
+            onSuccess: (thread) =>
+              navigate(`/chats/${thread.id}`, { state: { name: thread.with_name } }),
+          })
+        }
+      >
+        Message the shop
+      </button>
+      {open.isError && (
+        <span className="form-message form-message--error" role="alert">
+          {open.error instanceof ApiError ? open.error.message : "Couldn't open the chat."}
+        </span>
+      )}
+    </>
+  );
 }
 
 function ShopPage({ shop }: { shop: ShopView }) {
@@ -131,6 +173,10 @@ function ShopPage({ shop }: { shop: ShopView }) {
           <li>
             <Icon name="call" />
             <a href={`tel:${shop.phone.replace(/\s/g, "")}`}>{shop.phone}</a>
+          </li>
+          <li>
+            <Icon name="chat" />
+            <MessageShop shop={shop} />
           </li>
           {shop.minOrder > 0 && (
             <li>

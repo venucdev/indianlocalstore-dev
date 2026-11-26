@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import factory
 
-from apps.shops.models import Shop
+from apps.shops.models import KycDocument, Shop
 from apps.users.tests.factories import SellerFactory
 
 # A point in Koramangala, Bengaluru, used as "where the shopper stands" in many tests.
@@ -28,3 +28,12 @@ class ShopFactory(factory.django.DjangoModelFactory):
     longitude = Decimal("77.620500")
     status = Shop.Status.ACTIVE
     is_open = True
+
+
+def send_kyc_papers(shop: Shop) -> Shop:
+    """Give a shop both required documents, as an owner would before asking for approval."""
+    for kind in KycDocument.REQUIRED:
+        KycDocument.objects.create(
+            shop=shop, kind=kind, public_id=f"ils/shops/{shop.id}/kyc/{kind}-photo"
+        )
+    return shop

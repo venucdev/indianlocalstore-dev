@@ -9,6 +9,8 @@ export interface SellerShop {
   id: string;
   slug: string;
   status: ShopStatus;
+  /** Why the platform rejected or paused the shop, in its own words. Empty otherwise. */
+  status_note: string;
   name: string;
   description: string;
   primary_category: string | null;
@@ -31,6 +33,11 @@ export interface SellerShop {
   is_open: boolean;
   opening_hours: OpeningHours;
   auto_accept_orders: boolean;
+  /** The id Cloudinary returned for an upload; empty when there is no photo. */
+  logo_public_id: string;
+  banner_public_id: string;
+  logo_url: string | null;
+  banner_url: string | null;
   is_accepting_orders: boolean;
   rating_avg: string;
   rating_count: number;
@@ -38,7 +45,18 @@ export interface SellerShop {
 
 /** What the owner may send. Status, slug and ratings belong to the platform. */
 export type ShopInput = Partial<
-  Omit<SellerShop, "id" | "slug" | "status" | "is_accepting_orders" | "rating_avg" | "rating_count">
+  Omit<
+    SellerShop,
+    | "id"
+    | "slug"
+    | "status"
+    | "status_note"
+    | "logo_url"
+    | "banner_url"
+    | "is_accepting_orders"
+    | "rating_avg"
+    | "rating_count"
+  >
 >;
 
 export type ShopSwitches = Partial<

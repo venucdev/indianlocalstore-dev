@@ -1,0 +1,12 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<p style="margin:0 0 12px;">Hi {{ name }},</p>
+<p style="margin:0 0 12px;">
+  We've started a refund of <strong>{{ amount }}</strong> for order <strong>{{ order_number }}</strong> from {{ shop_name }}.
+</p>
+{% if reason %}<p style="margin:0 0 12px;">Reason: {{ reason }}</p>{% endif %}
+<p style="margin:0 0 20px;">
+  The money goes back to the payment method you used. Banks usually take 5 to 7 working days to show it.
+</p>
+<p style="margin:0;"><a href="{{ order_url }}" style="color:#9a4a00;font-weight:bold;">View the order</a></p>
+{% endblock %}

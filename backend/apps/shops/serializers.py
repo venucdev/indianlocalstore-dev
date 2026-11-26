@@ -1,10 +1,11 @@
 from rest_framework import serializers
 
 from apps.core.geo import INDIA_LAT, INDIA_LNG
+from apps.media.cloudinary import belongs_to_shop, image_url
 from apps.products.models import Category
 from apps.products.serializers import CategoryBadgeSerializer
 
-from .models import Shop
+from .models import KycDocument, Shop
 
 PROFILE_FIELDS = [
     "name",
@@ -29,6 +30,8 @@ PROFILE_FIELDS = [
     "is_open",
     "opening_hours",
     "auto_accept_orders",
+    "logo_public_id",
+    "banner_public_id",
 ]
 
 
@@ -43,6 +46,8 @@ class ShopSerializer(serializers.ModelSerializer):
         help_text="Slug of a top-level category.",
     )
     is_accepting_orders = serializers.SerializerMethodField()
+    logo_url = serializers.SerializerMethodField()
+    banner_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Shop
@@ -50,13 +55,16 @@ class ShopSerializer(serializers.ModelSerializer):
             "id",
             "slug",
             "status",
+            "status_note",
             *PROFILE_FIELDS,
             "is_accepting_orders",
+            "logo_url",
+            "banner_url",
             "rating_avg",
             "rating_count",
         ]
         # Approval, ratings and commission belong to the platform, never to the seller.
-        read_only_fields = ["id", "slug", "status", "rating_avg", "rating_count"]
+        read_only_fields = ["id", "slug", "status", "status_note", "rating_avg", "rating_count"]
         extra_kwargs = {
             "delivery_fee": {"min_value": 0},
             "free_delivery_above": {"min_value": 0},
@@ -65,6 +73,27 @@ class ShopSerializer(serializers.ModelSerializer):
 
     def get_is_accepting_orders(self, shop: Shop) -> bool:
         return shop.accepts_orders()
+
+    def get_logo_url(self, shop: Shop) -> str | None:
+        return image_url(shop.logo_public_id, width=400)
+
+    def get_banner_url(self, shop: Shop) -> str | None:
+        return image_url(shop.banner_public_id, width=1200)
+
+    def _own_upload(self, value: str, section: str) -> str:
+        if not value:
+            return value  # clearing the photo
+        if self.instance is None:
+            raise serializers.ValidationError("Create the shop first, then add photos.")
+        if not belongs_to_shop(value, self.instance.id, section=section):
+            raise serializers.ValidationError("That upload doesn't belong to your shop.")
+        return value
+
+    def validate_logo_public_id(self, value: str) -> str:
+        return self._own_upload(value, "logo")
+
+    def validate_banner_public_id(self, value: str) -> str:
+        return self._own_upload(value, "banner")
 
     def validate(self, attrs):
         # On a partial update, judge the result of the change, not just the fields sent.
@@ -129,11 +158,10 @@ class NearbyShopSerializer(serializers.Serializer):
     avg_prep_minutes = serializers.IntegerField(source="shop.avg_prep_minutes")
     rating_avg = serializers.DecimalField(source="shop.rating_avg", max_digits=2, decimal_places=1)
     rating_count = serializers.IntegerField(source="shop.rating_count")
-    # TODO(T-2.3): image URLs once uploads exist.
     logo = serializers.SerializerMethodField()
 
-    def get_logo(self, item) -> None:
-        return None
+    def get_logo(self, item) -> str | None:
+        return image_url(item.shop.logo_public_id, width=200)
 
 
 class PublicShopSerializer(serializers.ModelSerializer):
@@ -143,6 +171,8 @@ class PublicShopSerializer(serializers.ModelSerializer):
     is_accepting_orders = serializers.SerializerMethodField()
     distance_km = serializers.SerializerMethodField()
     can_deliver = serializers.SerializerMethodField()
+    logo_url = serializers.SerializerMethodField()
+    banner_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Shop
@@ -172,6 +202,8 @@ class PublicShopSerializer(serializers.ModelSerializer):
             "is_accepting_orders",
             "distance_km",
             "can_deliver",
+            "logo_url",
+            "banner_url",
             "rating_avg",
             "rating_count",
         ]
@@ -187,3 +219,26 @@ class PublicShopSerializer(serializers.ModelSerializer):
     def get_can_deliver(self, shop: Shop) -> bool | None:
         viewer = self.context.get("viewer")
         return viewer.can_deliver if viewer else None
+
+    def get_logo_url(self, shop: Shop) -> str | None:
+        return image_url(shop.logo_public_id, width=400)
+
+    def get_banner_url(self, shop: Shop) -> str | None:
+        return image_url(shop.banner_public_id, width=1200)
+
+
+class KycDocumentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = KycDocument
+        fields = ["id", "kind", "public_id", "created_at"]
+        read_only_fields = ["id", "created_at"]
+
+
+class KycStatusSerializer(serializers.Serializer):
+    """Where a shop stands with its approval, and what is still needed."""
+
+    status = serializers.CharField()
+    status_note = serializers.CharField(allow_blank=True)
+    required = serializers.ListField(child=serializers.CharField())
+    missing = serializers.ListField(child=serializers.CharField())
+    documents = KycDocumentSerializer(many=True)

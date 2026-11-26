@@ -11,8 +11,10 @@ from apps.core.geo import INDIA_LAT, INDIA_LNG
 from apps.core.permissions import IsSeller
 
 from . import selectors, services
-from .models import Shop
+from .models import KycDocument, Shop
 from .serializers import (
+    KycDocumentSerializer,
+    KycStatusSerializer,
     NearbyShopSerializer,
     PublicShopSerializer,
     QuickToggleSerializer,
@@ -56,6 +58,63 @@ class SellerShopStatusView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(ShopSerializer(shop).data)
+
+
+def _kyc_overview(shop: Shop) -> dict:
+    return {
+        "status": shop.status,
+        "status_note": shop.status_note,
+        "required": [str(kind) for kind in KycDocument.REQUIRED],
+        "missing": services.missing_kyc_kinds(shop),
+        "documents": shop.kyc_documents.all(),
+    }
+
+
+class SellerKycView(APIView):
+    """Approval progress and the documents sent so far."""
+
+    permission_classes = [IsSeller]
+
+    @extend_schema(responses={200: KycStatusSerializer}, tags=["seller"])
+    def get(self, request):
+        shop = selectors.get_owned_shop(request.user)
+        return Response(KycStatusSerializer(_kyc_overview(shop)).data)
+
+
+class SellerKycDocumentsView(APIView):
+    permission_classes = [IsSeller]
+
+    @extend_schema(
+        request=KycDocumentSerializer, responses={201: KycDocumentSerializer}, tags=["seller"]
+    )
+    def post(self, request):
+        shop = selectors.get_owned_shop(request.user)
+        serializer = KycDocumentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        document = services.add_kyc_document(shop, **serializer.validated_data)
+        return Response(KycDocumentSerializer(document).data, status=status.HTTP_201_CREATED)
+
+
+class SellerKycDocumentView(APIView):
+    permission_classes = [IsSeller]
+
+    @extend_schema(responses={204: None}, tags=["seller"])
+    def delete(self, request, pk):
+        shop = selectors.get_owned_shop(request.user)
+        document = get_object_or_404(shop.kyc_documents, pk=pk)
+        services.remove_kyc_document(shop, document)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SellerKycResubmitView(APIView):
+    """After a rejection: ask for another look."""
+
+    permission_classes = [IsSeller]
+
+    @extend_schema(request=None, responses={200: KycStatusSerializer}, tags=["seller"])
+    def post(self, request):
+        shop = services.resubmit_for_review(selectors.get_owned_shop(request.user))
+        return Response(KycStatusSerializer(_kyc_overview(shop)).data)
 
 
 class NearbyQuerySerializer(serializers.Serializer):

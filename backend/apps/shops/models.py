@@ -69,6 +69,8 @@ class Shop(BaseModel):
     auto_accept_orders = models.BooleanField(default=False)
 
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING_KYC)
+    # Why the platform rejected or suspended the shop; shown to the owner.
+    status_note = models.CharField(max_length=300, blank=True)
     commission_percent = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
 
     logo_public_id = models.CharField(max_length=200, blank=True)
@@ -96,3 +98,29 @@ class Shop(BaseModel):
     def accepts_orders(self, now: datetime | None = None) -> bool:
         """Approved, switched on by the owner, and inside today's opening hours."""
         return self.is_approved and self.is_open and is_within_hours(self.opening_hours, now)
+
+
+class KycDocument(BaseModel):
+    """A photo of a document the owner uploaded so we can check the shop is real.
+
+    The image itself lives in Cloudinary as a private ("authenticated") file; only its id is kept
+    here, and an admin opens it through a link that expires after a few minutes.
+    """
+
+    class Kind(models.TextChoices):
+        ID_PROOF = "id_proof", "ID proof (Aadhaar, PAN, voter ID)"
+        SHOP_PROOF = "shop_proof", "Shop proof (trade licence, GST, FSSAI, rent agreement)"
+        OTHER = "other", "Anything else that helps"
+
+    # What the owner must send before the shop can be approved.
+    REQUIRED = (Kind.ID_PROOF, Kind.SHOP_PROOF)
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name="kyc_documents")
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    public_id = models.CharField(max_length=200)
+
+    class Meta(BaseModel.Meta):
+        ordering = ["created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()} for {self.shop}"

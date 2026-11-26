@@ -33,6 +33,9 @@ INSTALLED_APPS = [
     "apps.shops",
     "apps.orders",
     "apps.notifications",
+    "apps.media",
+    "apps.payments",
+    "apps.chat",
 ]
 
 MIDDLEWARE = [
@@ -149,6 +152,13 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="IndianLocalStore <no-rep
 WEB_APP_URL = env("WEB_APP_URL", default="http://localhost:5173")
 PLATFORM_COMMISSION_PERCENT = Decimal(env("PLATFORM_COMMISSION_PERCENT", default="5.00"))
 
+# Online payments. Without the key id and secret, online checkout is off and cash still works.
+RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", default="")
+RAZORPAY_KEY_SECRET = env("RAZORPAY_KEY_SECRET", default="")
+RAZORPAY_WEBHOOK_SECRET = env("RAZORPAY_WEBHOOK_SECRET", default="")
+# Where Razorpay is reached. Only the mock server (see code/mock-server) ever changes these.
+RAZORPAY_API_BASE = env("RAZORPAY_API_BASE", default="https://api.razorpay.com/v1")
+
 # Headers our own clients add, beyond the browser defaults. Native apps ignore CORS, but the app's
 # browser build (used for development) and any future web client on another origin need these.
 CORS_ALLOW_HEADERS = (*default_headers, "x-client", "idempotency-key")
@@ -157,3 +167,16 @@ CORS_ALLOW_HEADERS = (*default_headers, "x-client", "idempotency-key")
 # access token is set, so local work and tests never call out.
 EXPO_ACCESS_TOKEN = env("EXPO_ACCESS_TOKEN", default="")
 EXPO_PUSH_ENABLED = env.bool("EXPO_PUSH_ENABLED", default=bool(EXPO_ACCESS_TOKEN))
+
+# The shared secret the scheduler sends to run the housekeeping. Empty switches the endpoint off.
+CRON_SECRET = env("CRON_SECRET", default="")
+
+# Photos. CLOUDINARY_URL looks like cloudinary://<api key>:<api secret>@<cloud name>; blank turns
+# uploads off (the API then answers 503 instead of failing oddly).
+_cloudinary_url = env("CLOUDINARY_URL", default="").removeprefix("cloudinary://")
+_credentials, _, CLOUDINARY_CLOUD_NAME = _cloudinary_url.rpartition("@")
+CLOUDINARY_API_KEY, _, CLOUDINARY_API_SECRET = _credentials.partition(":")
+# Uploads go to the API base and images are shown from the delivery base. Only the mock server
+# (code/mock-server) ever changes these.
+CLOUDINARY_API_BASE = env("CLOUDINARY_API_BASE", default="https://api.cloudinary.com/v1_1")
+CLOUDINARY_DELIVERY_BASE = env("CLOUDINARY_DELIVERY_BASE", default="https://res.cloudinary.com")

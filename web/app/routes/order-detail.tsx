@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { useParams } from "react-router";
 
-import { formatINR, orderStatusHint, paymentLabel, type Order } from "@ils/shared";
+import {
+  formatINR,
+  needsPayment,
+  orderStatusHint,
+  paymentLabel,
+  paymentOutcomeMessage,
+  type Order,
+} from "@ils/shared";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -12,6 +19,7 @@ import { ApiError } from "~/lib/api-client";
 import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
 import { OrderTimeline } from "~/features/orders/OrderTimeline";
 import { useCancelOrder, useOrder } from "~/features/orders/queries";
+import { usePayForOrder, type PayResult } from "~/features/payments/queries";
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -49,8 +57,17 @@ export default function OrderDetail() {
 function OrderView({ order }: { order: Order }) {
   const cancel = useCancelOrder(order.id);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const { payForOrder } = usePayForOrder();
+  const [paying, setPaying] = useState(false);
+  const [payResult, setPayResult] = useState<PayResult>();
 
   const canCancel = order.canCancel;
+
+  async function handlePay() {
+    setPaying(true);
+    setPayResult(await payForOrder(order.id));
+    setPaying(false);
+  }
 
   return (
     <div className="page page--medium">
@@ -64,6 +81,15 @@ function OrderView({ order }: { order: Order }) {
           {order.reason && ` “${order.reason}”`}
         </p>
       </section>
+
+      {needsPayment(order) && (
+        <section className="stack stack--tight" aria-label="Payment">
+          <Button block loading={paying} onClick={handlePay}>
+            Pay {formatINR(order.total)} now
+          </Button>
+          {payResult && <p className="form-message">{paymentOutcomeMessage(payResult)}</p>}
+        </section>
+      )}
 
       <section className="stack" aria-labelledby="progress-heading">
         <h2 className="section__title" id="progress-heading">

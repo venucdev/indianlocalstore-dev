@@ -1,0 +1,11 @@
+{% autoescape off %}Hi {{ name }},
+
+We've started a refund of {{ amount }} for order {{ order_number }} from {{ shop_name }}.
+{% if reason %}Reason: {{ reason }}
+{% endif %}
+The money goes back to the payment method you used. Banks usually take 5 to 7 working days to show it.
+
+View the order: {{ order_url }}
+
+IndianLocalStore
+{% endautoescape %}

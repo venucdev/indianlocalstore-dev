@@ -4,12 +4,14 @@
   "workspaces": [
     "web",
     "mobile",
+    "mock-server",
     "packages/*"
   ],
   "scripts": {
     "tokens": "npm run build-tokens --workspace @ils/shared",
     "api-types": "npm run generate-api-types --workspace @ils/shared",
     "dev:web": "npm run dev --workspace web",
+    "mock": "npm start --workspace @ils/mock-server",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
@@ -24,6 +26,11 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
-    "prettier": "^3.10.1"
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript-eslint": "^8.74.0"
   }
 }

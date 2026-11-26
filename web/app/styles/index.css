@@ -29,5 +29,6 @@
 @import "./features/detail.css";
 @import "./features/orders.css";
 @import "./features/notifications.css";
+@import "./features/chat.css";
 @import "./features/account.css";
 @import "./features/seller.css";

@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<p style="margin:0 0 12px;">Hi {{ name }},</p>
+<h1 style="margin:0 0 12px;font-size:20px;">{{ title }}</h1>
+<p style="margin:0 0 20px;">{{ body }}</p>
+<p style="margin:0;"><a href="{{ dashboard_url }}" style="color:#9a4a00;font-weight:bold;">{% if approved %}Open your shop{% else %}See your shop's status{% endif %}</a></p>
+{% endblock %}

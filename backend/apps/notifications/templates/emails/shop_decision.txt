@@ -1,0 +1,10 @@
+{% autoescape off %}Hi {{ name }},
+
+{{ title }}
+
+{{ body }}
+
+{% if approved %}Open your shop{% else %}See your shop's status{% endif %}: {{ dashboard_url }}
+
+IndianLocalStore
+{% endautoescape %}

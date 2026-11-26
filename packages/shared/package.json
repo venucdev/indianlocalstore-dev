@@ -11,6 +11,7 @@
   },
   "scripts": {
     "build-tokens": "tsx scripts/build-tokens.ts",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

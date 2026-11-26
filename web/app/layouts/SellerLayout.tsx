@@ -8,6 +8,7 @@ import { NavigationBar, NavigationRail, type NavigationItem } from "~/components
 import { Snackbar } from "~/components/ui/Snackbar";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
 import { useAuth } from "~/features/auth/auth-context";
+import { useChatUnread } from "~/features/chat/queries";
 import { useWaitingOrders } from "~/features/seller/order-queries";
 import { useBecomeSeller, useMyShop } from "~/features/seller/queries";
 import { ApiError } from "~/lib/api-client";
@@ -34,6 +35,7 @@ export default function SellerLayout() {
 function SellerShell() {
   const shop = useMyShop();
   const waiting = useWaitingOrders();
+  const unreadChats = useChatUnread();
 
   const navigation = useMemo<NavigationItem[]>(
     () => [
@@ -45,10 +47,10 @@ function SellerShell() {
         badgeCount: waiting.data?.count,
       },
       { to: "/seller/products", label: "Products", icon: "inventory_2" },
-      { to: "/seller/financials", label: "Earnings", icon: "payments" },
+      { to: "/seller/chats", label: "Messages", icon: "forum", badgeCount: unreadChats.data },
       { to: "/seller/shop", label: "My shop", icon: "storefront" },
     ],
-    [waiting.data?.count],
+    [waiting.data?.count, unreadChats.data],
   );
 
   // Tell the shop the moment a new order lands. The first answer only sets the baseline, so

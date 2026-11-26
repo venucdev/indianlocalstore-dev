@@ -52,6 +52,13 @@ Note them down, or delete the account and run the command again to get a new one
 | `demo-customer-2@example.com`    | shopper    |
 | `demo-seller-1@example.com` to 6 | shop owner |
 
+## Demo without real accounts
+
+`mock-server/` holds stand-ins for Razorpay and Cloudinary (fake payment sheet, signed webhooks,
+photo uploads, refunds). `scripts/startdemo.bat` (or `.sh`) starts it together with the backend and
+the website, already connected to each other, so online payment and photo upload can be shown
+without any keys. See [mock-server/README.md](mock-server/README.md).
+
 ## Build scripts
 
 Each script has a `.sh` (macOS, Linux, Git Bash) and a `.bat` (Windows) version in `scripts/`. They

@@ -21,6 +21,7 @@ function shop(overrides: Partial<ShopSummary>): ShopSummary {
     minOrder: 0,
     rating: 4.2,
     ratingCount: 10,
+    logoUrl: null,
     ...overrides,
   };
 }

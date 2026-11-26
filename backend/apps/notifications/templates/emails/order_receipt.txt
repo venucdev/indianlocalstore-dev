@@ -1,0 +1,17 @@
+{% autoescape off %}Hi {{ name }},
+
+Thanks for your order from {{ shop_name }}. Order number {{ order.number }}.
+
+{% for line in lines %}{{ line.quantity }} x {{ line.name }} ({{ line.variant }})  {{ line.total }}
+{% endfor %}
+Subtotal: {{ subtotal }}
+{% if is_delivery %}Delivery{% else %}Pickup{% endif %}: {{ delivery_fee }}
+Total: {{ total }}
+
+{% if paid_online %}Paid online.{% elif is_delivery %}Pay in cash when it arrives.{% else %}Pay at the shop when you collect.{% endif %}
+{% if is_delivery %}Delivering to: {{ address }}{% else %}You'll pick it up from {{ shop_name }}.{% endif %}
+
+Follow your order: {{ order_url }}
+
+IndianLocalStore
+{% endautoescape %}

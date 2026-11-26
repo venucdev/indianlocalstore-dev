@@ -1,0 +1,12 @@
+{
+  "name": "@ils/mock-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stand-ins for Razorpay and Cloudinary, so the apps can be demoed without real accounts.",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "lint": "eslint .",
+    "test": "node --test"
+  }
+}

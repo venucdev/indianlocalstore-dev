@@ -1,0 +1,25 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<p style="margin:0 0 12px;">Hi {{ name }},</p>
+<p style="margin:0 0 16px;">
+  Thanks for your order from <strong>{{ shop_name }}</strong>. Order number <strong>{{ order.number }}</strong>.
+</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;">
+  {% for line in lines %}
+  <tr>
+    <td style="padding:6px 0;border-bottom:1px solid #f0ece2;">{{ line.quantity }} × {{ line.name }} ({{ line.variant }})</td>
+    <td align="right" style="padding:6px 0;border-bottom:1px solid #f0ece2;">{{ line.total }}</td>
+  </tr>
+  {% endfor %}
+  <tr><td style="padding:6px 0;">Subtotal</td><td align="right" style="padding:6px 0;">{{ subtotal }}</td></tr>
+  <tr><td style="padding:6px 0;">{% if is_delivery %}Delivery{% else %}Pickup{% endif %}</td><td align="right" style="padding:6px 0;">{{ delivery_fee }}</td></tr>
+  <tr><td style="padding:6px 0;font-weight:bold;">Total</td><td align="right" style="padding:6px 0;font-weight:bold;">{{ total }}</td></tr>
+</table>
+<p style="margin:0 0 8px;">
+  {% if paid_online %}Paid online.{% elif is_delivery %}Pay in cash when it arrives.{% else %}Pay at the shop when you collect.{% endif %}
+</p>
+<p style="margin:0 0 20px;">
+  {% if is_delivery %}Delivering to: {{ address }}{% else %}You'll pick it up from {{ shop_name }}.{% endif %}
+</p>
+<p style="margin:0;"><a href="{{ order_url }}" style="color:#9a4a00;font-weight:bold;">Follow your order</a></p>
+{% endblock %}

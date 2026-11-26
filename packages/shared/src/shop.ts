@@ -24,6 +24,7 @@ export interface ApiShopSummary {
   avg_prep_minutes: number;
   rating_avg: string;
   rating_count: number;
+  logo: string | null;
 }
 
 /** GET /shops/{slug}/. Distance and delivery are only filled in when a position was sent. */
@@ -51,6 +52,8 @@ export interface ApiShopDetail {
   is_accepting_orders: boolean;
   distance_km: number | null;
   can_deliver: boolean | null;
+  logo_url: string | null;
+  banner_url: string | null;
   rating_avg: string;
   rating_count: number;
 }
@@ -74,9 +77,12 @@ export interface ShopSummary {
   minOrder: number;
   rating: number | null;
   ratingCount: number;
+  logoUrl: string | null;
 }
 
 export interface ShopView extends ShopSummary {
+  id: string;
+  bannerUrl: string | null;
   description: string;
   address: string;
   phone: string;
@@ -95,6 +101,7 @@ function toSummary(
   shop: ApiShopSummary | ApiShopDetail,
   distanceKm: number,
   canDeliver: boolean,
+  logoUrl: string | null,
 ): ShopSummary {
   const category = shop.primary_category;
   return {
@@ -115,19 +122,22 @@ function toSummary(
     minOrder: Number(shop.min_order_amount),
     rating: shop.rating_count > 0 ? Number(shop.rating_avg) : null,
     ratingCount: shop.rating_count,
+    logoUrl,
   };
 }
 
 export function toShopSummary(shop: ApiShopSummary): ShopSummary {
-  return toSummary(shop, shop.distance_km, shop.can_deliver);
+  return toSummary(shop, shop.distance_km, shop.can_deliver, shop.logo);
 }
 
 export function toShopView(shop: ApiShopDetail, now?: Date): ShopView {
   return {
-    ...toSummary(shop, shop.distance_km ?? 0, shop.can_deliver ?? false),
+    ...toSummary(shop, shop.distance_km ?? 0, shop.can_deliver ?? false, shop.logo_url),
+    id: shop.id,
     description: shop.description,
     address: [shop.line1, shop.locality, `${shop.city} ${shop.pincode}`].filter(Boolean).join(", "),
     phone: shop.phone,
+    bannerUrl: shop.banner_url,
     hours: hoursToday(shop.opening_hours, now),
     lat: Number(shop.latitude),
     lng: Number(shop.longitude),

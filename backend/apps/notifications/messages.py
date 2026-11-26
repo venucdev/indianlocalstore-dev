@@ -64,3 +64,57 @@ def low_stock_for_seller(variant: ProductVariant) -> tuple[str, str]:
     if variant.stock_quantity == 0:
         return (f"Out of stock: {name}", "Add stock so shoppers can order it again.")
     return (f"Running low: {name}", f"Only {variant.stock_quantity} left.")
+
+
+def order_expired_for_customer(order: Order) -> tuple[str, str]:
+    paid = order.payment_status == Order.PaymentStatus.PAID
+    return (
+        "Your order wasn't accepted in time",
+        f"{order.shop.name} didn't answer order {order.number}, so it was cancelled. "
+        + ("Your payment will be refunded. " if paid else "Nothing was charged. ")
+        + "You can order from another shop.",
+    )
+
+
+def payment_not_completed_for_customer(order: Order) -> tuple[str, str]:
+    return (
+        "Your order was cancelled",
+        f"Order {order.number} wasn't paid for, so it was cancelled. Nothing was charged.",
+    )
+
+
+def refund_started_for_customer(order: Order, amount) -> tuple[str, str]:
+    return (
+        "Your refund has started",
+        f"{_rupees(amount)} for order {order.number} is going back to your original payment "
+        "method. It can take 5 to 7 working days to show up.",
+    )
+
+
+def order_expired_for_seller(order: Order) -> tuple[str, str]:
+    return (
+        f"Order {order.number} expired",
+        "It wasn't accepted in time and was cancelled. Turn on auto-accept if you can't "
+        "watch the app all day.",
+    )
+
+
+def shop_status_for_owner(shop) -> tuple[str, str] | None:
+    """What to tell a shop owner when the platform changes their shop's status."""
+    note = f" Reason: {shop.status_note}" if shop.status_note else ""
+    messages = {
+        "active": (
+            f"{shop.name} is approved",
+            "Shoppers nearby can now find your shop. Switch it to open when you're ready.",
+        ),
+        "rejected": (
+            f"{shop.name} needs changes",
+            f"We couldn't approve your shop yet.{note} Update your details and resubmit.",
+        ),
+        "suspended": (
+            f"{shop.name} is suspended",
+            f"Shoppers can't see your shop right now.{note}",
+        ),
+        "pending_kyc": (f"{shop.name} is under review", "We'll let you know once it's checked."),
+    }
+    return messages.get(shop.status)
