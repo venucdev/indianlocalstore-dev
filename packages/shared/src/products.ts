@@ -146,6 +146,11 @@ export function toListing(card: ApiProductCard, shop: ListingShop): Listing {
   };
 }
 
+/** A saved product, shown as a card. The saved list sends each product with its shop. */
+export function toWishlistListing(product: ApiProductDetail): Listing {
+  return toListing(product, toListingShop(product.shop));
+}
+
 export function dealToListing(deal: ApiDeal): Listing {
   const shop = toListingShop(deal.shop);
   return {

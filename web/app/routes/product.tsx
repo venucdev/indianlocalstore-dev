@@ -11,6 +11,7 @@ import { Icon } from "~/components/ui/Icon";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { QuantityControl } from "~/components/ui/Stepper";
+import { WishlistButton } from "~/features/wishlist/WishlistButton";
 import { CartBar } from "~/features/cart/CartBar";
 import { useCart } from "~/features/cart/cart-context";
 import type { ProductPage } from "@ils/shared";
@@ -80,7 +81,10 @@ function ProductView({ product }: { product: ProductPage }) {
 
         <div className="product-detail__info">
           {product.brand && <p className="product-detail__brand">{product.brand}</p>}
-          <h2 className="product-detail__name">{product.name}</h2>
+          <div className="product-detail__title-row">
+            <h2 className="product-detail__name">{product.name}</h2>
+            <WishlistButton productId={product.id} />
+          </div>
 
           <div className="product-detail__price">
             <span className="product-detail__sale">{formatINR(variant.price)}</span>

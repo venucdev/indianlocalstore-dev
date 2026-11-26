@@ -45,6 +45,13 @@ export default function Profile() {
           onPress={() => router.push("/addresses")}
         />
         <List.Item
+          title="Wishlist"
+          description="Saved for later"
+          left={(props) => <List.Icon {...props} icon="heart-outline" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => router.push("/wishlist")}
+        />
+        <List.Item
           title="Notifications"
           description="Order updates and offers"
           left={(props) => <List.Icon {...props} icon="bell-outline" />}

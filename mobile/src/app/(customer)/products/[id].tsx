@@ -14,6 +14,7 @@ import { ProductCard } from "~/components/ProductCard";
 import { QuantityControl } from "~/components/QuantityControl";
 import { QueryError } from "~/components/QueryError";
 import { SectionHeader } from "~/components/SectionHeader";
+import { WishlistButton } from "~/components/WishlistButton";
 import { useCart } from "~/features/cart/cart-context";
 import { useProduct, useShopProducts } from "~/features/catalog/queries";
 import { ApiError } from "~/lib/api-client";
@@ -87,9 +88,12 @@ function ProductView({ product }: { product: ProductPage }) {
               {product.brand}
             </Text>
           ) : null}
-          <Text variant="headlineSmall" style={styles.name}>
-            {product.name}
-          </Text>
+          <View style={styles.titleRow}>
+            <Text variant="headlineSmall" style={[styles.name, styles.flex]}>
+              {product.name}
+            </Text>
+            <WishlistButton productId={product.id} />
+          </View>
 
           <View style={styles.price}>
             <Text variant="headlineSmall" style={styles.sale}>
@@ -228,6 +232,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.small,
   },
   info: { gap: space[1] },
+  titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  flex: { flex: 1 },
   name: { fontWeight: "700" },
   price: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: space[3] },
   sale: { fontWeight: "700" },

@@ -48,6 +48,7 @@ const APP_ICONS = [
   "edit",
   "edit_note",
   "expand_more",
+  "favorite",
   "format_paint",
   "grain",
   "hardware",

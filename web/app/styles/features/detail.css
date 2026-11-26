@@ -208,3 +208,14 @@
 .shop-chip__name {
   font: var(--md-sys-typescale-emphasized-title-medium);
 }
+
+.product-detail__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+}
+
+.wishlist-button--saved {
+  color: var(--md-sys-color-error);
+}
