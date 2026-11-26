@@ -15,6 +15,8 @@ export default function SellerLayout() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="order/[id]" options={{ title: "Order" }} />
+      <Stack.Screen name="product/new" options={{ title: "Add a product" }} />
+      <Stack.Screen name="product/[id]" options={{ title: "Product" }} />
     </Stack>
   );
 }
