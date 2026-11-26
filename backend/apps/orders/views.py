@@ -1,4 +1,5 @@
 import uuid
+from datetime import timedelta
 
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -12,7 +13,7 @@ from apps.core.pagination import DefaultPagination
 from apps.core.permissions import IsSeller
 from apps.shops.selectors import get_owned_shop
 
-from . import selectors, services
+from . import reports, selectors, services
 from .models import Order
 from .serializers import (
     AddToCartSerializer,
@@ -21,6 +22,8 @@ from .serializers import (
     CartSerializer,
     CheckoutSerializer,
     OrderSerializer,
+    SellerDashboardSerializer,
+    SellerFinancialsSerializer,
     SellerOrderSerializer,
     TransitionSerializer,
 )
@@ -240,3 +243,58 @@ class SellerOrderTransitionView(APIView):
             reason=serializer.validated_data["reason"],
         )
         return Response(SellerOrderSerializer(_shop_order(request, order_id)).data)
+
+
+# --- Seller reports ------------------------------------------------------------------------------
+
+MAX_REPORT_DAYS = 366
+DEFAULT_REPORT_DAYS = 7
+
+
+class FinancialsQuerySerializer(serializers.Serializer):
+    date_from = serializers.DateField(required=False)
+    date_to = serializers.DateField(required=False)
+
+    def validate(self, attrs):
+        date_to = attrs.get("date_to") or reports.local_day()
+        date_from = attrs.get("date_from") or date_to - timedelta(days=DEFAULT_REPORT_DAYS - 1)
+        if date_from > date_to:
+            raise serializers.ValidationError({"from": "Start the range on or before its end."})
+        if (date_to - date_from).days >= MAX_REPORT_DAYS:
+            raise serializers.ValidationError(
+                {"from": f"Choose a range of at most {MAX_REPORT_DAYS} days."}
+            )
+        return {"date_from": date_from, "date_to": date_to}
+
+
+class SellerDashboardView(APIView):
+    permission_classes = [IsSeller]
+
+    @extend_schema(responses={200: SellerDashboardSerializer}, tags=["seller"])
+    def get(self, request):
+        shop = get_owned_shop(request.user)
+        return Response(SellerDashboardSerializer(reports.dashboard(shop)).data)
+
+
+class SellerFinancialsView(APIView):
+    permission_classes = [IsSeller]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("from", str, description="First day, YYYY-MM-DD."),
+            OpenApiParameter("to", str, description="Last day, YYYY-MM-DD."),
+        ],
+        responses={200: SellerFinancialsSerializer},
+        tags=["seller"],
+    )
+    def get(self, request):
+        params = {
+            field: request.query_params[name]
+            for field, name in (("date_from", "from"), ("date_to", "to"))
+            if name in request.query_params
+        }
+        query = FinancialsQuerySerializer(data=params)
+        query.is_valid(raise_exception=True)
+        shop = get_owned_shop(request.user)
+        report = reports.financials(shop, **query.validated_data)
+        return Response(SellerFinancialsSerializer(report).data)

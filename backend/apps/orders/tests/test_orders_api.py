@@ -1,6 +1,8 @@
 import uuid
+from datetime import UTC, datetime
 
 import pytest
+import time_machine
 from django.urls import reverse
 
 from apps.orders.models import Order
@@ -151,8 +153,11 @@ class TestCheckout:
 
 class TestListAndDetail:
     def test_lists_only_my_orders_newest_first(self, user, client):
-        first = place(user)
-        second = place(user)
+        # Placed a minute apart: two orders in the same instant have no newest.
+        with time_machine.travel(datetime(2026, 11, 24, 6, 0, tzinfo=UTC), tick=False):
+            first = place(user)
+        with time_machine.travel(datetime(2026, 11, 24, 6, 1, tzinfo=UTC), tick=False):
+            second = place(user)
         place(UserFactory())
 
         body = client.get(reverse("orders")).json()

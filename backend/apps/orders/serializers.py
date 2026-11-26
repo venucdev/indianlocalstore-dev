@@ -176,3 +176,64 @@ class SellerOrderSerializer(OrderSerializer):
 class TransitionSerializer(serializers.Serializer):
     to_status = serializers.ChoiceField(choices=[s.value for s in Status])
     reason = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
+
+
+# --- Seller reports ------------------------------------------------------------------------------
+
+
+class LowStockSerializer(serializers.Serializer):
+    variant_id = serializers.UUIDField()
+    product_name = serializers.CharField()
+    variant_name = serializers.CharField()
+    stock_quantity = serializers.IntegerField()
+
+
+class DashboardShopSerializer(serializers.Serializer):
+    is_open = serializers.BooleanField()
+    auto_accept_orders = serializers.BooleanField()
+    status = serializers.CharField()
+
+
+class SellerDashboardSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    gmv_today = serializers.DecimalField(max_digits=12, decimal_places=2)
+    orders_today = serializers.IntegerField()
+    pending_count = serializers.IntegerField()
+    status_counts = serializers.DictField(child=serializers.IntegerField())
+    low_stock = LowStockSerializer(many=True)
+    shop = DashboardShopSerializer()
+
+
+class FinancialDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    orders = serializers.IntegerField()
+    gross = serializers.DecimalField(max_digits=12, decimal_places=2)
+    commission = serializers.DecimalField(max_digits=12, decimal_places=2)
+    net = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class FinancialOrderSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    number = serializers.CharField()
+    delivered_at = serializers.DateTimeField()
+    total = serializers.DecimalField(max_digits=12, decimal_places=2)
+    commission = serializers.DecimalField(max_digits=12, decimal_places=2)
+    net = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class SellerFinancialsSerializer(serializers.Serializer):
+    # "from" is a Python keyword, so the response says it through the field's source.
+    from_ = serializers.DateField(source="from")
+    to = serializers.DateField()
+    gross = serializers.DecimalField(max_digits=12, decimal_places=2)
+    commission = serializers.DecimalField(max_digits=12, decimal_places=2)
+    refunds = serializers.DecimalField(max_digits=12, decimal_places=2)
+    net = serializers.DecimalField(max_digits=12, decimal_places=2)
+    order_count = serializers.IntegerField()
+    days = FinancialDaySerializer(many=True)
+    orders = FinancialOrderSerializer(many=True)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["from"] = data.pop("from_")
+        return data

@@ -11,6 +11,8 @@ urlpatterns = [
     path("orders/", views.OrdersView.as_view(), name="orders"),
     path("orders/<uuid:order_id>/", views.OrderView.as_view(), name="order-detail"),
     path("orders/<uuid:order_id>/cancel/", views.OrderCancelView.as_view(), name="order-cancel"),
+    path("seller/dashboard/", views.SellerDashboardView.as_view(), name="seller-dashboard"),
+    path("seller/financials/", views.SellerFinancialsView.as_view(), name="seller-financials"),
     path("seller/orders/", views.SellerOrdersView.as_view(), name="seller-orders"),
     path("seller/orders/<uuid:order_id>/", views.SellerOrderView.as_view(), name="seller-order"),
     path(

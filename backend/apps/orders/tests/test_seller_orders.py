@@ -1,4 +1,7 @@
+from datetime import UTC, datetime
+
 import pytest
+import time_machine
 from django.urls import reverse
 
 from apps.orders.tests.factories import place, stocked_variant
@@ -43,7 +46,11 @@ class TestWhoMayUseIt:
 
 class TestListing:
     def test_lists_only_this_shops_orders_newest_first(self, shop, client):
-        first, second = order_here(shop), order_here(shop)
+        # Placed a minute apart: two orders in the same instant have no newest.
+        with time_machine.travel(datetime(2026, 11, 24, 6, 0, tzinfo=UTC), tick=False):
+            first = order_here(shop)
+        with time_machine.travel(datetime(2026, 11, 24, 6, 1, tzinfo=UTC), tick=False):
+            second = order_here(shop)
         order_here(ShopFactory())
 
         body = client.get(reverse("seller-orders")).json()

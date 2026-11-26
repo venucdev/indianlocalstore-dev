@@ -77,7 +77,9 @@ def test_the_shared_typescript_table_says_the_same():
     ]
 
     in_typescript = {}
-    for current, moves in re.findall(r"^\s+(\w+): \{(.+)\},$", block, flags=re.MULTILINE):
+    # A row may sit on one line or be wrapped over several by the formatter.
+    rows = re.findall(r"^  (\w+): \{(.*?)\},$", block, flags=re.MULTILINE | re.DOTALL)
+    for current, moves in rows:
         for target, actors in re.findall(r"(\w+): \[([^\]]*)\]", moves):
             in_typescript[(current, target)] = set(re.findall(r'"(\w+)"', actors))
 
