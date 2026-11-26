@@ -71,6 +71,18 @@ export function useShopSwitches() {
   });
 }
 
+/** Save a new logo or banner id on the shop ("" takes the photo off). */
+export function useUpdateShopPhotos() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: (input: { logo_public_id: string } | { banner_public_id: string }) =>
+      api<SellerShop>("/seller/shop/", { method: "PATCH", body: input }),
+    onSuccess: (shop) => queryClient.setQueryData(keys.shop(user?.id), shop),
+  });
+}
+
 export function useShopOrders(tab: OrderTab) {
   const { user } = useAuth();
   return useInfiniteQuery({

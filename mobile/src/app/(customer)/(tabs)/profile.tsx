@@ -45,6 +45,13 @@ export default function Profile() {
           onPress={() => router.push("/addresses")}
         />
         <List.Item
+          title="Messages"
+          description="Chat with shops"
+          left={(props) => <List.Icon {...props} icon="chat-outline" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => router.push("/chats")}
+        />
+        <List.Item
           title="Wishlist"
           description="Saved for later"
           left={(props) => <List.Icon {...props} icon="heart-outline" />}

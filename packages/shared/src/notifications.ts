@@ -29,6 +29,8 @@ export interface AppNotification {
   read: boolean;
   /** The order it is about, if any. */
   orderId: string | null;
+  /** The chat thread it is about, for message notifications. */
+  conversationId: string | null;
   /** The status the order moved to, for order messages. */
   status: OrderStatus | null;
   /** The website path it points to. The apps route from `orderId` and `kind` instead. */
@@ -51,6 +53,7 @@ export function toAppNotification(notification: ApiNotification): AppNotificatio
     at: notification.created_at,
     read: notification.read,
     orderId: text(notification.data.order_id),
+    conversationId: text(notification.data.conversation_id),
     status: text(notification.data.status) as OrderStatus | null,
     route: text(notification.data.route),
   };

@@ -29,9 +29,19 @@ describe("toAppNotification", () => {
       at: "2026-11-27T06:30:00Z",
       read: false,
       orderId: "o1",
+      conversationId: null,
       status: "accepted",
       route: "/orders/o1",
     });
+  });
+
+  it("pulls out the conversation a chat message belongs to", () => {
+    const chat = {
+      ...api,
+      kind: "chat_message" as const,
+      data: { conversation_id: "c1", route: "/chats/c1" },
+    };
+    expect(toAppNotification(chat)).toMatchObject({ conversationId: "c1", orderId: null });
   });
 
   it("copes with a message that points nowhere", () => {

@@ -313,16 +313,21 @@ expiry; signed photo uploads; shop documents with admin approval (approving need
 status emails and notices to shop owners; receipts and refund emails; customer-to-shop chat with
 unread counts and notifications; code checks in GitHub (lint, format, types, all tests).
 
-**Demo without accounts:** mock-server/ fakes Razorpay and Cloudinary; run `scripts\startdemo.bat` to see online payment and photo upload working today (see its README). It does not replace the real test-mode check in section 4.
+**Demo without accounts:** `mock-server/` fakes Razorpay and Cloudinary. Run
+`scripts\startdemo.bat` to see online payment and photo upload working today (see its README). It
+does not replace the real test-mode check in section 4.
 
-**Built (website):** pay online, "Pay now" on an unpaid order, and customer and shop-owner chat.
+**Built (website):** pay online and "Pay now" on an unpaid order; customer and shop-owner chat; shop
+logo and banner upload; a Verification page for shop papers; a Settings page.
+
+**Built (mobile app):** chat for shoppers and shop owners; shop logo and banner (gallery or camera);
+a Verification screen. These were checked in the app's browser build, not yet on a real phone.
 
 **Left, no input needed from you** (I will continue with these):
 
-- Mobile screens: chat, shop documents and photos, "pay online" (after the development build).
-- Website screens: shop documents and photo upload, a settings page.
-- Mobile: a State → District → Area location picker, a faster Home list, editing a shop and its
-  photos on the phone, stock history.
+- Mobile: "pay online" (needs a development build first), editing a shop's details and hours, a
+  State → District → Area location picker, a faster Home list, stock history.
+- Product photos (backend and both apps).
 - Shop payouts, once you decide 6.1.
 
 The status of each is in `dev-tracker/11-task-tracker.md` (top rows are the newest).

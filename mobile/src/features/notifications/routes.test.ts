@@ -13,6 +13,7 @@ function note(overrides: Partial<AppNotification>): AppNotification {
     at: "2026-11-27T06:30:00Z",
     read: false,
     orderId: null,
+    conversationId: null,
     status: null,
     route: null,
     ...overrides,
@@ -36,6 +37,18 @@ describe("routeFor", () => {
 
   it("sends a low-stock message to the products", () => {
     expect(routeFor(note({ kind: "low_stock" }), "seller")).toBe("/products");
+  });
+
+  it("opens the conversation for a chat message, on the right side", () => {
+    const message = note({ kind: "chat_message", conversationId: "c1" });
+    expect(routeFor(message, "customer")).toEqual({
+      pathname: "/chats/[id]",
+      params: { id: "c1" },
+    });
+    expect(routeFor(message, "seller")).toEqual({
+      pathname: "/chat/[id]",
+      params: { id: "c1" },
+    });
   });
 
   it("leaves messages with nowhere to go on the list", () => {

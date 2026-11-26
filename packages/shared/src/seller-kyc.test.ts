@@ -22,6 +22,11 @@ describe("statusExplanation", () => {
     expect(text).toContain("send it for review again");
   });
 
+  it("ends the reason with a single full stop however it was typed", () => {
+    expect(statusExplanation("rejected", "ID is blurry")).toContain("Reason: ID is blurry. Fix");
+    expect(statusExplanation("rejected", "ID is blurry. ")).toContain("Reason: ID is blurry. Fix");
+  });
+
   it("leaves out the reason line when there is none", () => {
     expect(statusExplanation("suspended", "")).not.toContain("Reason");
   });

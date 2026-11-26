@@ -93,6 +93,7 @@ const APP_ICONS = [
   "search",
   "sell",
   "send",
+  "settings",
   "shopping_bag",
   "shopping_cart",
   "skillet",

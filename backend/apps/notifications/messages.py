@@ -101,7 +101,8 @@ def order_expired_for_seller(order: Order) -> tuple[str, str]:
 
 def shop_status_for_owner(shop) -> tuple[str, str] | None:
     """What to tell a shop owner when the platform changes their shop's status."""
-    note = f" Reason: {shop.status_note}" if shop.status_note else ""
+    # The admin types the reason freely, so give it exactly one full stop.
+    note = f" Reason: {shop.status_note.rstrip('.!? ')}." if shop.status_note else ""
     messages = {
         "active": (
             f"{shop.name} is approved",

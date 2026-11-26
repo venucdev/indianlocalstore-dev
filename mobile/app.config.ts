@@ -44,6 +44,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     [
+      "expo-image-picker",
+      {
+        photosPermission:
+          "IndianLocalStore uses your photos so you can add pictures of your shop and its papers.",
+        cameraPermission:
+          "IndianLocalStore uses your camera so you can take pictures of your shop and its papers.",
+        // Photos only; the app never records audio.
+        microphonePermission: false,
+      },
+    ],
+    [
       "expo-location",
       {
         locationWhenInUsePermission:

@@ -1,0 +1,85 @@
+/* Photo upload and shop documents */
+.photo-picker {
+  display: flex;
+  gap: var(--app-space-4);
+  padding: var(--app-space-4);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--app-card-container);
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+.photo-picker__preview {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.photo-picker__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-picker__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+}
+
+.photo-picker__label,
+.kyc-card__title {
+  margin: 0;
+  font: var(--md-sys-typescale-emphasized-title-medium);
+}
+
+.photo-picker__hint,
+.kyc-card__hint {
+  margin: 0;
+  font: var(--md-sys-typescale-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.photo-picker__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+}
+
+.kyc-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kyc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-3);
+  padding: var(--app-space-4);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--app-card-container);
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+.kyc-card__head {
+  display: flex;
+  gap: var(--app-space-3);
+}
+
+.kyc-card__file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: var(--md-sys-typescale-body-medium);
+}

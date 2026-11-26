@@ -38,7 +38,8 @@ export function describeMissing(missing: KycKind[]): string {
 
 /** What to say when a shop was not approved or was paused, using the platform's own reason. */
 export function statusExplanation(status: KycOverview["status"], note: string): string {
-  const reason = note ? ` Reason: ${note}` : "";
+  // The admin types the reason freely, so give it exactly one full stop.
+  const reason = note ? ` Reason: ${note.replace(/[.!?\s]+$/, "")}.` : "";
   if (status === "rejected") {
     return `We couldn't approve your shop yet.${reason} Fix the details, then send it for review again.`;
   }

@@ -147,6 +147,15 @@ function QuickLinks({ signedIn }: { signedIn: boolean }) {
           <span className="quick-link__hint">Saved for later</span>
         </Link>
       )}
+      {signedIn && (
+        <Link to="/account/settings" className="quick-link">
+          <span className="quick-link__icon quick-link__icon--secondary">
+            <Icon name="settings" filled />
+          </span>
+          <span className="quick-link__title">Settings</span>
+          <span className="quick-link__hint">Name, phone, alerts</span>
+        </Link>
+      )}
       <Link to="/location" className="quick-link">
         <span className="quick-link__icon quick-link__icon--tertiary">
           <Icon name="location_on" filled />

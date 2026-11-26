@@ -12,6 +12,7 @@ import { LoadingScreen } from "~/components/LoadingScreen";
 import { ProductCard } from "~/components/ProductCard";
 import { QueryError } from "~/components/QueryError";
 import { SectionHeader } from "~/components/SectionHeader";
+import { useOpenConversation } from "~/features/chat/queries";
 import { useShopProducts } from "~/features/catalog/queries";
 import { useShop } from "~/features/shops/queries";
 import { ApiError } from "~/lib/api-client";
@@ -191,6 +192,8 @@ function Fact({ icon, text, color }: { icon: string; text: string; color: string
 
 function ShopAbout({ shop }: { shop: ShopView }) {
   const theme = useTheme();
+  const router = useRouter();
+  const open = useOpenConversation();
   const muted = { color: theme.colors.onSurfaceVariant };
 
   return (
@@ -204,6 +207,26 @@ function ShopAbout({ shop }: { shop: ShopView }) {
         muted={muted}
         onPress={() => void Linking.openURL(`tel:${shop.phone.replace(/\s/g, "")}`)}
       />
+      <AboutRow
+        icon="chat-outline"
+        text={open.isPending ? "Opening chat…" : "Message the shop"}
+        muted={muted}
+        onPress={() => {
+          if (open.isPending) return;
+          open.mutate(shop.id, {
+            onSuccess: (thread) =>
+              router.push({
+                pathname: "/chats/[id]",
+                params: { id: thread.id, name: thread.with_name },
+              }),
+          });
+        }}
+      />
+      {open.isError ? (
+        <Text variant="bodySmall" style={{ color: theme.colors.error }}>
+          {open.error instanceof ApiError ? open.error.message : "Couldn't open the chat."}
+        </Text>
+      ) : null}
       {shop.minOrder > 0 ? (
         <AboutRow
           icon="shopping-outline"

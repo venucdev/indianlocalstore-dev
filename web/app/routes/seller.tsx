@@ -42,7 +42,11 @@ function Dashboard({ shop }: { shop: SellerShop }) {
   const steps = [
     { done: true, label: "Shop details added", to: "/seller/shop" },
     { done: (productCount ?? 0) > 0, label: "Add your first product", to: "/seller/products/new" },
-    { done: shop.status === "active", label: "Get approved by our team" },
+    {
+      done: shop.status === "active",
+      label: "Send your documents and get approved",
+      to: "/seller/verification",
+    },
     { done: shop.is_open, label: "Switch on “Open for orders”" },
   ];
   const doneCount = steps.filter((step) => step.done).length;

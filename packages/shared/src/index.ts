@@ -18,6 +18,8 @@ export * from "./seller-shop";
 export * from "./seller-kyc";
 export * from "./payments";
 export * from "./chat";
+export * from "./media";
+export * from "./settings";
 export * from "./seller-products";
 export * from "./seller-reports";
 export * from "./notifications";

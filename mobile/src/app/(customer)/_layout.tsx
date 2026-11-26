@@ -23,6 +23,8 @@ export default function CustomerLayout() {
           <Stack.Screen name="search" options={{ title: "Search" }} />
           <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
           <Stack.Screen name="wishlist" options={{ title: "Wishlist" }} />
+          <Stack.Screen name="chats/index" options={{ title: "Messages" }} />
+          <Stack.Screen name="chats/[id]" options={{ title: "Messages" }} />
           <Stack.Screen name="shops/[slug]" options={{ title: "Shop" }} />
           <Stack.Screen name="products/[id]" options={{ title: "Product" }} />
           <Stack.Screen name="checkout/[shopSlug]" options={{ title: "Checkout" }} />

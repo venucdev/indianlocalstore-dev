@@ -10,6 +10,11 @@ export function routeFor(notification: AppNotification, role: Role | undefined):
       ? { pathname: "/order/[id]", params: { id: notification.orderId } }
       : { pathname: "/orders/[id]", params: { id: notification.orderId } };
   }
+  if (notification.conversationId) {
+    return role === "seller"
+      ? { pathname: "/chat/[id]", params: { id: notification.conversationId } }
+      : { pathname: "/chats/[id]", params: { id: notification.conversationId } };
+  }
   if (notification.kind === "low_stock" && role === "seller") return "/products";
   return null;
 }

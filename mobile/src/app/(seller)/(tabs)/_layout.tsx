@@ -3,6 +3,7 @@ import type { ColorValue } from "react-native";
 import { Icon } from "react-native-paper";
 
 import { AppTabBar } from "~/components/AppTabBar";
+import { useChatUnread } from "~/features/chat/queries";
 import { useWaitingOrders } from "~/features/seller/queries";
 
 const icon =
@@ -15,6 +16,7 @@ const icon =
 export default function SellerTabs() {
   // The orders tab shows how many are waiting, so a new order is hard to miss.
   const waiting = useWaitingOrders();
+  const unreadChats = useChatUnread();
 
   return (
     <Tabs tabBar={(props) => <AppTabBar {...props} />} screenOptions={{ headerShown: false }}>
@@ -38,6 +40,14 @@ export default function SellerTabs() {
         options={{
           title: "Products",
           tabBarIcon: icon("package-variant", "package-variant-closed"),
+        }}
+      />
+      <Tabs.Screen
+        name="messages"
+        options={{
+          title: "Messages",
+          tabBarIcon: icon("chat", "chat-outline"),
+          tabBarBadge: unreadChats.data && unreadChats.data > 0 ? unreadChats.data : undefined,
         }}
       />
       <Tabs.Screen
