@@ -16,6 +16,7 @@ import { Icon } from "~/components/ui/Icon";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { ApiError } from "~/lib/api-client";
+import { OrderFeedback } from "~/features/orders/OrderFeedback";
 import { OrderStatusChip } from "~/features/orders/OrderStatusChip";
 import { OrderTimeline } from "~/features/orders/OrderTimeline";
 import { useCancelOrder, useOrder } from "~/features/orders/queries";
@@ -117,6 +118,12 @@ function OrderView({ order }: { order: Order }) {
             <dt>Subtotal</dt>
             <dd>{formatINR(order.subtotal)}</dd>
           </div>
+          {order.discount > 0 && (
+            <div className="bill__row">
+              <dt>Coupon{order.couponCode && ` ${order.couponCode}`}</dt>
+              <dd>−{formatINR(order.discount)}</dd>
+            </div>
+          )}
           <div className="bill__row">
             <dt>{order.fulfillment === "delivery" ? "Delivery" : "Pickup"}</dt>
             <dd>{order.deliveryFee === 0 ? "Free" : formatINR(order.deliveryFee)}</dd>
@@ -159,6 +166,8 @@ function OrderView({ order }: { order: Order }) {
           )}
         </ul>
       </section>
+
+      <OrderFeedback order={order} />
 
       {canCancel &&
         (confirmingCancel ? (

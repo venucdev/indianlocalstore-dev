@@ -100,7 +100,7 @@ class TestListing:
         for _ in range(6):
             order_here(shop)
 
-        with django_assert_max_num_queries(6):
+        with django_assert_max_num_queries(7):
             client.get(reverse("seller-orders"))
 
     def test_another_shops_order_is_not_found(self, client):

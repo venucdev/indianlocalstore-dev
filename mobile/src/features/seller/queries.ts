@@ -8,6 +8,7 @@ import {
   type OrderTab,
   type Page,
   type SellerShop,
+  type ShopInput,
   type ShopSwitches,
 } from "@ils/shared";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -48,6 +49,18 @@ export function useMyShop() {
         throw error;
       }
     },
+  });
+}
+
+/** Open the shop the first time (POST), or save changes to it afterwards (PATCH). */
+export function useSaveShop(exists: boolean) {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: (input: ShopInput) =>
+      api<SellerShop>("/seller/shop/", { method: exists ? "PATCH" : "POST", body: input }),
+    onSuccess: (shop) => queryClient.setQueryData(keys.shop(user?.id), shop),
   });
 }
 

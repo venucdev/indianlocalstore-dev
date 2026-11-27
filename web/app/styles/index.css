@@ -20,6 +20,7 @@
 @import "./components/switch.css";
 @import "./components/snackbar.css";
 @import "./components/page-header.css";
+@import "./components/dialog.css";
 
 @import "./features/hero.css";
 @import "./features/category-tile.css";

@@ -81,7 +81,9 @@ def _problem_with(item: CartItem) -> str | None:
 
 
 def _with_details(orders: QuerySet[Order]) -> QuerySet[Order]:
-    return orders.select_related("shop", "customer").prefetch_related("items", "events")
+    return orders.select_related("shop", "customer", "review").prefetch_related(
+        "items", "events", "refund_requests"
+    )
 
 
 def customer_orders(user: User, *, scope: str = "") -> QuerySet[Order]:

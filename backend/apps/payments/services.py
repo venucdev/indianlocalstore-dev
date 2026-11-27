@@ -8,9 +8,11 @@ or twice; `confirm_payment` is safe to call any number of times.
 
 import logging
 from datetime import timedelta
+from decimal import Decimal
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import Sum
 from django.utils import timezone
 
 from apps.core.exceptions import DomainError
@@ -22,7 +24,7 @@ from apps.orders.models import Order
 from apps.orders.state import Actor, Status
 
 from . import razorpay
-from .models import Payment, Refund, WebhookEvent
+from .models import Payment, Payout, Refund, RefundRequest, WebhookEvent
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +36,22 @@ class PaymentCheckFailed(DomainError):
     code = "payment_verification_failed"
     status_code = 400
     message = "We couldn't confirm this payment. If money was taken it will be refunded."
+
+
+class RefundAmountInvalid(DomainError):
+    code = "refund_amount_invalid"
+    message = "That refund amount is not possible."
+
+
+class RefundRequestNotAllowed(DomainError):
+    code = "refund_request_not_allowed"
+    message = "A refund can't be requested for this order."
+
+
+class RefundRequestClosed(DomainError):
+    code = "refund_request_closed"
+    message = "This request has already been dealt with."
+    status_code = 409
 
 
 # --- Starting a payment ------------------------------------------------------------------------
@@ -153,9 +171,18 @@ def record_failed_attempt(*, razorpay_order_id: str, reason: str) -> None:
 # --- Refunds -----------------------------------------------------------------------------------
 
 
-def start_refund(order_id, *, reason: str = "") -> Refund | None:
-    """Send a paid order's money back, in full. Does nothing if it was never paid or is already
-    being refunded."""
+def refundable_amount(payment: Payment) -> Decimal:
+    """What is still left to give back: the payment less refunds that went through or are on
+    their way."""
+    taken = payment.refunds.exclude(status=Refund.Status.FAILED).aggregate(total=Sum("amount"))
+    return payment.amount - (taken["total"] or Decimal("0"))
+
+
+def start_refund(order_id, *, reason: str = "", amount: Decimal | None = None) -> Refund | None:
+    """Send a paid order's money back: all that is left, or `amount` of it.
+
+    Does nothing if the order was never paid, or a refund is already on its way.
+    """
     with transaction.atomic():
         order = (
             Order.objects.select_for_update(of=("self",))
@@ -163,9 +190,15 @@ def start_refund(order_id, *, reason: str = "") -> Refund | None:
             .get(pk=order_id)
         )
         payment = Payment.objects.filter(order=order, status=Payment.Status.PAID).first()
-        if payment is None or order.payment_status != Order.PaymentStatus.PAID:
+        refundable_states = (Order.PaymentStatus.PAID, Order.PaymentStatus.PARTIALLY_REFUNDED)
+        if payment is None or order.payment_status not in refundable_states:
             return None
-        refund = Refund.objects.create(payment=payment, amount=payment.amount, reason=reason[:300])
+
+        left = refundable_amount(payment)
+        amount = left if amount is None else amount
+        if amount <= 0 or amount > left:
+            raise RefundAmountInvalid(f"The refund must be between ₹0.01 and ₹{left}.")
+        refund = Refund.objects.create(payment=payment, amount=amount, reason=reason[:300])
         order.payment_status = Order.PaymentStatus.REFUND_PENDING
         order.save(update_fields=["payment_status", "updated_at"])
 
@@ -228,8 +261,14 @@ def finish_refund(*, razorpay_refund_id: str, razorpay_payment_id: str = "") -> 
             return
         refund.status = Refund.Status.PROCESSED
         refund.save()
+        everything_back = refundable_amount(refund.payment) == 0
         Order.objects.filter(pk=refund.payment.order_id).update(
-            payment_status=Order.PaymentStatus.REFUNDED, updated_at=timezone.now()
+            payment_status=(
+                Order.PaymentStatus.REFUNDED
+                if everything_back
+                else Order.PaymentStatus.PARTIALLY_REFUNDED
+            ),
+            updated_at=timezone.now(),
         )
 
 
@@ -254,6 +293,127 @@ def retry_unsent_refunds(*, now=None) -> int:
         refund.refresh_from_db()
         sent += bool(refund.razorpay_refund_id)
     return sent
+
+
+# --- The payout ledger -------------------------------------------------------------------------
+
+
+def ledger(shop) -> dict:
+    """What we owe a shop, or it owes us, from its delivered orders and what has been paid.
+
+    Online orders: we took the customer's money, so we owe the shop the order total less our
+    commission, less anything refunded afterwards. Cash orders: the shop kept the money, so it owes
+    us the commission. Payouts are what we have already sent. A negative balance means the shop
+    owes us.
+    """
+    delivered = Order.objects.filter(shop=shop, status=Status.DELIVERED)
+    online = delivered.filter(payment_method=Order.PaymentMethod.ONLINE).aggregate(
+        total=Sum("total_amount"), commission=Sum("commission_amount")
+    )
+    cash_commission = delivered.filter(payment_method=Order.PaymentMethod.COD).aggregate(
+        commission=Sum("commission_amount")
+    )["commission"]
+    refunded = Refund.objects.filter(
+        payment__order__in=delivered, status__in=[Refund.Status.PENDING, Refund.Status.PROCESSED]
+    ).aggregate(total=Sum("amount"))["total"]
+    paid_out = Payout.objects.filter(shop=shop).aggregate(total=Sum("amount"))["total"]
+
+    zero = Decimal("0.00")
+    earned = (online["total"] or zero) - (online["commission"] or zero)
+    summary = {
+        "earned_online": earned,
+        "refunded": refunded or zero,
+        "commission_owed_on_cash": cash_commission or zero,
+        "paid_out": paid_out or zero,
+    }
+    summary["balance"] = (
+        summary["earned_online"]
+        - summary["refunded"]
+        - summary["commission_owed_on_cash"]
+        - summary["paid_out"]
+    )
+    return summary
+
+
+# --- Refund requests ---------------------------------------------------------------------------
+
+# How long after delivery a customer can still ask for money back.
+REFUND_REQUEST_DAYS = 7
+
+
+def refund_request_block(order: Order, *, now=None) -> str | None:
+    """Why this order can't have a refund requested right now, or None when it can."""
+    if order.payment_method != Order.PaymentMethod.ONLINE:
+        return "Cash orders can't be refunded here. Please talk to the shop."
+    if order.payment_status not in (
+        Order.PaymentStatus.PAID,
+        Order.PaymentStatus.PARTIALLY_REFUNDED,
+    ):
+        return "There is no payment left to refund."
+    if order.status != Status.DELIVERED or order.delivered_at is None:
+        return "You can ask for a refund once the order has been delivered."
+    if (now or timezone.now()) - order.delivered_at > timedelta(days=REFUND_REQUEST_DAYS):
+        return f"Refunds can only be requested within {REFUND_REQUEST_DAYS} days of delivery."
+    if any(req.status == RefundRequest.Status.OPEN for req in order.refund_requests.all()):
+        return "You already have a request waiting for a decision."
+    return None
+
+
+@transaction.atomic
+def request_refund(*, order: Order, customer, reason: str) -> RefundRequest:
+    order = Order.objects.select_for_update(of=("self",)).get(pk=order.pk)
+    if order.customer_id != customer.pk:
+        raise RefundRequestNotAllowed("This is not your order.")
+    problem = refund_request_block(order)
+    if problem:
+        raise RefundRequestNotAllowed(problem)
+    return RefundRequest.objects.create(order=order, customer=customer, reason=reason.strip())
+
+
+def _tell_customer(request: RefundRequest, title: str, body: str) -> None:
+    notifications.notify_on_commit(
+        user=request.customer,
+        kind=Notification.Kind.REFUND_STATUS,
+        title=title,
+        body=body,
+        data={"order_id": str(request.order_id), "route": f"/orders/{request.order_id}"},
+    )
+
+
+@transaction.atomic
+def approve_refund_request(
+    request: RefundRequest, *, amount: Decimal | None = None, note: str = ""
+) -> RefundRequest:
+    """Say yes, and send the money: all that is left, or `amount` of it."""
+    request = RefundRequest.objects.select_for_update().get(pk=request.pk)
+    if request.status != RefundRequest.Status.OPEN:
+        raise RefundRequestClosed()
+    refund = start_refund(request.order_id, reason=f"Requested: {request.reason}", amount=amount)
+    if refund is None:
+        raise RefundRequestNotAllowed("There is no payment left to refund for this order.")
+    request.status = RefundRequest.Status.APPROVED
+    request.amount = refund.amount
+    request.admin_note = note[:300]
+    request.resolved_at = timezone.now()
+    request.save()
+    return request
+
+
+@transaction.atomic
+def decline_refund_request(request: RefundRequest, *, note: str) -> RefundRequest:
+    request = RefundRequest.objects.select_for_update().get(pk=request.pk)
+    if request.status != RefundRequest.Status.OPEN:
+        raise RefundRequestClosed()
+    request.status = RefundRequest.Status.DECLINED
+    request.admin_note = note[:300]
+    request.resolved_at = timezone.now()
+    request.save()
+    _tell_customer(
+        request,
+        "Your refund request was declined",
+        note or f"We couldn't approve the refund for order {request.order.number}.",
+    )
+    return request
 
 
 # --- Razorpay's webhook ------------------------------------------------------------------------

@@ -8,7 +8,14 @@ import {
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "~/features/auth/auth-context";
-import { cancelOrder, getOrder, listOrders, placeOrder } from "./orders";
+import {
+  cancelOrder,
+  getOrder,
+  listOrders,
+  placeOrder,
+  requestRefund,
+  reviewOrder,
+} from "./orders";
 
 // The user id is part of every key, so one person's orders are never served to another.
 export const orderKeys = {
@@ -67,6 +74,26 @@ export function usePlaceOrder() {
     },
     // A refused checkout usually means the cart is out of date (stock moved), so show the truth.
     onError: () => queryClient.invalidateQueries({ queryKey: ["cart", user?.id] }),
+  });
+}
+
+/** Rate a delivered order. The order is read again so it shows the review it now has. */
+export function useReviewOrder(id: string) {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: (input: { rating: number; comment: string }) => reviewOrder(id, input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.all(user?.id) }),
+  });
+}
+
+/** Ask for money back on a delivered order. */
+export function useRequestRefund(id: string) {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: (reason: string) => requestRefund(id, reason),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.all(user?.id) }),
   });
 }
 

@@ -10,9 +10,12 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.permissions import IsSeller
 from apps.orders.models import Order
+from apps.shops.selectors import get_owned_shop
 
 from . import razorpay, services
+from .models import Payout, RefundRequest
 
 logger = logging.getLogger(__name__)
 
@@ -79,6 +82,67 @@ class RetryPaymentView(APIView):
                 status=status.HTTP_409_CONFLICT,
             )
         return Response(details)
+
+
+class PayoutSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Payout
+        fields = ["id", "amount", "paid_on", "reference", "note"]
+        read_only_fields = fields
+
+
+class LedgerSerializer(serializers.Serializer):
+    earned_online = serializers.DecimalField(max_digits=12, decimal_places=2)
+    refunded = serializers.DecimalField(max_digits=12, decimal_places=2)
+    commission_owed_on_cash = serializers.DecimalField(max_digits=12, decimal_places=2)
+    paid_out = serializers.DecimalField(max_digits=12, decimal_places=2)
+    balance = serializers.DecimalField(max_digits=12, decimal_places=2)
+    payouts = PayoutSerializer(many=True)
+
+
+class SellerPayoutsView(APIView):
+    """What the shop has earned from online orders, and the transfers sent to it so far."""
+
+    permission_classes = [IsSeller]
+
+    @extend_schema(responses={200: LedgerSerializer}, tags=["seller"])
+    def get(self, request):
+        shop = get_owned_shop(request.user)
+        data = {**services.ledger(shop), "payouts": Payout.objects.filter(shop=shop)[:100]}
+        return Response(LedgerSerializer(data).data)
+
+
+class RefundRequestSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=500, min_length=5)
+
+
+class RefundRequestedSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RefundRequest
+        fields = ["id", "status", "reason", "amount", "admin_note", "created_at"]
+        read_only_fields = fields
+
+
+class RefundRequestView(APIView):
+    """A customer asks for money back on a delivered, paid order. We decide within a few days."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=RefundRequestSerializer,
+        responses={201: RefundRequestedSerializer},
+        tags=["payments"],
+    )
+    def post(self, request, pk):
+        order = get_object_or_404(Order, pk=pk, customer=request.user)
+        data = RefundRequestSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        refund_request = services.request_refund(
+            order=order, customer=request.user, reason=data.validated_data["reason"]
+        )
+        return Response(
+            RefundRequestedSerializer(refund_request).data, status=status.HTTP_201_CREATED
+        )
 
 
 @method_decorator(csrf_exempt, name="dispatch")

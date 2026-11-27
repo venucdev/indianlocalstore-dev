@@ -6,6 +6,7 @@ import { Button, HelperText, Icon, Text, useTheme } from "react-native-paper";
 
 import { EmptyState } from "~/components/EmptyState";
 import { LoadingScreen } from "~/components/LoadingScreen";
+import { OrderFeedback } from "~/components/OrderFeedback";
 import { OrderProgress } from "~/components/OrderProgress";
 import { OrderStatusChip } from "~/components/OrderStatusChip";
 import { QueryError } from "~/components/QueryError";
@@ -91,6 +92,12 @@ function OrderView({
           <Text variant="bodyMedium">Subtotal</Text>
           <Text variant="bodyMedium">{formatINR(order.subtotal)}</Text>
         </View>
+        {order.discount > 0 ? (
+          <View style={styles.row}>
+            <Text variant="bodyMedium">Coupon{order.couponCode ? ` ${order.couponCode}` : ""}</Text>
+            <Text variant="bodyMedium">− {formatINR(order.discount)}</Text>
+          </View>
+        ) : null}
         <View style={styles.row}>
           <Text variant="bodyMedium">
             {order.fulfillment === "delivery" ? "Delivery" : "Pickup"}
@@ -129,6 +136,8 @@ function OrderView({
           />
         ) : null}
       </View>
+
+      <OrderFeedback order={order} />
 
       {order.canCancel ? (
         confirmingCancel ? (

@@ -373,3 +373,59 @@
 .cart-line__problem .material-symbols-rounded {
   font-size: 16px;
 }
+
+/* Stars: the rating shown on an order, and the five buttons used to give one. */
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--md-sys-color-tertiary);
+}
+
+.stars--input {
+  gap: 6px;
+}
+
+.stars__button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-sys-color-outline);
+  cursor: pointer;
+}
+
+.stars__button--on {
+  color: var(--md-sys-color-tertiary);
+}
+
+.stars__button:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.review-summary {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
+}
+
+.review-summary p {
+  margin: 0;
+}
+
+.review-summary__reply {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.coupon-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 12px;
+}

@@ -429,3 +429,44 @@ class WishlistItemView(APIView):
     def delete(self, request, product_id):
         services.remove_from_wishlist(user=request.user, product_id=product_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# --- Back-in-stock alerts ------------------------------------------------------------------------
+
+
+class StockAlertAddSerializer(serializers.Serializer):
+    variant_id = serializers.UUIDField()
+
+
+class StockAlertsView(APIView):
+    """Sizes the shopper is waiting for. At most 50, so the list is not paginated."""
+
+    permission_classes = [IsCustomer]
+
+    @extend_schema(
+        responses={200: serializers.ListField(child=serializers.UUIDField())}, tags=["alerts"]
+    )
+    def get(self, request):
+        ids = request.user.stock_alerts.values_list("variant_id", flat=True)
+        return Response({"variant_ids": list(ids)})
+
+    @extend_schema(request=StockAlertAddSerializer, responses={201: None}, tags=["alerts"])
+    def post(self, request):
+        serializer = StockAlertAddSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            services.watch_for_stock(
+                user=request.user, variant_id=serializer.validated_data["variant_id"]
+            )
+        except ProductVariant.DoesNotExist:
+            raise NotFound() from None
+        return Response(status=status.HTTP_201_CREATED)
+
+
+class StockAlertView(APIView):
+    permission_classes = [IsCustomer]
+
+    @extend_schema(responses={204: None}, tags=["alerts"])
+    def delete(self, request, variant_id):
+        services.stop_watching(user=request.user, variant_id=variant_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)

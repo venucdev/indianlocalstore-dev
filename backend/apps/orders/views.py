@@ -130,6 +130,7 @@ class CheckoutView(APIView):
             payment_method=data["payment_method"],
             address_id=data["address_id"],
             note=data["note"].strip(),
+            coupon_code=data["coupon_code"],
             idempotency_key=_idempotency_key(request),
         )
         # Online orders come back with what the app needs to open the payment sheet.

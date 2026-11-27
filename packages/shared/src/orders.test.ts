@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toOrder, type ApiOrder } from "./orders";
+import { canReview, refundStatusText, toOrder, type ApiOrder } from "./orders";
 
 const api: ApiOrder = {
   id: "o1",
@@ -103,5 +103,63 @@ describe("toOrder", () => {
 
   it("passes on whether the customer may still cancel", () => {
     expect(toOrder({ ...api, status: "pending", can_cancel: true }).canCancel).toBe(true);
+  });
+});
+
+describe("reviews and refunds on an order", () => {
+  const delivered: ApiOrder = { ...api, status: "delivered" };
+
+  it("leaves them empty when an older server does not send them", () => {
+    const order = toOrder(api);
+    expect(order).toMatchObject({
+      discount: 0,
+      review: null,
+      canRequestRefund: false,
+      refundRequest: null,
+    });
+    expect(order.couponCode).toBeUndefined();
+  });
+
+  it("reads a coupon, a review and a refund request", () => {
+    const order = toOrder({
+      ...delivered,
+      discount_amount: "20.00",
+      coupon_code: "SAVE10",
+      review: { id: "r1", rating: 4, comment: "Fresh", reply: "" },
+      refund: {
+        can_request: false,
+        request: { status: "approved", reason: "Damaged", amount: "80.00", note: "" },
+      },
+    });
+    expect(order.discount).toBe(20);
+    expect(order.couponCode).toBe("SAVE10");
+    expect(order.review?.rating).toBe(4);
+    expect(order.refundRequest).toEqual({
+      status: "approved",
+      reason: "Damaged",
+      amount: 80,
+      note: "",
+    });
+  });
+
+  it("lets a delivered, not yet reviewed order be reviewed", () => {
+    expect(canReview(toOrder(delivered))).toBe(true);
+    expect(canReview(toOrder(api))).toBe(false);
+    expect(
+      canReview(toOrder({ ...delivered, review: { id: "r", rating: 5, comment: "", reply: "" } })),
+    ).toBe(false);
+  });
+
+  it("describes where a refund stands", () => {
+    expect(refundStatusText(null)).toBeNull();
+    expect(refundStatusText({ status: "open", reason: "x", amount: null, note: "" })).toContain(
+      "waiting",
+    );
+    expect(refundStatusText({ status: "approved", reason: "x", amount: 80, note: "" })).toContain(
+      "₹80.00",
+    );
+    expect(
+      refundStatusText({ status: "declined", reason: "x", amount: null, note: "No damage seen." }),
+    ).toBe("Refund declined: No damage seen.");
   });
 });

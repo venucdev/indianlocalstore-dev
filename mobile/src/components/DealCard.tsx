@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { formatINR, type Listing } from "@ils/shared";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
@@ -7,7 +8,7 @@ import { radius, space } from "~/theme/spacing";
 import { toneColors } from "~/theme/tone-colors";
 import { CategoryIcon } from "./CategoryIcon";
 
-export function DealCard({ listing }: { listing: Listing }) {
+export const DealCard = memo(function DealCard({ listing }: { listing: Listing }) {
   const theme = useTheme();
   const router = useRouter();
   const tone = toneColors(theme, listing.tone);
@@ -69,7 +70,7 @@ export function DealCard({ listing }: { listing: Listing }) {
       </TouchableRipple>
     </Surface>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: { width: 160, borderRadius: radius.extraLarge, overflow: "hidden" },

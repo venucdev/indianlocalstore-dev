@@ -9,6 +9,7 @@ import { Snackbar } from "~/components/ui/Snackbar";
 import { ThemeToggle } from "~/components/ui/ThemeToggle";
 import { useAuth } from "~/features/auth/auth-context";
 import { useChatUnread } from "~/features/chat/queries";
+import { flashTitle, playChime } from "~/features/seller/new-order-alert";
 import { useWaitingOrders } from "~/features/seller/order-queries";
 import { useBecomeSeller, useMyShop } from "~/features/seller/queries";
 import { ApiError } from "~/lib/api-client";
@@ -56,14 +57,22 @@ function SellerShell() {
   // Tell the shop the moment a new order lands. The first answer only sets the baseline, so
   // opening the app never announces orders that were already waiting.
   const lastCount = useRef<number | null>(null);
+  const stopFlashing = useRef<() => void>(() => {});
   const [alert, setAlert] = useState<string | null>(null);
   useEffect(() => {
     if (!waiting.data) return;
     if (lastCount.current !== null && waiting.data.count > lastCount.current) {
-      setAlert(waiting.data.newest ? `New order ${waiting.data.newest}` : "You have a new order");
+      const text = waiting.data.newest
+        ? `New order ${waiting.data.newest}`
+        : "You have a new order";
+      setAlert(text);
+      playChime();
+      stopFlashing.current();
+      stopFlashing.current = flashTitle(`🔔 ${text}`);
     }
     lastCount.current = waiting.data.count;
   }, [waiting.data]);
+  useEffect(() => () => stopFlashing.current(), []);
 
   return (
     <div className="app-shell">

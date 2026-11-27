@@ -17,6 +17,7 @@ import {
   verifyEmailRequest,
 } from "~/features/auth/api";
 import type { AuthResponse, RegisterInput, User } from "~/features/auth/types";
+import { forgetDevice } from "~/features/notifications/push";
 import {
   onSessionLost,
   refreshAccessToken,
@@ -114,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       verifyEmail: async (email, code) => signIn(await verifyEmailRequest(email, code)),
       logout: async () => {
+        await forgetDevice();
         try {
           await logoutRequest(await readRefreshToken());
         } catch {

@@ -1,8 +1,6 @@
 import hashlib
 import hmac
-import itertools
 import json
-import re
 from datetime import timedelta
 
 import pytest
@@ -21,49 +19,14 @@ from apps.payments.models import Payment, Refund, WebhookEvent
 from apps.shops.tests.factories import ShopFactory
 from apps.users.tests.factories import UserFactory
 
-pytestmark = pytest.mark.django_db
+from .fakes import API, HOOK_SECRET, KEY_SECRET, allow_refunds, calls_to
 
-API = razorpay.API
-KEY_SECRET = "key-secret"
-HOOK_SECRET = "hook-secret"
+pytestmark = pytest.mark.django_db
 
 
 def sign(secret: str, message: str | bytes) -> str:
     message = message.encode() if isinstance(message, str) else message
     return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
-
-
-@pytest.fixture
-def rzp(settings):
-    """Razorpay switched on, and its API replaced by a recording fake."""
-    settings.RAZORPAY_KEY_ID = "rzp_test_abc"
-    settings.RAZORPAY_KEY_SECRET = KEY_SECRET
-    settings.RAZORPAY_WEBHOOK_SECRET = HOOK_SECRET
-    ids = itertools.count(1)
-
-    def make_order(request):
-        return 200, {}, json.dumps({"id": f"order_T{next(ids)}"})
-
-    # Refunds are not registered here: a test that expects one calls allow_refunds().
-    with responses.RequestsMock(assert_all_requests_are_fired=False) as mock:
-        mock.add_callback(responses.POST, f"{API}/orders", make_order, "application/json")
-        yield mock
-
-
-def allow_refunds(mock, status="pending"):
-    """Let Razorpay accept refunds, answering with the given refund status."""
-    counter = itertools.count(1)
-
-    def make_refund(request):
-        return 200, {}, json.dumps({"id": f"rfnd_T{next(counter)}", "status": status})
-
-    mock.add_callback(
-        responses.POST, re.compile(rf"{API}/payments/.+/refund"), make_refund, "application/json"
-    )
-
-
-def calls_to(mock, path_end):
-    return [call for call in mock.calls if call.request.url.endswith(path_end)]
 
 
 def online_order(user=None, *, quantity=2, shop=None, **options):

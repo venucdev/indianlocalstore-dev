@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { ActivityIndicator, Searchbar } from "react-native-paper";
 
 import { DealCard } from "~/components/DealCard";
@@ -69,17 +69,19 @@ export default function Home() {
       {deals.data && deals.data.length > 0 ? (
         <View style={styles.section}>
           <SectionHeader title="Deals near you" subtitle="The biggest discounts in stock" />
-          <ScrollView
+          {/* A list that draws only the cards on screen, so a long run of deals opens quickly. */}
+          <FlatList
             horizontal
+            data={deals.data}
+            // A product can be on sale in more than one size, so the size is part of the key.
+            keyExtractor={(listing) => `${listing.productId}-${listing.variant.id}`}
+            renderItem={({ item }) => <DealCard listing={item} />}
+            initialNumToRender={3}
+            windowSize={5}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.deals}
             style={styles.dealsScroll}
-          >
-            {deals.data.map((listing) => (
-              // A product can be on sale in more than one size, so the size is part of the key.
-              <DealCard key={`${listing.productId}-${listing.variant.id}`} listing={listing} />
-            ))}
-          </ScrollView>
+          />
         </View>
       ) : null}
 

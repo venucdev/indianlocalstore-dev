@@ -35,6 +35,29 @@ def test_approving_makes_a_pending_shop_public(admin_client, api_client):
     assert api_client.get(reverse("shop-detail", args=[shop.slug])).status_code == 200
 
 
+def test_the_kyc_queue_lists_only_shops_waiting_for_approval(admin_client):
+    waiting = ShopFactory(status="pending_kyc", name="Waiting Stores")
+    ShopFactory(status="active", name="Already Live")
+
+    page = admin_client.get(reverse("admin:shops_kycqueueitem_changelist"))
+
+    assert page.status_code == 200
+    assert [shop.name for shop in page.context["cl"].result_list] == [waiting.name]
+
+
+def test_a_shop_can_be_approved_from_the_queue(admin_client):
+    shop = send_kyc_papers(ShopFactory(status="pending_kyc"))
+
+    admin_client.post(
+        reverse("admin:shops_kycqueueitem_changelist"),
+        {"action": "approve_shops", "_selected_action": [str(shop.pk)]},
+        follow=True,
+    )
+
+    shop.refresh_from_db()
+    assert shop.status == Shop.Status.ACTIVE
+
+
 def test_suspending_hides_a_shop_again(admin_client, api_client):
     shop = ShopFactory()
 

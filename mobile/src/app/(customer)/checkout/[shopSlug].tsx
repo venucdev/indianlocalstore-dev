@@ -29,7 +29,7 @@ import { Screen } from "~/components/Screen";
 import { SectionHeader } from "~/components/SectionHeader";
 import { useAddresses } from "~/features/addresses/queries";
 import { useCart } from "~/features/cart/cart-context";
-import { usePlaceOrder } from "~/features/orders/queries";
+import { usePlaceOrder, usePreviewCoupon, type AppliedCoupon } from "~/features/orders/queries";
 import { useShop } from "~/features/shops/queries";
 import { ApiError } from "~/lib/api-client";
 import { newId } from "~/lib/id";
@@ -62,6 +62,9 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   // Coming back from the address form, ?address= names the one that was just added or edited.
   const [chosenId, setChosenId] = useState<string | undefined>(addressParam);
   const [note, setNote] = useState("");
+  const [couponText, setCouponText] = useState("");
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const previewCoupon = usePreviewCoupon(shop.id);
   const [placing, setPlacing] = useState(false);
   const [placeError, setPlaceError] = useState<string>();
 
@@ -89,7 +92,8 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   }
 
   const deliveryFee = fulfillment === "delivery" ? group.deliveryFee : 0;
-  const total = group.subtotal + deliveryFee;
+  const discount = coupon?.discount ?? 0;
+  const total = group.subtotal - discount + deliveryFee;
   const list = addresses.data;
   const address =
     list?.find((a) => a.id === chosenId) ?? list?.find((a) => a.is_default) ?? list?.[0];
@@ -123,6 +127,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
           payment_method: "cod",
           address_id: fulfillment === "delivery" ? address?.id : undefined,
           note: note.trim() || undefined,
+          coupon_code: coupon?.code,
         },
       });
       router.replace({ pathname: "/orders/[id]", params: { id: order.id } });
@@ -284,6 +289,60 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
       />
 
       <View style={styles.section}>
+        <SectionHeader title="Coupon" />
+        {coupon ? (
+          <View style={styles.pickup}>
+            <Icon source="ticket-percent-outline" size={20} color={theme.colors.primary} />
+            <Text variant="bodyMedium" style={styles.flex}>
+              {coupon.code} applied: you save {formatINR(coupon.discount)}
+            </Text>
+            <Button
+              compact
+              onPress={() => {
+                setCoupon(null);
+                setCouponText("");
+              }}
+            >
+              Remove
+            </Button>
+          </View>
+        ) : (
+          <>
+            <View style={styles.row}>
+              <TextInput
+                mode="outlined"
+                label="Have a coupon code?"
+                value={couponText}
+                autoCapitalize="characters"
+                maxLength={20}
+                error={previewCoupon.isError}
+                style={styles.flex}
+                onChangeText={(value) => {
+                  setCouponText(value);
+                  previewCoupon.reset();
+                }}
+              />
+              <Button
+                mode="contained-tonal"
+                loading={previewCoupon.isPending}
+                disabled={couponText.trim().length < 3 || previewCoupon.isPending}
+                onPress={() => previewCoupon.mutate(couponText, { onSuccess: setCoupon })}
+              >
+                Apply
+              </Button>
+            </View>
+            {previewCoupon.error ? (
+              <HelperText type="error" visible>
+                {previewCoupon.error instanceof ApiError
+                  ? previewCoupon.error.message
+                  : "We couldn't check that code. Please try again."}
+              </HelperText>
+            ) : null}
+          </>
+        )}
+      </View>
+
+      <View style={styles.section}>
         <SectionHeader title="Order summary" />
         {group.lines.map((line) => (
           <View key={line.variantId} style={styles.billRow}>
@@ -297,6 +356,12 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
           <Text variant="bodyMedium">Subtotal</Text>
           <Text variant="bodyMedium">{formatINR(group.subtotal)}</Text>
         </View>
+        {coupon ? (
+          <View style={styles.billRow}>
+            <Text variant="bodyMedium">Coupon {coupon.code}</Text>
+            <Text variant="bodyMedium">− {formatINR(coupon.discount)}</Text>
+          </View>
+        ) : null}
         <View style={styles.billRow}>
           <Text variant="bodyMedium">{fulfillment === "delivery" ? "Delivery" : "Pickup"}</Text>
           <Text variant="bodyMedium">{deliveryFee === 0 ? "Free" : formatINR(deliveryFee)}</Text>

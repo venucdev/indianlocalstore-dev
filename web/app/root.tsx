@@ -1,6 +1,6 @@
 import { CATEGORY_ICONS } from "@ils/shared";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   isRouteErrorResponse,
   Links,
@@ -14,6 +14,7 @@ import type { Route } from "./+types/root";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { AuthProvider } from "~/features/auth/auth-context";
 import { createQueryClient } from "~/lib/query-client";
+import { reportError, startErrorReporting } from "~/lib/report-error";
 import { themeBootScript } from "~/lib/theme";
 import "./styles/index.css";
 
@@ -148,6 +149,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   const [queryClient] = useState(createQueryClient);
 
+  useEffect(startErrorReporting, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
@@ -163,6 +166,10 @@ export function HydrateFallback() {
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+
+  useEffect(() => {
+    if (!isNotFound) reportError(error);
+  }, [error, isNotFound]);
 
   return (
     <main className="page">

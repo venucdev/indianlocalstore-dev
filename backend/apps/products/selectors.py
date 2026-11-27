@@ -1,3 +1,6 @@
+import re
+from difflib import get_close_matches
+
 from django.db.models import (
     DecimalField,
     Exists,
@@ -39,6 +42,37 @@ def _matches_words(text: str) -> Q:
     for word in text.lower().split():
         query &= Q(search_text__contains=word)
     return query
+
+
+# Words shorter than this must be spelt right: "dal" is too close to too many things.
+FUZZY_MIN_WORD_LENGTH = 4
+FUZZY_SIMILARITY = 0.78
+FUZZY_MAX_CANDIDATES = 3000
+
+
+def _word_is_near(word: str, tokens: set[str]) -> bool:
+    if any(word in token for token in tokens):
+        return True
+    if len(word) < FUZZY_MIN_WORD_LENGTH:
+        return False
+    return bool(get_close_matches(word, tokens, n=1, cutoff=FUZZY_SIMILARITY))
+
+
+def _close_matches(text: str, products: QuerySet[Product]) -> list:
+    """Ids of products that match every typed word, allowing a slip or two ("tomatoo", "panner").
+
+    Done in Python over a capped set of what is on sale nearby, so it only runs when the exact
+    search found nothing.
+    """
+    words = text.lower().split()
+    if not words:
+        return []
+    found = []
+    for product_id, blob in products.values_list("pk", "search_text")[:FUZZY_MAX_CANDIDATES]:
+        tokens = set(re.findall(r"[a-z0-9]+", blob.lower()))
+        if all(_word_is_near(word, tokens) for word in words):
+            found.append(product_id)
+    return found
 
 
 # --- The seller's side -------------------------------------------------------------------------
@@ -150,18 +184,24 @@ def search_nearby(
     if not nearby:
         return []
 
-    matches = (
-        _on_sale()
-        .filter(_matches_words(text), shop_id__in=list(nearby))
-        .select_related("category", "shop")
-        .prefetch_related(_active_variants(), "images")
-        .order_by("name", "id")
-    )
+    selling = _on_sale().filter(shop_id__in=list(nearby))
     if category_slug:
-        matches = matches.filter(_in_category(category_slug))
+        selling = selling.filter(_in_category(category_slug))
+
+    def fetch(matching: QuerySet[Product]) -> list[Product]:
+        return list(
+            matching.select_related("category", "shop")
+            .prefetch_related(_active_variants(), "images")
+            .order_by("name", "id")[:SEARCH_MAX_CANDIDATES]
+        )
+
+    found = fetch(selling.filter(_matches_words(text)))
+    if not found:
+        # Nothing spelt exactly like that; try again allowing for typing mistakes.
+        found = fetch(selling.filter(pk__in=_close_matches(text, selling)))
 
     by_shop: dict = {}
-    for product in matches[:SEARCH_MAX_CANDIDATES]:
+    for product in found:
         by_shop.setdefault(product.shop_id, []).append(product)
 
     results = []

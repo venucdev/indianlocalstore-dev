@@ -33,6 +33,11 @@ export interface ApiOrder {
     line_total: string;
   }[];
   subtotal: string;
+  // The next four came later; an older server (or the offline demo) may leave them out.
+  discount_amount?: string;
+  coupon_code?: string;
+  review?: ApiOrderReview | null;
+  refund?: ApiOrderRefund;
   delivery_fee: string;
   total_amount: string;
   delivery_address: Record<string, string> | null;
@@ -41,6 +46,43 @@ export interface ApiOrder {
   timeline: { status: OrderStatus; at: string; note: string }[];
   can_cancel: boolean;
   created_at: string;
+}
+
+export interface ApiOrderReview {
+  id: string;
+  rating: number;
+  comment: string;
+  reply: string;
+}
+
+export interface ApiOrderRefund {
+  can_request: boolean;
+  request: {
+    status: RefundRequestStatus;
+    reason: string;
+    amount: string | null;
+    note: string;
+  } | null;
+}
+
+export type RefundRequestStatus = "open" | "approved" | "declined";
+
+/** What the shopper said about an order once it arrived. */
+export interface OrderReview {
+  id: string;
+  rating: number;
+  comment: string;
+  /** The shop's answer, empty until it replies. */
+  reply: string;
+}
+
+export interface RefundRequest {
+  status: RefundRequestStatus;
+  reason: string;
+  /** What was approved, once it is. */
+  amount: number | null;
+  /** The shop-side note shown when a request is declined. */
+  note: string;
 }
 
 export interface OrderItem {
@@ -67,6 +109,9 @@ export interface Order {
   shopAddress: string;
   items: OrderItem[];
   subtotal: number;
+  /** What a coupon took off the items. Zero when none was used. */
+  discount: number;
+  couponCode?: string;
   deliveryFee: number;
   total: number;
   address?: string;
@@ -74,6 +119,10 @@ export interface Order {
   reason?: string;
   canCancel: boolean;
   timeline: OrderEvent[];
+  review: OrderReview | null;
+  /** Whether a refund can be asked for now, and the latest request if one was made. */
+  canRequestRefund: boolean;
+  refundRequest: RefundRequest | null;
 }
 
 export interface CheckoutInput {
@@ -82,6 +131,7 @@ export interface CheckoutInput {
   payment_method: PaymentMethod;
   address_id?: string;
   note?: string;
+  coupon_code?: string;
 }
 
 /** "Flat 302, Sunrise Apartments, Koramangala, Bengaluru 560095". */
@@ -109,6 +159,8 @@ export function toOrder(order: ApiOrder): Order {
       quantity: item.quantity,
     })),
     subtotal: Number(order.subtotal),
+    discount: Number(order.discount_amount ?? 0),
+    couponCode: order.coupon_code || undefined,
     deliveryFee: Number(order.delivery_fee),
     total: Number(order.total_amount),
     address: order.delivery_address ? formatDeliveryAddress(order.delivery_address) : undefined,
@@ -116,7 +168,36 @@ export function toOrder(order: ApiOrder): Order {
     reason: order.status_reason || undefined,
     canCancel: order.can_cancel,
     timeline: order.timeline.map(({ status, at }) => ({ status, at })),
+    review: order.review ?? null,
+    canRequestRefund: order.refund?.can_request ?? false,
+    refundRequest: order.refund?.request
+      ? {
+          status: order.refund.request.status,
+          reason: order.refund.request.reason,
+          amount: order.refund.request.amount === null ? null : Number(order.refund.request.amount),
+          note: order.refund.request.note,
+        }
+      : null,
   };
+}
+
+export const RATING_WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"] as const;
+
+/** Whether the shopper can still review this order: it arrived, and they have not yet. */
+export function canReview(order: Pick<Order, "status" | "review">): boolean {
+  return order.status === "delivered" && order.review === null;
+}
+
+/** The one-line summary of where a refund stands, or null when there is nothing to say. */
+export function refundStatusText(request: RefundRequest | null): string | null {
+  if (!request) return null;
+  if (request.status === "open") return "Your refund request is waiting for a decision.";
+  if (request.status === "approved") {
+    return request.amount === null
+      ? "Your refund was approved."
+      : `Your refund of ₹${request.amount.toFixed(2)} was approved. It can take 5 to 7 working days to show up.`;
+  }
+  return request.note ? `Refund declined: ${request.note}` : "Your refund request was declined.";
 }
 
 const DELIVERY_STEPS: OrderStatus[] = [

@@ -182,6 +182,15 @@ describe("browsing", () => {
     expect((await get("/locations/pincodes/560095/", null)).body.offices.length).toBeGreaterThan(0);
     expect((await get("/locations/pincodes/999999/", null)).status).toBe(404);
   });
+
+  it("lets the area picker browse state, district and area", async () => {
+    expect((await get("/locations/states/", null)).body).toEqual(["Karnataka"]);
+    expect((await get("/locations/districts/?state=Karnataka", null)).body).toContain(
+      "Bengaluru Urban",
+    );
+    const offices = (await get("/locations/offices/?state=Karnataka&district=x", null)).body;
+    expect(offices).toContainEqual({ office_name: "Koramangala VI Block S.O", pincode: "560095" });
+  });
 });
 
 describe("the cart", () => {

@@ -8,11 +8,21 @@ import {
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Button, HelperText, List, Text, TextInput, useTheme } from "react-native-paper";
+import {
+  ActivityIndicator,
+  Button,
+  HelperText,
+  List,
+  Text,
+  TextInput,
+  useTheme,
+} from "react-native-paper";
 
+import { ChoiceField } from "~/components/ChoiceField";
 import { Screen } from "~/components/Screen";
 import { lookupPincode, reverseLookup } from "~/features/location/api";
 import { useLocation } from "~/features/location/location-context";
+import { useDistricts, useOffices, useStates } from "~/features/location/queries";
 import { ApiError } from "~/lib/api-client";
 import { getPosition, LocationError } from "~/lib/geolocation";
 import { space } from "~/theme/spacing";
@@ -28,6 +38,12 @@ export default function LocationPicker() {
   const [summary, setSummary] = useState<PincodeSummary | null>(null);
   const [busy, setBusy] = useState<"gps" | "pin" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState("");
+  const [district, setDistrict] = useState("");
+  const [browseError, setBrowseError] = useState<string | null>(null);
+  const states = useStates();
+  const districts = useDistricts(state || undefined);
+  const offices = useOffices(state || undefined, district || undefined);
 
   function choose(next: Place) {
     setPlace(next);
@@ -75,6 +91,17 @@ export default function LocationPicker() {
       );
     } finally {
       setBusy(null);
+    }
+  }
+
+  async function chooseOffice(officeName: string, officePincode: string) {
+    setBrowseError(null);
+    try {
+      const next = placeFromPincode(await lookupPincode(officePincode), officeName);
+      if (next) choose(next);
+      else setBrowseError("We can't place that area on the map yet. Try a nearby one.");
+    } catch {
+      setBrowseError("We couldn't find that area. Please try again.");
     }
   }
 
@@ -154,6 +181,51 @@ export default function LocationPicker() {
           ))}
         </View>
       ) : null}
+
+      <Text variant="labelLarge" style={[styles.or, { color: theme.colors.onSurfaceVariant }]}>
+        or browse by area
+      </Text>
+
+      <View style={styles.browse}>
+        <ChoiceField
+          label="State"
+          value={state}
+          options={(states.data ?? []).map((name) => ({ value: name, label: name }))}
+          onChange={(next) => {
+            setState(next);
+            setDistrict("");
+            setBrowseError(null);
+          }}
+          error={states.isError ? "We couldn't load the list. Check your connection." : undefined}
+        />
+        {state ? (
+          <ChoiceField
+            label="District"
+            value={district}
+            options={(districts.data ?? []).map((name) => ({ value: name, label: name }))}
+            onChange={(next) => {
+              setDistrict(next);
+              setBrowseError(null);
+            }}
+          />
+        ) : null}
+        {district && offices.isPending ? <ActivityIndicator style={styles.loading} /> : null}
+        <HelperText type="error" visible={browseError !== null}>
+          {browseError}
+        </HelperText>
+        {offices.data?.map((office) => (
+          <List.Item
+            key={`${office.pincode}-${office.office_name}`}
+            title={cleanOfficeName(office.office_name)}
+            description={office.pincode}
+            left={(props) => <List.Icon {...props} icon="map-marker-outline" />}
+            right={(props) =>
+              office.pincode === place.pincode ? <List.Icon {...props} icon="check" /> : null
+            }
+            onPress={() => void chooseOffice(office.office_name, office.pincode)}
+          />
+        ))}
+      </View>
     </Screen>
   );
 }
@@ -163,4 +235,6 @@ const styles = StyleSheet.create({
   title: { fontWeight: "700" },
   or: { textAlign: "center" },
   offices: { marginBottom: space[1] },
+  browse: { gap: space[1] },
+  loading: { marginVertical: space[3] },
 });

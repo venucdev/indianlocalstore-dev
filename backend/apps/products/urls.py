@@ -10,6 +10,8 @@ urlpatterns = [
     path("search/", views.SearchView.as_view(), name="search"),
     path("me/wishlist/", views.WishlistView.as_view(), name="wishlist"),
     path("me/wishlist/<uuid:product_id>/", views.WishlistItemView.as_view(), name="wishlist-item"),
+    path("me/stock-alerts/", views.StockAlertsView.as_view(), name="stock-alerts"),
+    path("me/stock-alerts/<uuid:variant_id>/", views.StockAlertView.as_view(), name="stock-alert"),
     path("deals/nearby/", views.NearbyDealsView.as_view(), name="deals-nearby"),
     # Sellers
     path("seller/products/", views.SellerProductsView.as_view(), name="seller-products"),

@@ -34,6 +34,9 @@ const ROUTES: Route[] = [
   ["GET", "/shops/:slug/", catalog.shopPage],
   ["GET", "/products/:id/", catalog.productPage],
   ["GET", "/search/", catalog.search],
+  ["GET", "/locations/states/", catalog.states],
+  ["GET", "/locations/districts/", catalog.districts],
+  ["GET", "/locations/offices/", catalog.offices],
   ["GET", "/locations/pincodes/:pin/", catalog.pincode],
   ["GET", "/locations/reverse/", catalog.reverseLookup],
 

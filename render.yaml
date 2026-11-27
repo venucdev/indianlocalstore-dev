@@ -1,0 +1,56 @@
+# Render blueprint for the API. In Render: New > Blueprint > pick this repository.
+#
+# Every value marked `sync: false` is left blank here on purpose: Render asks for it the first
+# time and keeps it as a secret. Nothing secret belongs in this file. docs/NEEDED-FROM-YOU.md
+# says where each one comes from.
+services:
+  - type: web
+    name: ils-api
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      # The Render address (ils-api.onrender.com) or your own domain, no https://.
+      - key: ALLOWED_HOSTS
+        sync: false
+      # The website's address, e.g. https://indianlocalstore.vercel.app
+      - key: WEB_APP_URL
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      # Supabase: the transaction pooler address (port 6543) ending in ?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      # One proxy from Vercel's rewrite and one from Render.
+      - key: NUM_PROXIES
+        value: "2"
+      - key: PLATFORM_COMMISSION_PERCENT
+        value: "5.00"
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: EXPO_ACCESS_TOKEN
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

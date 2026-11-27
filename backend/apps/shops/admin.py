@@ -1,10 +1,11 @@
 from django.contrib import admin, messages
+from django.utils import timezone
 from django.utils.html import format_html
 
 from apps.media import cloudinary
 
 from . import services
-from .models import KycDocument, Shop
+from .models import KycDocument, KycQueueItem, Shop
 
 
 class KycDocumentInline(admin.TabularInline):
@@ -72,3 +73,28 @@ class ShopAdmin(admin.ModelAdmin):
     @admin.action(description="Reject selected shops (add a reason on the shop's page first)")
     def reject_shops(self, request, queryset):
         self._set_status(request, queryset, Shop.Status.REJECTED, "rejected")
+
+
+@admin.register(KycQueueItem)
+class KycQueueAdmin(ShopAdmin):
+    """The review desk: shops that applied and are still waiting, oldest first.
+
+    Open a shop to look at its papers (the links work for five minutes), then approve or reject it
+    from the list. A shop with papers missing is skipped by Approve until it sends them.
+    """
+
+    list_display = ("name", "owner", "city", "documents_sent", "waiting", "created_at")
+    list_filter = ("state",)
+    ordering = ("created_at",)
+    actions = ["approve_shops", "reject_shops"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(status=Shop.Status.PENDING_KYC)
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description="Waiting")
+    def waiting(self, shop):
+        days = (timezone.now() - shop.created_at).days
+        return "Today" if days == 0 else f"{days} day{'s' if days != 1 else ''}"

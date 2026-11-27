@@ -35,6 +35,18 @@ class DemoShop:
 
 
 ADMIN_EMAIL = "demo-admin@example.com"
+
+# A handful of Bengaluru post offices (PIN, office, latitude, longitude), only so the "browse by
+# area" lists work in a demo. The full directory comes from `manage.py import_pincodes`.
+PINCODE_OFFICES = [
+    ("560095", "Koramangala VI Block S.O", "12.935200", "77.624500"),
+    ("560034", "Koramangala S.O", "12.927900", "77.627100"),
+    ("560034", "Madiwala B.O", "12.921400", "77.619800"),
+    ("560102", "HSR Layout S.O", "12.911600", "77.647400"),
+    ("560068", "Bommanahalli S.O", "12.908200", "77.624400"),
+    ("560029", "Jayanagar S.O", "12.925000", "77.583800"),
+    ("560008", "Indiranagar S.O", "12.971900", "77.641200"),
+]
 # The two accounts the demo app signs in as (see POST /auth/demo/).
 DEMO_ACCOUNTS = {
     "customer": "demo-customer-1@example.com",

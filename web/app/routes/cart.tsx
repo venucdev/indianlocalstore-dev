@@ -13,7 +13,7 @@ import { useCart, type CartGroup, type CartLine } from "~/features/cart/cart-con
 import { toneClassName } from "~/lib/tone";
 
 export default function Cart() {
-  const { groups, loading } = useCart();
+  const { groups, loading, itemCount } = useCart();
   const { status } = useAuth();
 
   return (
@@ -28,7 +28,11 @@ export default function Cart() {
         <EmptyState
           icon="shopping_cart"
           title="Sign in to see your cart"
-          body="Your cart is saved to your account, so it follows you from phone to laptop."
+          body={
+            itemCount > 0
+              ? `You have ${itemCount} ${itemCount === 1 ? "item" : "items"} waiting. Sign in and they will be in your cart.`
+              : "Your cart is saved to your account, so it follows you from phone to laptop."
+          }
           action={<ButtonLink to="/login?next=%2Fcart">Sign in</ButtonLink>}
         />
       ) : loading ? (

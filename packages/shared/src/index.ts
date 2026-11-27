@@ -24,3 +24,7 @@ export * from "./register-copy";
 export * from "./seller-products";
 export * from "./seller-reports";
 export * from "./notifications";
+export * from "./stock-history";
+export * from "./guest-cart";
+export * from "./seller-extras";
+export * from "./seller-shop-form";

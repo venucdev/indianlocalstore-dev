@@ -19,6 +19,11 @@ export default function SellerLayout() {
       <Stack.Screen name="verification" options={{ title: "Verification" }} />
       <Stack.Screen name="earnings" options={{ title: "Earnings" }} />
       <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
+      <Stack.Screen name="shop-form" options={{ title: "Shop details" }} />
+      <Stack.Screen name="stock-history" options={{ title: "Stock history" }} />
+      <Stack.Screen name="coupons" options={{ title: "Coupons" }} />
+      <Stack.Screen name="reviews" options={{ title: "Reviews" }} />
+      <Stack.Screen name="payouts" options={{ title: "Payouts" }} />
       <Stack.Screen name="product/new" options={{ title: "Add a product" }} />
       <Stack.Screen name="product/[id]" options={{ title: "Product" }} />
     </Stack>

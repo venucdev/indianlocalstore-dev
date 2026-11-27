@@ -1013,3 +1013,47 @@ a.stat:hover {
 .data-table .data-table__num {
   text-align: right;
 }
+
+.data-table__sub {
+  font-weight: 400;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Stock coming in is green, stock going out is the normal text colour: most rows are sales. */
+.stock-change--in {
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}
+
+.coupon-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coupon-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
+}
+
+.coupon-card--column {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.coupon-card__text {
+  display: grid;
+  gap: 4px;
+}
+
+.coupon-card__code {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}

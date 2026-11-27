@@ -21,6 +21,7 @@ const STATUS_ICON = {
 
 export default function Dashboard() {
   const shop = useMyShop();
+  const router = useRouter();
 
   return (
     <Screen refreshing={shop.isRefetching} onRefresh={() => void shop.refetch()}>
@@ -37,7 +38,12 @@ export default function Dashboard() {
         <EmptyState
           icon="storefront-outline"
           title="Let's open your shop"
-          body="Set up your shop on the IndianLocalStore website. Once it's there, you can run it from here."
+          body="Tell us about your shop and where it is. It takes a few minutes."
+          action={
+            <Button mode="contained" onPress={() => router.push("/shop-form")}>
+              Set up my shop
+            </Button>
+          }
         />
       ) : null}
 

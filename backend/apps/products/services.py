@@ -4,6 +4,8 @@ from django.utils.text import slugify
 
 from apps.core.exceptions import DomainError
 from apps.media.cloudinary import belongs_to_shop
+from apps.notifications import services as notifications
+from apps.notifications.models import Notification
 from apps.shops.models import Shop
 from apps.users.models import User
 
@@ -15,11 +17,13 @@ from .models import (
     Product,
     ProductImage,
     ProductVariant,
+    StockAlert,
     WishlistItem,
 )
 
 MAX_VARIANTS_PER_PRODUCT = 20
 MAX_WISHLIST_ITEMS = 100
+MAX_STOCK_ALERTS = 50
 
 
 class OutOfStock(DomainError):
@@ -30,6 +34,17 @@ class OutOfStock(DomainError):
 class WishlistFull(DomainError):
     code = "wishlist_full"
     message = f"You can save up to {MAX_WISHLIST_ITEMS} products. Remove one to add another."
+
+
+class StillInStock(DomainError):
+    code = "still_in_stock"
+    message = "This is in stock right now."
+    status_code = 409
+
+
+class TooManyAlerts(DomainError):
+    code = "too_many_alerts"
+    message = f"You can wait for up to {MAX_STOCK_ALERTS} items at a time."
 
 
 class VariantLimitReached(DomainError):
@@ -57,8 +72,11 @@ def change_stock(
             f"{variant.product.name} ({variant.name}) has only {variant.stock_quantity} left."
         )
 
+    was_out = variant.stock_quantity == 0
     variant.stock_quantity = new_quantity
     variant.save(update_fields=["stock_quantity", "updated_at"])
+    if was_out and new_quantity > 0:
+        _tell_waiting_shoppers(variant)
     InventoryLog.objects.create(
         variant=variant,
         shop=variant.product.shop,
@@ -70,6 +88,26 @@ def change_stock(
         note=note,
     )
     return variant
+
+
+def _tell_waiting_shoppers(variant: ProductVariant) -> None:
+    """Back in stock: tell everyone who asked, once, then forget their requests."""
+    waiting = list(StockAlert.objects.filter(variant=variant).select_related("user"))
+    if not waiting:
+        return
+    StockAlert.objects.filter(pk__in=[alert.pk for alert in waiting]).delete()
+    label = f"{variant.product.name} ({variant.name})"
+    for alert in waiting:
+        notifications.notify_on_commit(
+            user=alert.user,
+            kind=Notification.Kind.BACK_IN_STOCK,
+            title="Back in stock",
+            body=f"{label} is available again at {variant.product.shop.name}.",
+            data={
+                "product_id": str(variant.product_id),
+                "route": f"/products/{variant.product_id}",
+            },
+        )
 
 
 @transaction.atomic
@@ -165,6 +203,34 @@ def save_to_wishlist(*, user: User, product_id) -> tuple[WishlistItem, bool]:
 def remove_from_wishlist(*, user: User, product_id) -> None:
     """Take a product off the list. Removing one that isn't there is fine."""
     WishlistItem.objects.filter(user=user, product_id=product_id).delete()
+
+
+# --- Back-in-stock alerts ----------------------------------------------------------------------
+
+
+def watch_for_stock(*, user: User, variant_id) -> StockAlert:
+    """Ask to be told when a sold-out size is back. Asking twice is fine."""
+    variant = (
+        ProductVariant.objects.filter(pk=variant_id, is_active=True)
+        .select_related("product")
+        .first()
+    )
+    if variant is None or selectors.public_product(variant.product_id) is None:
+        raise ProductVariant.DoesNotExist
+    if variant.stock_quantity > 0:
+        raise StillInStock()
+
+    with transaction.atomic():
+        existing = StockAlert.objects.filter(user=user, variant=variant).first()
+        if existing:
+            return existing
+        if StockAlert.objects.filter(user=user).count() >= MAX_STOCK_ALERTS:
+            raise TooManyAlerts()
+        return StockAlert.objects.create(user=user, variant=variant)
+
+
+def stop_watching(*, user: User, variant_id) -> None:
+    StockAlert.objects.filter(user=user, variant_id=variant_id).delete()
 
 
 # --- Pictures ----------------------------------------------------------------------------------

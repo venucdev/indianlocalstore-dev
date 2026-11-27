@@ -5,7 +5,6 @@ import { StyleSheet, View } from "react-native";
 import { Button, List, Text, useTheme } from "react-native-paper";
 
 import { AccountCard } from "~/components/AccountCard";
-import { EmptyState } from "~/components/EmptyState";
 import { PhotoCard } from "~/components/PhotoCard";
 import { Screen } from "~/components/Screen";
 import { useMyShop, useUpdateShopPhotos } from "~/features/seller/queries";
@@ -67,11 +66,38 @@ export default function ShopTab() {
       ) : null}
 
       <View style={[styles.card, { backgroundColor: theme.colors.elevation.level1 }]}>
-        <EmptyState
-          icon="storefront-outline"
-          title="More shop settings are coming next"
-          body="For now, change your shop's details, delivery and opening hours on the IndianLocalStore website. Everything you do there shows up here."
+        <List.Item
+          title={shop.data ? "Shop details, delivery and hours" : "Set up your shop"}
+          description="Name, address, delivery rules and opening hours"
+          left={(props) => <List.Icon {...props} icon="storefront-edit-outline" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => router.push("/shop-form")}
         />
+      </View>
+
+      <View style={[styles.card, { backgroundColor: theme.colors.elevation.level1 }]}>
+        {(
+          [
+            ["Coupons", "Discount codes for your shoppers", "ticket-percent-outline", "/coupons"],
+            ["Reviews", "What shoppers said about their orders", "star-outline", "/reviews"],
+            ["Payouts", "What you've earned and been paid", "bank-outline", "/payouts"],
+            [
+              "Stock history",
+              "Every sale, restock and recount",
+              "clipboard-list-outline",
+              "/stock-history",
+            ],
+          ] as const
+        ).map(([title, description, icon, href]) => (
+          <List.Item
+            key={href}
+            title={title}
+            description={description}
+            left={(props) => <List.Icon {...props} icon={icon} />}
+            right={(props) => <List.Icon {...props} icon="chevron-right" />}
+            onPress={() => router.push(href)}
+          />
+        ))}
       </View>
 
       <Button

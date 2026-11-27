@@ -3,24 +3,32 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
-import { useLocation, useNavigate } from "react-router";
 
 import { useAuth } from "~/features/auth/auth-context";
 import { ApiError } from "~/lib/api-client";
+import { readStored, writeStored } from "~/lib/storage";
 import {
   findLine,
+  guestItemCount,
+  parseGuestCart,
+  setGuestQuantity,
   toCart,
   type ApiCart,
   type Cart,
   type CartGroup,
   type CartLine,
+  type GuestCart,
 } from "@ils/shared";
 import { addToCart, clearShopFromCart, getCart, setLineQuantity } from "./cart";
+
+// What someone chose before signing in. It is added to their real cart when they do.
+const GUEST_CART_KEY = "ils.guestCart";
 
 export type { CartGroup, CartLine };
 
@@ -30,7 +38,7 @@ interface CartContextValue {
   loading: boolean;
   /** How many of this size are in the cart, including a change still on its way to the server. */
   quantityOf: (variantId: string) => number;
-  /** Set how many of a size are in the cart. Sends the customer to sign in first if they haven't. */
+  /** Set how many of a size are in the cart. Before sign-in it is kept on this device. */
   setQuantity: (variantId: string, quantity: number) => void;
   clearShop: (shopId: string) => void;
   message: string | null;
@@ -44,8 +52,6 @@ const EMPTY_CART: Cart = { groups: [], itemCount: 0 };
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user, status } = useAuth();
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const location = useLocation();
 
   // The user id is part of the key, so one person's cart is never shown to the next.
   const cartKey = useMemo(() => ["cart", user?.id] as const, [user?.id]);
@@ -92,11 +98,50 @@ export function CartProvider({ children }: { children: ReactNode }) {
     },
   });
 
+  // The guest cart is read after mount, so the first render matches what the server would send.
+  const [guest, setGuest] = useState<GuestCart>({});
+  useEffect(() => {
+    setGuest(parseGuestCart(readStored<unknown>(GUEST_CART_KEY, {})));
+  }, []);
+
+  // Signing in moves what was chosen as a guest into the real cart, once.
+  const merging = useRef(false);
+  useEffect(() => {
+    if (status !== "authenticated" || guestItemCount(guest) === 0 || merging.current) return;
+    merging.current = true;
+
+    void (async () => {
+      const left: GuestCart = {};
+      let moved = 0;
+      for (const [variantId, quantity] of Object.entries(guest)) {
+        try {
+          await addToCart(variantId, quantity);
+          moved += quantity;
+        } catch (error) {
+          // A size that is gone or sold out is dropped. A network problem keeps it for next time.
+          if (!(error instanceof ApiError)) left[variantId] = quantity;
+        }
+      }
+      writeStored(GUEST_CART_KEY, left);
+      setGuest(left);
+      await queryClient.invalidateQueries({ queryKey: cartKey });
+      if (moved > 0) {
+        setMessage(
+          moved === 1
+            ? "We added the item you chose earlier to your cart."
+            : `We added the ${moved} items you chose earlier to your cart.`,
+        );
+      }
+      merging.current = false;
+    })();
+  }, [status, guest, queryClient, cartKey]);
+
   const setQuantity = useCallback(
     (variantId: string, quantity: number) => {
       if (status !== "authenticated") {
-        const next = encodeURIComponent(location.pathname + location.search);
-        navigate(`/login?next=${next}`);
+        const next = setGuestQuantity(guest, variantId, quantity);
+        setGuest(next);
+        writeStored(GUEST_CART_KEY, next);
         return;
       }
       const clamped = Math.max(0, Math.floor(quantity));
@@ -104,7 +149,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setWanted((current) => ({ ...current, [variantId]: clamped }));
       change.mutate({ variantId, quantity: clamped });
     },
-    [status, location.pathname, location.search, navigate, change],
+    [status, guest, change],
   );
 
   const dismissMessage = useCallback(() => setMessage(null), []);
@@ -119,6 +164,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<CartContextValue>(() => {
+    // Not signed in yet: the cart is just what this device remembers.
+    if (status !== "authenticated") {
+      return {
+        groups: [],
+        itemCount: guestItemCount(guest),
+        loading: status === "loading",
+        quantityOf: (variantId: string) => guest[variantId] ?? 0,
+        setQuantity,
+        clearShop,
+        message,
+        dismissMessage,
+      };
+    }
+
     const quantityOf = (variantId: string) =>
       wanted[variantId] ?? findLine(cart, variantId)?.quantity ?? 0;
 
@@ -138,14 +197,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return {
       groups: cart.groups,
       itemCount: fromLines + added,
-      loading: status === "loading" || (status === "authenticated" && query.isPending),
+      loading: query.isPending,
       quantityOf,
       setQuantity,
       clearShop,
       message,
       dismissMessage,
     };
-  }, [cart, wanted, status, query.isPending, setQuantity, clearShop, message, dismissMessage]);
+  }, [
+    cart,
+    guest,
+    wanted,
+    status,
+    query.isPending,
+    setQuantity,
+    clearShop,
+    message,
+    dismissMessage,
+  ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

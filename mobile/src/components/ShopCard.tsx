@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { formatDistance, type ShopSummary } from "@ils/shared";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
@@ -7,7 +8,7 @@ import { radius, space } from "~/theme/spacing";
 import { toneColors } from "~/theme/tone-colors";
 import { CategoryIcon } from "./CategoryIcon";
 
-export function ShopCard({ shop }: { shop: ShopSummary }) {
+export const ShopCard = memo(function ShopCard({ shop }: { shop: ShopSummary }) {
   const theme = useTheme();
   const router = useRouter();
   const tone = toneColors(theme, shop.tone);
@@ -75,7 +76,7 @@ export function ShopCard({ shop }: { shop: ShopSummary }) {
       </TouchableRipple>
     </Surface>
   );
-}
+});
 
 function Meta({
   icon,

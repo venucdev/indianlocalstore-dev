@@ -14,6 +14,7 @@ from apps.notifications.models import Notification
 from apps.payments import razorpay
 from apps.products.models import InventoryLog, ProductVariant
 from apps.products.services import change_stock
+from apps.promotions import services as promotions
 from apps.shops.models import Shop
 from apps.users.models import Address, User
 
@@ -262,6 +263,7 @@ def place_order(
     payment_method: str,
     address_id=None,
     note: str = "",
+    coupon_code: str = "",
     idempotency_key=None,
 ) -> Order:
     """Turn one shop's part of the cart into an order. Sending the same key again returns it."""
@@ -278,6 +280,7 @@ def place_order(
                 payment_method=payment_method,
                 address_id=address_id,
                 note=note,
+                coupon_code=coupon_code,
                 idempotency_key=idempotency_key,
             )
     except IntegrityError:
@@ -289,7 +292,15 @@ def place_order(
 
 
 def _place_order(
-    *, customer, shop_id, fulfillment_type, payment_method, address_id, note, idempotency_key
+    *,
+    customer,
+    shop_id,
+    fulfillment_type,
+    payment_method,
+    address_id,
+    note,
+    coupon_code,
+    idempotency_key,
 ) -> Order:
     shop = Shop.objects.filter(pk=shop_id, status=Shop.Status.ACTIVE).first()
     if shop is None:
@@ -337,8 +348,15 @@ def _place_order(
             f"The minimum order at {shop.name} is ₹{shop.min_order_amount}.",
             fields={"subtotal": [str(subtotal)]},
         )
+    coupon, discount = None, Decimal("0.00")
+    if coupon_code.strip():
+        coupon, discount = promotions.check_coupon(
+            shop=shop, code=coupon_code, customer=customer, subtotal=subtotal, lock=True
+        )
+    # The shop pays for its coupon, so the platform's cut is worked out on what the shopper pays
+    # for the items. Free delivery still goes by the full price of the basket.
     delivery_fee = delivery_fee_for(shop, subtotal, fulfillment_type)
-    percent, commission = commission_for(shop, subtotal)
+    percent, commission = commission_for(shop, subtotal - discount)
 
     now = timezone.now()
     order = Order.objects.create(
@@ -349,8 +367,11 @@ def _place_order(
         fulfillment_type=fulfillment_type,
         payment_method=payment_method,
         subtotal=subtotal,
+        discount_amount=discount,
+        coupon=coupon,
+        coupon_code=coupon.code if coupon else "",
         delivery_fee=delivery_fee,
-        total_amount=subtotal + delivery_fee,
+        total_amount=subtotal - discount + delivery_fee,
         commission_percent=percent,
         commission_amount=commission,
         delivery_address=_address_snapshot(address) if address else None,

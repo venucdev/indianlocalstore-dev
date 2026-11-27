@@ -334,6 +334,19 @@ export const pincode: Handler = (req) => {
   };
 };
 
+// The browse-by-area lists, built from the same few PIN codes the demo knows.
+export const states: Handler = () => ({ body: ["Karnataka"] });
+
+export const districts: Handler = () => ({
+  body: [...new Set(Object.values(PINCODES).map((entry) => entry.district))],
+});
+
+export const offices: Handler = () => ({
+  body: Object.entries(PINCODES).flatMap(([pin, entry]) =>
+    entry.offices.map((office) => ({ office_name: office, pincode: pin })),
+  ),
+});
+
 export const reverseLookup: Handler = () => ({
   body: {
     pincode: "560095",

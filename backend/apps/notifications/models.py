@@ -14,6 +14,8 @@ class Notification(BaseModel):
         CHAT_MESSAGE = "chat_message", "Chat message"
         KYC_STATUS = "kyc_status", "KYC status"
         REFUND_STATUS = "refund_status", "Refund status"
+        REVIEW = "review", "New review"
+        BACK_IN_STOCK = "back_in_stock", "Back in stock"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"

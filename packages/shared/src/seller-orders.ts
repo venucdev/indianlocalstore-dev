@@ -29,6 +29,11 @@ export function toSellerOrder(order: ApiSellerOrder): SellerOrder {
   };
 }
 
+/** A maps link that opens turn-by-turn directions to a delivery address. */
+export function directionsUrl(address: string): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+}
+
 export type OrderTab = "new" | "progress" | "done";
 
 export const ORDER_TABS: { id: OrderTab; label: string }[] = [

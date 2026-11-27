@@ -21,5 +21,9 @@ export const listOrders = (scope: OrderScope | undefined, page: number) =>
   api<Page<ApiOrder>>(`/orders/?${queryString({ status: scope, page, page_size: 20 })}`);
 
 export const getOrder = (id: string) => api<ApiOrder>(`/orders/${encodeURIComponent(id)}/`);
+export const reviewOrder = (id: string, input: { rating: number; comment: string }) =>
+  api(`/orders/${encodeURIComponent(id)}/review/`, { method: "POST", body: input });
+export const requestRefund = (id: string, reason: string) =>
+  api(`/orders/${encodeURIComponent(id)}/refund-request/`, { method: "POST", body: { reason } });
 export const cancelOrder = (id: string) =>
   api<ApiOrder>(`/orders/${encodeURIComponent(id)}/cancel/`, { method: "POST" });

@@ -21,19 +21,21 @@ const bundleCheck = fileURLToPath(new URL("./bundlecheck.mjs", import.meta.url))
 // minifying.
 const CHOOSER = "Try the demo";
 const SERVER = ["demo.invalid", "demo-access:", "Alphonso mangoes just arrived"];
+// The start-up crash message only demo builds carry (src/demo/crash-guard.js).
+const GUARD = "Demo start-up error";
 
 const builds = [
-  { name: "normal build", env: {}, present: [], absent: [CHOOSER, ...SERVER] },
+  { name: "normal build", env: {}, present: [], absent: [CHOOSER, GUARD, ...SERVER] },
   {
     name: "demo build (server)",
     env: { EXPO_PUBLIC_DEMO: "1" },
-    present: [CHOOSER],
+    present: [CHOOSER, GUARD],
     absent: SERVER,
   },
   {
     name: "offline demo build",
     env: { EXPO_PUBLIC_DEMO_OFFLINE: "1" },
-    present: [CHOOSER, ...SERVER],
+    present: [CHOOSER, GUARD, ...SERVER],
     absent: [],
   },
 ];

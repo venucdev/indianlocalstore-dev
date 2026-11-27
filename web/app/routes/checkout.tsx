@@ -17,9 +17,10 @@ import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { OptionCard } from "~/components/ui/OptionCard";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { SegmentedButton } from "~/components/ui/SegmentedButton";
-import { TextAreaField } from "~/components/ui/TextField";
+import { TextAreaField, TextField } from "~/components/ui/TextField";
 import { useAddresses } from "~/features/account/addresses/queries";
 import { useCart, type CartGroup } from "~/features/cart/cart-context";
+import { usePreviewCoupon, type AppliedCoupon } from "~/features/orders/coupon";
 import { usePlaceOrder } from "~/features/orders/queries";
 import { useOnlinePayments, usePayForOrder } from "~/features/payments/queries";
 import { useShop } from "~/features/shops/queries";
@@ -74,6 +75,9 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   const [chosenAddressId, setChosenAddressId] = useState(searchParams.get("address") ?? undefined);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [note, setNote] = useState("");
+  const [couponText, setCouponText] = useState("");
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const previewCoupon = usePreviewCoupon(shop.id);
   const [placing, setPlacing] = useState(false);
   const [placeError, setPlaceError] = useState<string>();
 
@@ -96,7 +100,8 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   }
 
   const deliveryFee = fulfillment === "delivery" ? group.deliveryFee : 0;
-  const total = group.subtotal + deliveryFee;
+  const discount = coupon?.discount ?? 0;
+  const total = group.subtotal - discount + deliveryFee;
   const address =
     addresses?.find((a) => a.id === chosenAddressId) ??
     addresses?.find((a) => a.is_default) ??
@@ -129,6 +134,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
           payment_method: paymentMethod,
           address_id: fulfillment === "delivery" ? address?.id : undefined,
           note: note.trim() || undefined,
+          coupon_code: coupon?.code,
         },
       });
       // The order exists now. Whatever happens in the payment sheet, the order page shows where it
@@ -299,6 +305,51 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
           supportingText={`${note.length}/300`}
         />
 
+        <section className="stack stack--tight" aria-labelledby="coupon-heading">
+          <h2 className="section__title" id="coupon-heading">
+            Coupon
+          </h2>
+          {coupon ? (
+            <p className="notice">
+              <Icon name="sell" />
+              {coupon.code} applied: you save {formatINR(coupon.discount)}
+              <Button
+                variant="text"
+                onClick={() => {
+                  setCoupon(null);
+                  setCouponText("");
+                }}
+              >
+                Remove
+              </Button>
+            </p>
+          ) : (
+            <div className="coupon-row">
+              <TextField
+                label="Have a coupon code?"
+                value={couponText}
+                autoCapitalize="characters"
+                maxLength={20}
+                error={
+                  previewCoupon.error instanceof ApiError ? previewCoupon.error.message : undefined
+                }
+                onChange={(event) => {
+                  setCouponText(event.target.value);
+                  previewCoupon.reset();
+                }}
+              />
+              <Button
+                variant="tonal"
+                loading={previewCoupon.isPending}
+                disabled={couponText.trim().length < 3}
+                onClick={() => previewCoupon.mutate(couponText, { onSuccess: setCoupon })}
+              >
+                Apply
+              </Button>
+            </div>
+          )}
+        </section>
+
         <section className="summary" aria-labelledby="summary-heading">
           <h2 className="section__title" id="summary-heading">
             Order summary
@@ -318,6 +369,12 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
               <dt>Subtotal</dt>
               <dd>{formatINR(group.subtotal)}</dd>
             </div>
+            {coupon && (
+              <div className="bill__row">
+                <dt>Coupon {coupon.code}</dt>
+                <dd>−{formatINR(coupon.discount)}</dd>
+              </div>
+            )}
             <div className="bill__row">
               <dt>{fulfillment === "delivery" ? "Delivery" : "Pickup"}</dt>
               <dd>{deliveryFee === 0 ? "Free" : formatINR(deliveryFee)}</dd>

@@ -78,6 +78,12 @@ class Order(BaseModel):
     )
 
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+    # What a coupon took off the items. The total is the subtotal less this, plus delivery.
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    coupon = models.ForeignKey(
+        "promotions.Coupon", on_delete=models.SET_NULL, null=True, blank=True, related_name="orders"
+    )
+    coupon_code = models.CharField(max_length=20, blank=True)
     delivery_fee = models.DecimalField(max_digits=10, decimal_places=2)
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
     # Frozen when the order is placed, so changing the shop's rate later never rewrites history.

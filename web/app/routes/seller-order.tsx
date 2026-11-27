@@ -1,6 +1,6 @@
 import { useParams } from "react-router";
 
-import { formatDateTime, formatINR, type SellerOrder } from "@ils/shared";
+import { directionsUrl, formatDateTime, formatINR, type SellerOrder } from "@ils/shared";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -89,7 +89,10 @@ function OrderView({ order }: { order: SellerOrder }) {
           {order.fulfillment === "delivery" && order.address && (
             <li>
               <Icon name="location_on" />
-              {order.address}
+              {order.address}{" "}
+              <a href={directionsUrl(order.address)} target="_blank" rel="noopener noreferrer">
+                Get directions
+              </a>
             </li>
           )}
           {order.note && (
@@ -120,6 +123,12 @@ function OrderView({ order }: { order: SellerOrder }) {
             <dt>Items</dt>
             <dd>{formatINR(order.subtotal)}</dd>
           </div>
+          {order.discount > 0 && (
+            <div className="bill__row">
+              <dt>Coupon{order.couponCode && ` ${order.couponCode}`}</dt>
+              <dd>−{formatINR(order.discount)}</dd>
+            </div>
+          )}
           <div className="bill__row">
             <dt>{order.fulfillment === "delivery" ? "Delivery fee" : "Pickup"}</dt>
             <dd>{order.deliveryFee === 0 ? "Free" : formatINR(order.deliveryFee)}</dd>

@@ -36,6 +36,8 @@ INSTALLED_APPS = [
     "apps.media",
     "apps.payments",
     "apps.chat",
+    "apps.reviews",
+    "apps.promotions",
 ]
 
 MIDDLEWARE = [

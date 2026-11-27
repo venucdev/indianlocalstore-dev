@@ -233,6 +233,21 @@ function Dashboard({ shop }: { shop: SellerShop }) {
           Edit shop details
         </ButtonLink>
       </div>
+
+      <nav className="action-row" aria-label="More for your shop">
+        <ButtonLink to="/seller/coupons" variant="text" icon="sell">
+          Coupons
+        </ButtonLink>
+        <ButtonLink to="/seller/reviews" variant="text" icon="star">
+          Reviews
+        </ButtonLink>
+        <ButtonLink to="/seller/payouts" variant="text" icon="payments">
+          Payouts
+        </ButtonLink>
+        <ButtonLink to="/seller/stock-history" variant="text" icon="receipt_long">
+          Stock history
+        </ButtonLink>
+      </nav>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import {
   type ApiShopSummary,
   type Category,
 } from "@ils/shared";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { useLocation } from "~/features/location/location-context";
 import { api } from "~/lib/api-client";
@@ -30,6 +30,9 @@ export function useNearbyShops(radiusKm: number, category?: string) {
         `/shops/nearby/?${queryString({ lat: place.lat, lng: place.lng, radius_km: radiusKm, category })}`,
       ),
     staleTime: FRESH_FOR_MS,
+    // Switching category keeps the old list on screen until the new one arrives, so it never
+    // blanks out to a spinner.
+    placeholderData: keepPreviousData,
     select: summarise,
   });
 }

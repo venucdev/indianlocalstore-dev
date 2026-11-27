@@ -9,6 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorScreen } from "~/components/ErrorScreen";
 import { OfflineBanner } from "~/components/OfflineBanner";
+import { PushSetup } from "~/components/PushSetup";
 import { AuthProvider, useAuth } from "~/lib/auth";
 import { watchConnection } from "~/lib/connectivity";
 import { createQueryClient } from "~/lib/query-client";
@@ -35,6 +36,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+            <PushSetup />
             <Routes />
             <OfflineBanner />
           </AuthProvider>

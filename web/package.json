@@ -12,6 +12,7 @@
   "dependencies": {
     "@hookform/resolvers": "^7.0.8",
     "@ils/shared": "*",
+    "@sentry/browser": "^11.19.0",
     "@tanstack/react-query": "^5.108.4",
     "clsx": "^2.1.1",
     "react": "19.3.0",

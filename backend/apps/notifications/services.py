@@ -22,6 +22,8 @@ PREFERENCE_FOR_KIND = {
     Notification.Kind.LOW_STOCK: "push_orders",
     Notification.Kind.REFUND_STATUS: "push_orders",
     Notification.Kind.KYC_STATUS: "push_orders",
+    Notification.Kind.REVIEW: "push_orders",
+    Notification.Kind.BACK_IN_STOCK: "push_orders",
     Notification.Kind.CHAT_MESSAGE: "push_chat",
 }
 

@@ -16,6 +16,7 @@ from django.db import transaction
 from django.utils.text import slugify
 
 from apps.core import demo_data
+from apps.locations.models import Pincode
 from apps.products.models import Category, InventoryLog, Product, ProductVariant
 from apps.products.services import change_stock
 from apps.shops.hours import DAYS
@@ -47,6 +48,7 @@ class Command(BaseCommand):
 
         with transaction.atomic():
             self._ensure_categories()
+            self._ensure_pincodes()
             self._make_admin()
             for email, name, phone, line1 in demo_data.CUSTOMERS:
                 self._make_customer(email, name, phone, line1)
@@ -110,6 +112,23 @@ class Command(BaseCommand):
     def _ensure_categories(self) -> None:
         if not Category.objects.exists():
             call_command("loaddata", str(CATEGORIES_FIXTURE), verbosity=0)
+
+    def _ensure_pincodes(self) -> None:
+        """A few Bengaluru post offices, so the state, district and area lists have something in
+        them. Skipped when the real directory has been loaded (`import_pincodes`)."""
+        if Pincode.objects.exists():
+            return
+        Pincode.objects.bulk_create(
+            Pincode(
+                pincode=pin,
+                office_name=office,
+                district="Bengaluru Urban",
+                state="Karnataka",
+                latitude=Decimal(lat),
+                longitude=Decimal(lng),
+            )
+            for pin, office, lat, lng in demo_data.PINCODE_OFFICES
+        )
 
     def _make_shop(self, spec: demo_data.DemoShop) -> None:
         owner, _ = self._account(

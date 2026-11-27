@@ -20,6 +20,11 @@ const CLEARTEXT_HTTP: [string, object] = [
   { android: { usesCleartextTraffic: true } },
 ];
 
+const NOTIFICATIONS: [string, object] = [
+  "expo-notifications",
+  { color: SEED, defaultChannel: "orders" },
+];
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: OFFLINE ? "ILS Offline Demo" : DEMO ? "ILS Demo" : "IndianLocalStore",
@@ -83,6 +88,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     "expo-secure-store",
+    // Push notifications. The offline demo has no server to send them, so it is built without.
+    ...(OFFLINE ? [] : [NOTIFICATIONS]),
   ],
   experiments: {
     typedRoutes: true,

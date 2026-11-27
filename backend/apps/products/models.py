@@ -181,6 +181,21 @@ class InventoryLog(BaseModel):
         return f"{self.variant} {self.change:+d} -> {self.quantity_after}"
 
 
+class StockAlert(BaseModel):
+    """A shopper waiting for an out-of-stock size to come back. Removed once they have been told."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="stock_alerts")
+    variant = models.ForeignKey(ProductVariant, on_delete=models.CASCADE, related_name="alerts")
+
+    class Meta(BaseModel.Meta):
+        constraints = [
+            models.UniqueConstraint(fields=["user", "variant"], name="one_alert_per_variant"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} waits for {self.variant_id}"
+
+
 class WishlistItem(BaseModel):
     """A product a shopper has saved to come back to."""
 

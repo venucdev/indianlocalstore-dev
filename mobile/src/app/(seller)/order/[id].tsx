@@ -1,4 +1,4 @@
-import { formatDateTime, formatINR, type SellerOrder } from "@ils/shared";
+import { directionsUrl, formatDateTime, formatINR, type SellerOrder } from "@ils/shared";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import { Button, Icon, Text, useTheme } from "react-native-paper";
@@ -89,7 +89,16 @@ function OrderView({
           />
         ) : null}
         {order.fulfillment === "delivery" && order.address ? (
-          <Detail icon="map-marker-outline" text={order.address} />
+          <>
+            <Detail icon="map-marker-outline" text={order.address} />
+            <Button
+              mode="contained-tonal"
+              icon="navigation-variant-outline"
+              onPress={() => void Linking.openURL(directionsUrl(order.address ?? ""))}
+            >
+              Get directions
+            </Button>
+          </>
         ) : null}
         {order.note ? <Detail icon="note-text-outline" text={order.note} /> : null}
       </View>
@@ -105,6 +114,12 @@ function OrderView({
           </View>
         ))}
         <BillRow label="Items" value={formatINR(order.subtotal)} />
+        {order.discount > 0 ? (
+          <BillRow
+            label={`Coupon${order.couponCode ? ` ${order.couponCode}` : ""}`}
+            value={`− ${formatINR(order.discount)}`}
+          />
+        ) : null}
         <BillRow
           label={order.fulfillment === "delivery" ? "Delivery fee" : "Pickup"}
           value={order.deliveryFee === 0 ? "Free" : formatINR(order.deliveryFee)}

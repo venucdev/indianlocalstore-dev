@@ -76,6 +76,49 @@ export function usePlaceOrder() {
   });
 }
 
+/** Rate a delivered order. The order is read again so it shows the review it now has. */
+export function useReviewOrder(id: string) {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: (input: { rating: number; comment: string }) =>
+      api(`/orders/${encodeURIComponent(id)}/review/`, { method: "POST", body: input }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.all(user?.id) }),
+  });
+}
+
+/** Ask for money back on a delivered order. */
+export function useRequestRefund(id: string) {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: (reason: string) =>
+      api(`/orders/${encodeURIComponent(id)}/refund-request/`, {
+        method: "POST",
+        body: { reason },
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: orderKeys.all(user?.id) }),
+  });
+}
+
+export interface AppliedCoupon {
+  code: string;
+  discount: number;
+}
+
+/** Ask what a coupon code would take off this shop's part of the cart. Nothing is used up yet. */
+export function usePreviewCoupon(shopId: string) {
+  return useMutation({
+    mutationFn: async (code: string): Promise<AppliedCoupon> => {
+      const preview = await api<{ code: string; discount: string }>("/coupons/preview/", {
+        method: "POST",
+        body: { shop_id: shopId, code: code.trim() },
+      });
+      return { code: preview.code, discount: Number(preview.discount) };
+    },
+  });
+}
+
 export function useCancelOrder(id: string) {
   const queryClient = useQueryClient();
   const { user } = useAuth();

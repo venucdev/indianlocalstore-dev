@@ -7,6 +7,7 @@ from django.core.management import CommandError, call_command
 
 from apps.core import demo_data
 from apps.core.geo import haversine_km
+from apps.locations.models import Pincode
 from apps.products.models import Category, InventoryLog, Product, ProductVariant
 from apps.shops.models import Shop
 from apps.users.models import Address, User
@@ -47,6 +48,26 @@ class TestWhatItCreates:
         seed()
 
         assert Category.objects.filter(parent=None).count() == 10
+
+    def test_fills_the_state_district_and_area_lists(self, debug_on, client):
+        seed()
+
+        assert client.get("/api/v1/locations/states/").json() == ["Karnataka"]
+        districts = client.get("/api/v1/locations/districts/?state=Karnataka").json()
+        assert districts == ["Bengaluru Urban"]
+        offices = client.get(
+            "/api/v1/locations/offices/?state=Karnataka&district=Bengaluru Urban"
+        ).json()
+        assert {"office_name": "Koramangala VI Block S.O", "pincode": "560095"} in offices
+
+    def test_leaves_a_loaded_pincode_directory_alone(self, debug_on):
+        Pincode.objects.create(
+            pincode="110001", office_name="Connaught Place", district="New Delhi", state="Delhi"
+        )
+
+        seed()
+
+        assert list(Pincode.objects.values_list("pincode", flat=True)) == ["110001"]
 
     def test_makes_six_active_open_shops_close_to_koramangala(self):
         seed()

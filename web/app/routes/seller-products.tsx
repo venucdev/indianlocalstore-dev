@@ -42,9 +42,14 @@ export default function SellerProducts() {
         subtitle={products.data ? `${total} ${total === 1 ? "product" : "products"}` : undefined}
         fallbackTo="/seller"
         actions={
-          <ButtonLink to="/seller/products/new" icon="add">
-            Add product
-          </ButtonLink>
+          <>
+            <ButtonLink to="/seller/stock-history" variant="text" icon="receipt_long">
+              Stock history
+            </ButtonLink>
+            <ButtonLink to="/seller/products/new" icon="add">
+              Add product
+            </ButtonLink>
+          </>
         }
       />
 

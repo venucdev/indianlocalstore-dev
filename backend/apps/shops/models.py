@@ -100,6 +100,15 @@ class Shop(BaseModel):
         return self.is_approved and self.is_open and is_within_hours(self.opening_hours, now)
 
 
+class KycQueueItem(Shop):
+    """Shops waiting for approval, as their own list in the admin. Same table as Shop."""
+
+    class Meta:
+        proxy = True
+        verbose_name = "shop waiting for approval"
+        verbose_name_plural = "KYC queue"
+
+
 class KycDocument(BaseModel):
     """A photo of a document the owner uploaded so we can check the shop is real.
 

@@ -66,6 +66,7 @@ class CheckoutSerializer(serializers.Serializer):
     payment_method = serializers.ChoiceField(choices=Order.PaymentMethod.choices)
     address_id = serializers.UUIDField(required=False, allow_null=True, default=None)
     note = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
+    coupon_code = serializers.CharField(max_length=20, required=False, allow_blank=True, default="")
 
     def validate(self, attrs):
         if attrs["fulfillment_type"] == Order.Fulfillment.DELIVERY and attrs["address_id"] is None:
@@ -105,6 +106,8 @@ class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     timeline = TimelineEventSerializer(source="events", many=True, read_only=True)
     can_cancel = serializers.SerializerMethodField()
+    review = serializers.SerializerMethodField()
+    refund = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -119,6 +122,8 @@ class OrderSerializer(serializers.ModelSerializer):
             "shop",
             "items",
             "subtotal",
+            "discount_amount",
+            "coupon_code",
             "delivery_fee",
             "total_amount",
             "delivery_address",
@@ -126,9 +131,43 @@ class OrderSerializer(serializers.ModelSerializer):
             "status_reason",
             "timeline",
             "can_cancel",
+            "review",
+            "refund",
             "created_at",
         ]
         read_only_fields = fields
+
+    def get_refund(self, order: Order) -> dict:
+        """Whether a refund can be asked for, and the latest request if there was one."""
+        from apps.payments.services import refund_request_block  # payments builds on orders
+
+        requests = sorted(order.refund_requests.all(), key=lambda item: item.created_at)
+        latest = requests[-1] if requests else None
+        return {
+            "can_request": refund_request_block(order) is None,
+            "request": (
+                {
+                    "status": latest.status,
+                    "reason": latest.reason,
+                    "amount": latest.amount,
+                    "note": latest.admin_note,
+                }
+                if latest
+                else None
+            ),
+        }
+
+    def get_review(self, order: Order) -> dict | None:
+        """The shopper's review of this order, if they left one."""
+        review = getattr(order, "review", None)
+        if review is None:
+            return None
+        return {
+            "id": str(review.id),
+            "rating": review.rating,
+            "comment": review.comment,
+            "reply": review.reply,
+        }
 
     def get_status_label(self, order: Order) -> str:
         return LABELS[Status(order.status)]
