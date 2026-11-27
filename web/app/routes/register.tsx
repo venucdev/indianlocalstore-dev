@@ -3,7 +3,10 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
+import { afterSignUp, registerCopy, type SignUpRole } from "@ils/shared";
+
 import { Button } from "~/components/ui/Button";
+import { SegmentedButton } from "~/components/ui/SegmentedButton";
 import { PasswordField } from "~/components/ui/PasswordField";
 import { TextField } from "~/components/ui/TextField";
 import { useAuth } from "~/features/auth/auth-context";
@@ -17,6 +20,9 @@ export default function Register() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = params.get("next");
+  // Arriving from "Own a shop?" (next=/seller) starts on the shop owner choice.
+  const [role, setRole] = useState<SignUpRole>(next?.startsWith("/seller") ? "seller" : "customer");
+  const copy = registerCopy(role);
   const [formError, setFormError] = useState<string>();
 
   const {
@@ -38,9 +44,11 @@ export default function Register() {
         email: values.email,
         password: values.password,
         phone: values.phone ? `+91${values.phone}` : undefined,
+        role,
       });
       const target = new URLSearchParams({ email: values.email, sent: "1" });
-      if (next) target.set("next", next);
+      const destination = afterSignUp(role, next);
+      if (destination) target.set("next", destination);
       navigate(`/verify-email?${target}`);
     } catch (error) {
       setFormError(showServerError(error, setError, FIELDS));
@@ -52,10 +60,19 @@ export default function Register() {
   return (
     <>
       <title>Create account · IndianLocalStore</title>
-      <h1 className="auth-card__title">Create your account</h1>
-      <p className="auth-card__subtitle">Order from shops on your street in a few taps.</p>
+      <h1 className="auth-card__title">{copy.title}</h1>
+      <p className="auth-card__subtitle">{copy.subtitle}</p>
 
       <form className="stack" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <SegmentedButton
+          label="I am signing up as"
+          value={role}
+          onChange={setRole}
+          options={[
+            { value: "customer", label: "I want to shop", icon: "shopping_bag" },
+            { value: "seller", label: "I own a shop", icon: "storefront" },
+          ]}
+        />
         <TextField
           label="Full name"
           autoComplete="name"
@@ -76,7 +93,7 @@ export default function Register() {
           autoComplete="tel-national"
           inputMode="numeric"
           maxLength={10}
-          supportingText="For delivery updates. 10 digits, without +91."
+          supportingText={copy.phoneHint}
           error={errors.phone?.message}
           {...register("phone")}
         />
@@ -95,7 +112,7 @@ export default function Register() {
         )}
 
         <Button type="submit" block loading={isSubmitting}>
-          Create account
+          {copy.button}
         </Button>
       </form>
 

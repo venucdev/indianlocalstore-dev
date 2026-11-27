@@ -19,6 +19,21 @@ urlpatterns = [
         name="seller-product",
     ),
     path(
+        "seller/products/<uuid:product_id>/images/",
+        views.SellerProductImagesView.as_view(),
+        name="seller-product-images",
+    ),
+    path(
+        "seller/products/<uuid:product_id>/images/order/",
+        views.SellerProductImageOrderView.as_view(),
+        name="seller-product-images-order",
+    ),
+    path(
+        "seller/products/<uuid:product_id>/images/<uuid:image_id>/",
+        views.SellerProductImageView.as_view(),
+        name="seller-product-image",
+    ),
+    path(
         "seller/products/<uuid:product_id>/variants/",
         views.SellerProductVariantsView.as_view(),
         name="seller-product-variants",

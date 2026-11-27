@@ -63,6 +63,7 @@ function ProductView({ product }: { product: ProductPage }) {
   const { shop } = product;
   const firstAvailable = product.variants.find((v) => v.inStock) ?? product.variants[0];
   const [variantId, setVariantId] = useState(firstAvailable.id);
+  const [shown, setShown] = useState(0);
 
   const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
   const discount = variant.discountPercent;
@@ -74,9 +75,36 @@ function ProductView({ product }: { product: ProductPage }) {
       <PageHeader title="Product" fallbackTo={`/shops/${shop.slug}`} />
 
       <div className="product-detail">
-        <div className={clsx("product-detail__media", toneClassName(product.tone))}>
-          {discount > 0 && <span className="product-card__discount">{discount}% OFF</span>}
-          <Icon name={product.icon} />
+        <div className="product-detail__gallery">
+          <div className={clsx("product-detail__media", toneClassName(product.tone))}>
+            {discount > 0 && <span className="product-card__discount">{discount}% OFF</span>}
+            {product.imageUrls[shown] ? (
+              <img
+                src={product.imageUrls[shown]}
+                alt={product.name}
+                className="product-detail__photo"
+              />
+            ) : (
+              <Icon name={product.icon} />
+            )}
+          </div>
+          {product.imageUrls.length > 1 && (
+            <ul className="product-thumbs" role="list" aria-label="Pictures">
+              {product.imageUrls.map((url, index) => (
+                <li key={url}>
+                  <button
+                    type="button"
+                    className={clsx("product-thumbs__item", index === shown && "is-shown")}
+                    aria-label={`Picture ${index + 1} of ${product.imageUrls.length}`}
+                    aria-pressed={index === shown}
+                    onClick={() => setShown(index)}
+                  >
+                    <img src={url} alt="" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div className="product-detail__info">

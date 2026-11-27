@@ -2,7 +2,9 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from .models import Category, InventoryLog, Product, ProductVariant
+from apps.media.cloudinary import image_url
+
+from .models import Category, InventoryLog, Product, ProductImage, ProductVariant
 
 # Shoppers only see an exact count when stock is about to run out.
 SHOW_STOCK_BELOW = 10
@@ -77,6 +79,18 @@ class NewVariantSerializer(VariantSerializer):
         }
 
 
+class ProductImageSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductImage
+        fields = ["id", "public_id", "url", "position"]
+        read_only_fields = ["id", "url", "position"]
+
+    def get_url(self, image: ProductImage) -> str | None:
+        return image_url(image.public_id, width=800)
+
+
 class ProductSerializer(serializers.ModelSerializer):
     """A seller's product with all its variants, including the ones switched off."""
 
@@ -84,6 +98,7 @@ class ProductSerializer(serializers.ModelSerializer):
         slug_field="slug", queryset=Category.objects.filter(is_active=True)
     )
     variants = VariantSerializer(many=True, read_only=True)
+    images = ProductImageSerializer(many=True, read_only=True)
 
     class Meta:
         model = Product
@@ -97,6 +112,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "is_available",
             "is_archived",
             "variants",
+            "images",
             "created_at",
             "updated_at",
         ]
@@ -202,7 +218,6 @@ class PublicProductCardSerializer(serializers.ModelSerializer):
     in_stock = serializers.SerializerMethodField()
     variant_count = serializers.SerializerMethodField()
     default_variant = serializers.SerializerMethodField()
-    # TODO(T-2.3): the first product image once uploads exist.
     image = serializers.SerializerMethodField()
 
     class Meta:
@@ -242,8 +257,10 @@ class PublicProductCardSerializer(serializers.ModelSerializer):
         chosen = next((v for v in variants if v.stock_quantity > 0), variants[0])
         return PublicVariantSerializer(chosen).data
 
-    def get_image(self, product: Product) -> None:
-        return None
+    def get_image(self, product: Product) -> str | None:
+        """The first picture, sized for a card. Pictures must be prefetched."""
+        first = next(iter(product.images.all()), None)
+        return image_url(first.public_id, width=400) if first else None
 
 
 class PublicProductSerializer(PublicProductCardSerializer):
@@ -263,8 +280,9 @@ class PublicProductSerializer(PublicProductCardSerializer):
         ]
         read_only_fields = fields
 
-    def get_images(self, product: Product) -> list:
-        return []
+    def get_images(self, product: Product) -> list[str]:
+        links = (image_url(image.public_id, width=800) for image in product.images.all())
+        return [link for link in links if link]
 
 
 class SearchShopResultSerializer(serializers.Serializer):

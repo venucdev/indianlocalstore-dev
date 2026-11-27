@@ -7,6 +7,7 @@ import { Button, HelperText, Text, useTheme } from "react-native-paper";
 import { EmptyState } from "~/components/EmptyState";
 import { LoadingScreen } from "~/components/LoadingScreen";
 import { ProductDetailsForm } from "~/components/ProductDetailsForm";
+import { ProductPhotos } from "~/components/ProductPhotos";
 import { QueryError } from "~/components/QueryError";
 import { Screen } from "~/components/Screen";
 import { SectionHeader } from "~/components/SectionHeader";
@@ -65,6 +66,8 @@ function ProductEditor({ product }: { product: SellerProduct }) {
 
       {/* Keyed on the save time so the form starts again from what the server holds. */}
       <ProductDetailsForm key={product.updated_at} product={product} />
+
+      <ProductPhotos product={product} />
 
       <View style={styles.section}>
         <SectionHeader title="Sizes, prices and stock" />

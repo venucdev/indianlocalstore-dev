@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>IndianLocalStore: outside services, why, where, how, and cost</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 16mm 14mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          10.5pt/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+        color: #1c1b1f;
+      }
+      h1 {
+        font-size: 24pt;
+        margin: 0 0 4pt;
+        color: #0f5f49;
+      }
+      h2 {
+        font-size: 15pt;
+        margin: 18pt 0 6pt;
+        color: #0f5f49;
+        border-bottom: 2px solid #cfe7df;
+        padding-bottom: 3pt;
+      }
+      h3 {
+        font-size: 12pt;
+        margin: 0 0 2pt;
+      }
+      p {
+        margin: 4pt 0;
+      }
+      .lead {
+        font-size: 11.5pt;
+        color: #444;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 8pt 0;
+        font-size: 9.2pt;
+      }
+      th,
+      td {
+        border: 1px solid #d6d6d6;
+        padding: 4pt 6pt;
+        vertical-align: top;
+        text-align: left;
+      }
+      th {
+        background: #e6f2ee;
+      }
+      .card {
+        border: 1px solid #d6d6d6;
+        border-radius: 8px;
+        padding: 9pt 11pt;
+        margin: 9pt 0;
+        break-inside: avoid;
+      }
+      .card .tag {
+        float: right;
+        font-size: 8.5pt;
+        padding: 1pt 7pt;
+        border-radius: 99px;
+        background: #e6f2ee;
+        color: #0f5f49;
+      }
+      .card .tag.later {
+        background: #f1ecdf;
+        color: #6b5a1e;
+      }
+      .card .tag.now {
+        background: #ffe3d6;
+        color: #8a3b12;
+      }
+      dl {
+        margin: 5pt 0 0;
+        display: grid;
+        grid-template-columns: 24mm 1fr;
+        gap: 3pt 8pt;
+      }
+      dt {
+        font-weight: 600;
+        color: #0f5f49;
+      }
+      dd {
+        margin: 0;
+      }
+      ol,
+      ul {
+        margin: 2pt 0 2pt 15pt;
+        padding: 0;
+      }
+      .note {
+        background: #fff6dc;
+        border-left: 4px solid #d9a400;
+        padding: 6pt 9pt;
+        margin: 8pt 0;
+        break-inside: avoid;
+      }
+      .warn {
+        background: #ffe9e5;
+        border-left-color: #c5392b;
+      }
+      .small {
+        font-size: 8.8pt;
+        color: #555;
+      }
+      .big {
+        font-size: 13pt;
+        font-weight: 700;
+      }
+      .pb {
+        break-before: page;
+      }
+      .cover {
+        padding-top: 6mm;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cover">
+      <h1>Outside services for IndianLocalStore</h1>
+      <p class="lead">
+        What each service is for, where the project uses it, how to create the account, and what it
+        costs. Written for the owner: no technical background needed.
+      </p>
+      <p class="small">
+        Prices were looked up in November 2026 and are in US dollars unless marked ₹. For rough
+        planning I used ₹88 = $1; check the rate on the day you pay. Many figures come from
+        comparison sites, not the company's own page, so each one is marked
+        <b>confirmed</b> (company's own page) or <b>check</b> (reported by others, confirm before
+        paying). Prices change; the "Check at" link is the place to confirm.
+      </p>
+    </div>
+
+    <h2>1. At a glance</h2>
+    <table>
+      <tr>
+        <th>Service</th>
+        <th>What it is for</th>
+        <th>Needed</th>
+        <th>Free?</th>
+        <th>Paid price</th>
+      </tr>
+      <tr>
+        <td><b>Razorpay</b></td>
+        <td>Taking UPI and card payments, refunds</td>
+        <td>Before online payments</td>
+        <td>No fixed fee</td>
+        <td>2% + 18% GST per payment</td>
+      </tr>
+      <tr>
+        <td><b>Expo (EAS)</b></td>
+        <td>Builds the Android and iPhone apps</td>
+        <td>Now</td>
+        <td>Yes, limited builds</td>
+        <td>From $19/month</td>
+      </tr>
+      <tr>
+        <td><b>Google Play Console</b></td>
+        <td>Publishing on Play Store</td>
+        <td>At public launch</td>
+        <td>No</td>
+        <td>$25, once</td>
+      </tr>
+      <tr>
+        <td><b>Apple Developer Program</b></td>
+        <td>iPhone testing and App Store</td>
+        <td>If iPhone wanted</td>
+        <td>No</td>
+        <td>$99/year</td>
+      </tr>
+      <tr>
+        <td><b>Firebase (FCM)</b></td>
+        <td>Phone alerts on Android</td>
+        <td>Before real shops</td>
+        <td>Yes</td>
+        <td>None</td>
+      </tr>
+      <tr>
+        <td><b>Supabase</b></td>
+        <td>The production database</td>
+        <td>Before real shops</td>
+        <td>Yes, pauses when idle</td>
+        <td>$25/month</td>
+      </tr>
+      <tr>
+        <td><b>Render</b></td>
+        <td>Runs the backend</td>
+        <td>Before real shops</td>
+        <td>Yes, sleeps when idle</td>
+        <td>$7/month</td>
+      </tr>
+      <tr>
+        <td><b>Vercel</b></td>
+        <td>Hosts the website</td>
+        <td>Before real shops</td>
+        <td>Not for business use</td>
+        <td>$20/month</td>
+      </tr>
+      <tr>
+        <td><b>Cloudinary</b></td>
+        <td>Stores shop photos and documents</td>
+        <td>Before real shops</td>
+        <td>Yes, small</td>
+        <td>$99/month</td>
+      </tr>
+      <tr>
+        <td><b>Brevo</b></td>
+        <td>Sends emails (codes, receipts)</td>
+        <td>Before real shops</td>
+        <td>Yes, 300/day</td>
+        <td>From $9/month</td>
+      </tr>
+      <tr>
+        <td><b>Sentry</b></td>
+        <td>Tells us when the app breaks</td>
+        <td>Before real shops</td>
+        <td>Yes, small</td>
+        <td>$26–29/month</td>
+      </tr>
+      <tr>
+        <td><b>UptimeRobot</b></td>
+        <td>Alerts when the server is down</td>
+        <td>Before real shops</td>
+        <td>Yes</td>
+        <td>From $8/month</td>
+      </tr>
+      <tr>
+        <td><b>Domain name</b></td>
+        <td>Your own address and email sender</td>
+        <td>Before real shops</td>
+        <td>No</td>
+        <td>About ₹900–1,500/year</td>
+      </tr>
+      <tr>
+        <td><b>Cron scheduler</b></td>
+        <td>Runs the 15-minute cleanup</td>
+        <td>Before real shops</td>
+        <td>See section 6</td>
+        <td>See section 6</td>
+      </tr>
+      <tr>
+        <td>SMS provider (MSG91)</td>
+        <td>Phone-number sign-in codes</td>
+        <td>Later, optional</td>
+        <td>No</td>
+        <td>About ₹0.15–0.25 per SMS</td>
+      </tr>
+      <tr>
+        <td>Razorpay Route</td>
+        <td>Paying shops automatically</td>
+        <td>Later, optional</td>
+        <td>-</td>
+        <td>Quoted by Razorpay</td>
+      </tr>
+      <tr>
+        <td>WhatsApp Business</td>
+        <td>Order messages on WhatsApp</td>
+        <td>Later, optional</td>
+        <td>-</td>
+        <td>Needs a quote</td>
+      </tr>
+    </table>
+    <div class="note">
+      <b>Three things to know first.</b> (1) Razorpay's business activation and the Apple and Google
+      accounts take <b>days</b> to approve, so start them early. (2) The free plans of Render,
+      Supabase and Vercel are fine for building, but a real pilot with shops is a business use, so
+      plan on the paid plans for it. (3) The 15-minute cleanup job has a hidden cost on GitHub
+      (section 6).
+    </div>
+
+    <h2 class="pb">2. Payments</h2>
+
+    <div class="card">
+      <span class="tag now">Start first: takes days</span>
+      <h3>Razorpay (payment gateway)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          It is the licensed company that takes UPI, card and net-banking payments from shoppers,
+          and sends refunds back. We cannot handle card details ourselves.
+        </dd>
+        <dt>Where used</dt>
+        <dd>
+          Backend: <code>apps/payments</code> (creating a payment, checking its signature, the
+          webhook, refunds). Website: the "Pay online" sheet. The mobile app does not take online
+          payments yet.
+        </dd>
+        <dt>How to create</dt>
+        <dd>
+          <ol>
+            <li>
+              Sign up at razorpay.com with the business email. <b>Test mode works immediately</b>,
+              with no approval, and gives test keys (Account &amp; Settings → API Keys).
+            </li>
+            <li>
+              Start <b>Activation</b>: business type, PAN, bank account, address proof, and a link
+              to the website or app. Approval can take several days.
+            </li>
+            <li>
+              In Webhooks, add
+              <code>https://&lt;server&gt;/api/v1/payments/razorpay/webhook/</code> with events
+              payment.captured, order.paid, payment.failed, refund.processed, refund.failed, and a
+              secret you choose.
+            </li>
+          </ol>
+        </dd>
+        <dt>Cost</dt>
+        <dd>
+          <b>2% + 18% GST</b> on most payments (UPI, cards, net banking, wallets); about 3% + GST
+          for EMI, Amex and some others; international cards 3% + GST. No setup or yearly fee.
+          Example: on ₹1,00,000 of online sales you pay about ₹2,360 (₹2,000 fee + ₹360 GST). A
+          90-day 0% fee offer for new merchants was reported. <b>Check</b>.
+        </dd>
+        <dt>Watch out</dt>
+        <dd>
+          UPI may start carrying a small charge on larger payments; reports conflict on whether it
+          is live. Ask Razorpay before relying on UPI being free.
+        </dd>
+        <dt>Check at</dt>
+        <dd class="small">razorpay.com/pricing</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="tag later">Later, optional</span>
+      <h3>Razorpay Route (automatic shop payouts)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          Without it, all online money lands in your account and you pay each shop yourself, weekly.
+          Route splits the money to each shop automatically.
+        </dd>
+        <dt>Where used</dt>
+        <dd>
+          Not built yet. It replaces the manual payout ledger once you choose it (decision 6.1 in
+          the requirements file).
+        </dd>
+        <dt>How to create</dt>
+        <dd>
+          Ask Razorpay to enable Route on your account; each shop then needs a "linked account" with
+          its bank details and verification.
+        </dd>
+        <dt>Cost</dt>
+        <dd>Quoted by Razorpay for marketplaces, not published. <b>Needs a quote.</b></dd>
+      </dl>
+    </div>
+
+    <h2>3. Building and publishing the apps</h2>
+
+    <div class="card">
+      <span class="tag now">Needed now</span>
+      <h3>Expo / EAS (builds and phone alerts)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          It builds the Android and iPhone apps in the cloud, so you do not need a Mac or Android
+          Studio. It also delivers phone alerts (push messages).
+        </dd>
+        <dt>Where used</dt>
+        <dd>
+          <code>scripts\buildandroid</code>, <code>buildios</code>, <code>builddemo...</code>,
+          <code>buildofflinedemo...</code>; push alerts in <code>apps/notifications/push.py</code>.
+        </dd>
+        <dt>How to create</dt>
+        <dd>
+          Already done: account <b>venuexpo</b>, project linked. For alerts, create an access token
+          (expo.dev → Access tokens) and set it as <code>EXPO_ACCESS_TOKEN</code> on the server.
+        </dd>
+        <dt>Cost</dt>
+        <dd>
+          <b>Free:</b> a limited number of low-priority builds a month (reported as 15 Android + 15
+          iOS; free builds can wait in a queue). <b>Starter $19/month</b> includes $45 of build
+          credit and a faster queue. Phone alerts through Expo are free. <b>Check</b>.
+        </dd>
+        <dt>Check at</dt>
+        <dd class="small">expo.dev/pricing</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="tag">At public launch</span>
+      <h3>Google Play Console</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          To publish on the Play Store. Sending a test .apk file to people does <b>not</b> need it.
+        </dd>
+        <dt>How to create</dt>
+        <dd>
+          play.google.com/console, pay with a credit or debit card (prepaid cards are not accepted),
+          verify identity. Verification can take a few days. A company account needs business
+          details.
+        </dd>
+        <dt>Cost</dt>
+        <dd><b>$25, one time</b> (about ₹2,200), no yearly renewal.</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="tag later">If iPhone is wanted</span>
+      <h3>Apple Developer Program</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          An iPhone app cannot be installed on test phones or published without it. A Mac is
+          <b>not</b> needed (the build runs in Expo's cloud).
+        </dd>
+        <dt>How to create</dt>
+        <dd>
+          Enrol at developer.apple.com/programs. For a company a D-U-N-S number is needed, which
+          takes longer. Register each test iPhone with <code>npx eas-cli device:create</code>.
+        </dd>
+        <dt>Cost</dt>
+        <dd><b>$99 per year</b>; the rupee amount is shown when you enrol.</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="tag">Before real shops</span>
+      <h3>Firebase Cloud Messaging (Android phone alerts)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          Without it, shop owners do not get "new order" alerts when the app is closed. Android
+          requires Google's messaging service for this.
+        </dd>
+        <dt>Where used</dt>
+        <dd>Expo sends the alert through it; nothing in our code talks to it directly.</dd>
+        <dt>How to create</dt>
+        <dd>
+          Firebase console → new project → add an Android app with package
+          <code>in.indianlocalstore.app</code> → Project settings → Service accounts → generate a
+          private key (.json). Upload it with <code>npx eas-cli credentials</code>. Never commit the
+          file.
+        </dd>
+        <dt>Cost</dt>
+        <dd><b>Free.</b></dd>
+      </dl>
+    </div>
+
+    <h2 class="pb">4. Hosting and data</h2>
+
+    <div class="card">
+      <span class="tag">Before real shops</span>
+      <h3>Supabase (the production database)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          Holds all shops, products, orders and accounts safely online. (Your PC's test database is
+          not for real use.)
+        </dd>
+        <dt>Where used</dt>
+        <dd>Backend setting <code>DATABASE_URL</code>.</dd>
+        <dt>How to create</dt>
+        <dd>
+          supabase.com → new project, region <b>Mumbai (ap-south-1)</b> → Settings → Database →
+          Connection string → "Transaction pooler" (port 6543), add <code>?sslmode=require</code>.
+          Save the database password in a password manager.
+        </dd>
+        <dt>Cost</dt>
+        <dd>
+          <b>Free:</b> 500 MB, two projects, but the project <b>pauses after a week of no use</b>.
+          <b>Pro $25/month:</b> 8 GB, never pauses, extra compute billed on top (a $10 credit covers
+          the smallest). <b>Check</b>.
+        </dd>
+        <dt>Check at</dt>
+        <dd class="small">supabase.com/pricing</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="tag">Before real shops</span>
+      <h3>Render (runs the backend)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>It is the computer in the cloud that runs the server code, 24 hours a day.</dd>
+        <dt>Where used</dt>
+        <dd>
+          Hosts <code>backend/</code>. Build script <code>backend/build.sh</code>, health check
+          <code>/api/health/</code>.
+        </dd>
+        <dt>How to create</dt>
+        <dd>
+          render.com → New → Web Service → connect the GitHub repo, root directory
+          <code>backend</code>, region Singapore. Set the environment variables listed in the
+          requirements file.
+        </dd>
+        <dt>Cost</dt>
+        <dd>
+          <b>Free:</b> sleeps after 15 idle minutes (the first visitor waits about a minute).
+          <b>Starter $7/month:</b> always on. <b>Check</b>.
+        </dd>
+        <dt>Check at</dt>
+        <dd class="small">render.com/pricing</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="tag">Before real shops</span>
+      <h3>Vercel (hosts the website)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          Serves the website to shoppers and shop owners, and forwards its <code>/api</code> calls
+          to the backend.
+        </dd>
+        <dt>Where used</dt>
+        <dd>Hosts <code>web/</code>.</dd>
+        <dt>How to create</dt>
+        <dd>
+          vercel.com → import the GitHub repo, root directory <code>web</code>. Needs the backend
+          address first.
+        </dd>
+        <dt>Cost</dt>
+        <dd>
+          <b>The free "Hobby" plan is for personal, non-commercial use only</b> (Vercel's own rule),
+          so a business needs <b>Pro: about $20 per user per month</b> (check). Any static website
+          host can do the job; compare before choosing.
+        </dd>
+        <dt>Check at</dt>
+        <dd class="small">vercel.com/pricing</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="tag">Before real shops</span>
+      <h3>Cloudinary (photos and shop documents)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          Stores and quickly serves shop logos, banners, product pictures, and the private ID
+          documents shops send for approval. Photos go straight there from the phone, so they never
+          load our small server.
+        </dd>
+        <dt>Where used</dt>
+        <dd>
+          Backend <code>apps/media</code> (signed uploads) and shop documents; the app's photo
+          pickers.
+        </dd>
+        <dt>How to create</dt>
+        <dd>
+          cloudinary.com → sign up → Dashboard → copy the "API environment variable"
+          <code>cloudinary://KEY:SECRET@CLOUDNAME</code> and set it as <code>CLOUDINARY_URL</code>.
+        </dd>
+        <dt>Cost</dt>
+        <dd>
+          <b>Free:</b> 25 credits a month (credits cover storage, bandwidth and resizing), enough
+          for a pilot. <b>Plus $99/month</b> ($89 if paid yearly) for 225 credits. <b>Confirmed.</b>
+        </dd>
+        <dt>Check at</dt>
+        <dd class="small">cloudinary.com/pricing</dd>
+      </dl>
+    </div>
+
+    <h2 class="pb">5. Email, monitoring and your own address</h2>
+
+    <div class="card">
+      <span class="tag">Before real shops</span>
+      <h3>Brevo (sends email)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          Sends the sign-up codes, order receipts, refund notices and shop-approval emails. Normal
+          mailboxes block bulk mail from unknown senders.
+        </dd>
+        <dt>Where used</dt>
+        <dd>
+          Backend <code>apps/notifications/emails.py</code> and sign-up codes; settings
+          <code>BREVO_API_KEY</code>, <code>DEFAULT_FROM_EMAIL</code>.
+        </dd>
+        <dt>How to create</dt>
+        <dd>
+          brevo.com → account → Senders → add and verify your sending address → SMTP &amp; API →
+          create an API key. Emails reach inboxes reliably only from <b>your own domain</b> with SPF
+          and DKIM records (Brevo shows them; you add them at the domain registrar).
+        </dd>
+        <dt>Cost</dt>
+        <dd>
+          <b>Free:</b> 300 emails a day (a Brevo logo is added). <b>Starter about $9/month</b> for
+          5,000 a month; sources differ on the volume. <b>Check</b>.
+        </dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="tag">Before real shops</span>
+      <h3>Sentry (crash and error reports)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          Tells you when something breaks for a real user, with the details to fix it, instead of
+          waiting for a complaint.
+        </dd>
+        <dt>Where used</dt>
+        <dd>
+          Backend (<code>SENTRY_DSN</code>, already wired), website and app (to be wired; they need
+          their own DSNs).
+        </dd>
+        <dt>How to create</dt>
+        <dd>
+          sentry.io → create three projects: Django (backend), React (web), React Native (app). Each
+          shows a DSN address to set as an environment variable.
+        </dd>
+        <dt>Cost</dt>
+        <dd>
+          <b>Developer plan: free</b>, 5,000 errors a month, one user.
+          <b>Team about $26/month</b> (annual) or $29 (monthly) for 50,000 errors, unlimited users.
+          <b>Check</b>.
+        </dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="tag">Before real shops</span>
+      <h3>UptimeRobot (is the server up?)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          Checks the server every few minutes and emails you when it is down. Also keeps the free
+          Render server from sleeping if you stay on the free plan.
+        </dd>
+        <dt>Where used</dt>
+        <dd>Watches <code>/api/health/</code>.</dd>
+        <dt>How to create</dt>
+        <dd>uptimerobot.com → add an HTTP monitor for the health address, alert to your email.</dd>
+        <dt>Cost</dt>
+        <dd>
+          <b>Free:</b> 50 monitors, checks every 5 minutes (commercial-use terms are reported
+          inconsistently, so read them). <b>Solo from about $8/month</b> with 1-minute checks.
+          <b>Check</b>.
+        </dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <span class="tag">Before real shops</span>
+      <h3>Domain name</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>
+          A stable web address, a trustworthy Play Store listing, and the sender address that stops
+          email landing in spam.
+        </dd>
+        <dt>Where used</dt>
+        <dd>
+          Website address, <code>DEFAULT_FROM_EMAIL</code>, email records for Brevo, and the Vercel
+          domain.
+        </dd>
+        <dt>How to create</dt>
+        <dd>
+          Buy at a registrar (GoDaddy, Namecheap, Hostinger, others). Then add the DNS records that
+          Brevo and Vercel show you.
+        </dd>
+        <dt>Cost</dt>
+        <dd>
+          A <b>.in</b> costs roughly <b>₹300–1,200 in year one</b> and about
+          <b>₹900–1,600 a year</b> after (introductory ₹1 offers exist but need a multi-year term
+          and renew higher). Add 18% GST and a small registry fee. <b>Check</b>.
+        </dd>
+      </dl>
+    </div>
+
+    <h2 class="pb">6. The 15-minute cleanup job: a cost surprise</h2>
+    <div class="note warn">
+      <b>What it is.</b> Every 15 minutes the server must cancel orders no shop answered, cancel
+      unpaid online orders, and resend stuck refunds. Today this is scheduled on
+      <b>GitHub Actions</b>
+      (<code>.github/workflows/cron.yml</code>).
+      <br /><b>The problem.</b> 96 runs a day is about <b>2,900 runs a month</b>, and GitHub counts
+      each run as at least one minute. The free plan for private repositories includes about
+      <b>2,000 minutes</b>
+      a month (reported; GitHub is also moving to a dollar-based allowance). So this job alone would
+      use up the free allowance, and the normal test runs would then be billed.
+    </div>
+    <p>
+      <b>Options</b> (the server accepts a call from any scheduler that sends the secret header, so
+      switching is easy):
+    </p>
+    <table>
+      <tr>
+        <th>Option</th>
+        <th>Cost</th>
+        <th>Notes</th>
+      </tr>
+      <tr>
+        <td>A scheduling website such as cron-job.org</td>
+        <td>Free tier available (check its terms)</td>
+        <td>
+          Simplest. Set a POST to <code>/api/internal/cron/</code> with the
+          <code>X-Cron-Secret</code> header every 15 minutes.
+        </td>
+      </tr>
+      <tr>
+        <td>A scheduled job on Render</td>
+        <td>Billed by Render (check)</td>
+        <td>Everything in one place.</td>
+      </tr>
+      <tr>
+        <td>Keep GitHub Actions</td>
+        <td>Free only if the repository is public, or within the free minutes</td>
+        <td>Not recommended for a private repository at this frequency.</td>
+      </tr>
+    </table>
+
+    <h2>7. Later, optional</h2>
+    <div class="card">
+      <h3>SMS provider (for phone-number sign-in)</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>To let people sign in with a phone number and a code, as many Indian apps do.</dd>
+        <dt>How</dt>
+        <dd>
+          Providers such as MSG91 or Message Central. Indian rules require
+          <b>DLT registration</b> of your sender name and message templates (allow 1–3 weeks). No
+          registration fee was found, but providers may add a "scrubbing" charge.
+        </dd>
+        <dt>Cost</dt>
+        <dd>
+          About <b>₹0.15–0.25 per SMS</b> plus 18% GST, falling with volume. Get a written quote.
+        </dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>WhatsApp Business messages</h3>
+      <dl>
+        <dt>Why</dt>
+        <dd>Order updates on WhatsApp, where many shoppers already are.</dd>
+        <dt>How</dt>
+        <dd>Through an approved provider; each message template needs Meta's approval.</dd>
+        <dt>Cost</dt>
+        <dd>
+          <b>Needs a quote</b> (priced per conversation). Not researched yet because it is a later
+          phase.
+        </dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Not a service, but needs money or paperwork</h3>
+      <dl>
+        <dt>Legal</dt>
+        <dd>
+          Privacy policy, terms, and refund rules should be checked by someone qualified. A GSTIN,
+          if you have one, goes on invoices. Ask your accountant about GST on the platform fee.
+        </dd>
+        <dt>Data</dt>
+        <dd>
+          India Post's "All India Pincode Directory" CSV (free, data.gov.in) powers the area search.
+        </dd>
+      </dl>
+    </div>
+
+    <h2 class="pb">8. What it adds up to</h2>
+    <p class="small">
+      Monthly figures use the prices above and ₹88 = $1. They are planning numbers, not quotes.
+    </p>
+    <table>
+      <tr>
+        <th></th>
+        <th>Services</th>
+        <th>Per month</th>
+        <th>One-time / yearly</th>
+      </tr>
+      <tr>
+        <td><b>Build &amp; test</b><br />(now)</td>
+        <td>Expo free, GitHub free, mock server. Everything runs on your PC or free tiers.</td>
+        <td class="big">₹0</td>
+        <td>-</td>
+      </tr>
+      <tr>
+        <td><b>Pilot</b><br />(5–10 real shops)</td>
+        <td>
+          Render Starter $7 + Supabase Pro $25 + Vercel Pro $20 (or another host). Cloudinary,
+          Brevo, Sentry, UptimeRobot on free plans. A free cron scheduler.
+        </td>
+        <td class="big">about $52<br />≈ ₹4,600</td>
+        <td>
+          Domain ≈ ₹1,000/year. Google Play $25 once (≈ ₹2,200). Apple $99/year (≈ ₹8,700) if
+          iPhone.
+        </td>
+      </tr>
+      <tr>
+        <td><b>Growing</b><br />(hundreds of orders a day)</td>
+        <td>
+          Pilot plus Cloudinary Plus $99, Brevo Starter $9, Expo Starter $19, Sentry Team $26,
+          UptimeRobot Solo $8, possibly bigger Render and Supabase compute.
+        </td>
+        <td class="big">about $240<br />≈ ₹21,000</td>
+        <td>As above.</td>
+      </tr>
+      <tr>
+        <td><b>Payments</b></td>
+        <td>
+          Razorpay 2% + 18% GST of online sales only (cash orders cost nothing). On ₹1,00,000: about
+          ₹2,360. On ₹10,00,000: about ₹23,600.
+        </td>
+        <td class="big">2.36%<br />of online sales</td>
+        <td>Platform fee (5% default) is yours; it can cover this.</td>
+      </tr>
+    </table>
+    <div class="note">
+      <b>In plain words:</b> building and testing cost nothing. A real pilot costs roughly
+      <b>₹4,600 a month</b> plus about <b>₹3,000–12,000 once or yearly</b> for the store accounts
+      and domain. Payment fees are paid only when shoppers pay online, and your 5% platform fee more
+      than covers them.
+    </div>
+
+    <h2>9. Order of doing things</h2>
+    <ol>
+      <li>
+        <b>Today (these take days):</b> Razorpay (test keys now, start activation), Apple Developer
+        (if iPhone), Google Play Console.
+      </li>
+      <li>
+        <b>This week:</b> Domain, Supabase, Render, Vercel (or another host), Cloudinary, Brevo,
+        Firebase.
+      </li>
+      <li>
+        <b>Before shops use it:</b> Sentry, UptimeRobot, a cron scheduler, the webhook in Razorpay
+        (test mode first).
+      </li>
+      <li><b>Later:</b> SMS sign-in, Razorpay Route, WhatsApp.</li>
+    </ol>
+    <p class="small">
+      Tell me when each account exists and I will set it up in the project and test it. Never paste
+      a live key into a chat or a commit: put it in the hosting dashboard.
+    </p>
+
+    <h2>Sources used (November 2026)</h2>
+    <p class="small">
+      Razorpay: razorpay.com/pricing and razorpay.com/blog (pricing explained; Route docs). Render:
+      render.com/pricing. Supabase: supabase.com/pricing and billing FAQ. Expo: expo.dev/pricing and
+      docs.expo.dev/billing. Cloudinary: cloudinary.com/documentation/billing_and_plans. Brevo:
+      brevo.com/pricing and comparison sites. Sentry: sentry.io/pricing and comparison sites.
+      Vercel: vercel.com/docs/plans/hobby-plan and fair-use guidelines. UptimeRobot:
+      uptimerobot.com/pricing. Apple and Google fees: comparison articles (confirm on the company
+      pages). Domains: registrar pages and comparison articles. SMS: provider and comparison pages.
+      GitHub Actions: docs.github.com billing pages and 2026 pricing-change articles.
+    </p>
+  </body>
+</html>

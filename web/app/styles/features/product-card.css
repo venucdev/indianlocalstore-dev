@@ -34,6 +34,15 @@
   color: var(--on-tone-container);
 }
 
+.product-card__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
 .product-card__media .material-symbols-rounded {
   font-size: 64px;
 }

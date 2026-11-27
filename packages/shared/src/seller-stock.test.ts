@@ -14,6 +14,7 @@ function product(variants: Partial<SellerProduct["variants"][number]>[]): Seller
     is_archived: false,
     created_at: "",
     updated_at: "",
+    images: [],
     variants: variants.map((variant, index) => ({
       id: `v${index}`,
       name: `Size ${index}`,

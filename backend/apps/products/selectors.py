@@ -56,7 +56,7 @@ def seller_products(
     products = (
         Product.objects.filter(shop=shop, is_archived=archived)
         .select_related("category")
-        .prefetch_related("variants")
+        .prefetch_related("variants", "images")
         .order_by("-created_at")
     )
     if text:
@@ -122,7 +122,7 @@ def shop_products(shop: Shop, *, text: str = "", category_slug: str = "") -> Que
         _on_sale()
         .filter(shop=shop)
         .select_related("category")
-        .prefetch_related(_active_variants())
+        .prefetch_related(_active_variants(), "images")
         .order_by("name", "id")
     )
     if text:
@@ -137,7 +137,7 @@ def public_product(product_id) -> Product | None:
         _on_sale()
         .filter(pk=product_id)
         .select_related("category", "shop")
-        .prefetch_related(_active_variants())
+        .prefetch_related(_active_variants(), "images")
         .first()
     )
 
@@ -154,7 +154,7 @@ def search_nearby(
         _on_sale()
         .filter(_matches_words(text), shop_id__in=list(nearby))
         .select_related("category", "shop")
-        .prefetch_related(_active_variants())
+        .prefetch_related(_active_variants(), "images")
         .order_by("name", "id")
     )
     if category_slug:
@@ -232,6 +232,6 @@ def wishlist(user) -> list[Product]:
         for product in _on_sale()
         .filter(pk__in=saved)
         .select_related("category", "shop")
-        .prefetch_related(_active_variants())
+        .prefetch_related(_active_variants(), "images")
     }
     return [products[product_id] for product_id in saved if product_id in products]

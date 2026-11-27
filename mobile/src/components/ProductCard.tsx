@@ -1,6 +1,6 @@
 import { formatINR, type Listing } from "@ils/shared";
 import { useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { Button, Surface, Text, TouchableRipple, useTheme } from "react-native-paper";
 
 import { useCart } from "~/features/cart/cart-context";
@@ -43,7 +43,15 @@ export function ProductCard({ listing, showShop = false }: ProductCardProps) {
           accessibilityLabel={listing.name}
           style={[styles.media, { backgroundColor: tone.container }]}
         >
-          <CategoryIcon name={listing.icon} size={30} color={tone.onContainer} />
+          {listing.imageUrl ? (
+            <Image
+              source={{ uri: listing.imageUrl }}
+              style={styles.photo}
+              accessibilityIgnoresInvertColors
+            />
+          ) : (
+            <CategoryIcon name={listing.icon} size={30} color={tone.onContainer} />
+          )}
         </TouchableRipple>
 
         <View style={styles.body}>
@@ -110,7 +118,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.large,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
   },
+  photo: { width: "100%", height: "100%" },
   body: { flex: 1, gap: 2 },
   text: { borderRadius: radius.small },
   name: { fontWeight: "600" },

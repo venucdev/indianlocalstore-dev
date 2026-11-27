@@ -138,6 +138,7 @@ function ownCard(product: SellerProduct): ApiProductCard | null {
     in_stock: variants.some((v) => v.in_stock),
     variant_count: variants.length,
     default_variant: variants.find((v) => v.in_stock) ?? variants[0],
+    image: product.images[0]?.url ?? null,
   };
 }
 
@@ -209,8 +210,7 @@ export function productDetail(id: string): ApiProductDetail {
       description: own.description,
       variants: own.variants.filter((v) => v.is_active).map(publicVariant),
       shop: ownMiniShop(),
-      image: null,
-      images: [],
+      images: own.images.map((image) => image.url).filter((url): url is string => url !== null),
     } as ApiProductDetail;
   }
   const detail = snapshot.productDetails[id];

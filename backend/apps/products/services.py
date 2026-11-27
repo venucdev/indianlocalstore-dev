@@ -3,11 +3,20 @@ from django.utils.crypto import get_random_string
 from django.utils.text import slugify
 
 from apps.core.exceptions import DomainError
+from apps.media.cloudinary import belongs_to_shop
 from apps.shops.models import Shop
 from apps.users.models import User
 
 from . import selectors
-from .models import Category, InventoryLog, Product, ProductVariant, WishlistItem
+from .models import (
+    MAX_PRODUCT_IMAGES,
+    Category,
+    InventoryLog,
+    Product,
+    ProductImage,
+    ProductVariant,
+    WishlistItem,
+)
 
 MAX_VARIANTS_PER_PRODUCT = 20
 MAX_WISHLIST_ITEMS = 100
@@ -156,3 +165,49 @@ def save_to_wishlist(*, user: User, product_id) -> tuple[WishlistItem, bool]:
 def remove_from_wishlist(*, user: User, product_id) -> None:
     """Take a product off the list. Removing one that isn't there is fine."""
     WishlistItem.objects.filter(user=user, product_id=product_id).delete()
+
+
+# --- Pictures ----------------------------------------------------------------------------------
+
+
+def add_product_image(product: Product, public_id: str) -> ProductImage:
+    """Attach an uploaded picture. It must be in this shop's own product folder."""
+    if not belongs_to_shop(public_id, product.shop_id, section="products"):
+        raise DomainError(
+            "That upload doesn't belong to your shop.", fields={"public_id": ["Invalid."]}
+        )
+    existing = list(product.images.all())
+    for image in existing:
+        if image.public_id == public_id:
+            return image
+    if len(existing) >= MAX_PRODUCT_IMAGES:
+        raise DomainError(
+            f"A product can have up to {MAX_PRODUCT_IMAGES} pictures. Remove one first."
+        )
+    return ProductImage.objects.create(product=product, public_id=public_id, position=len(existing))
+
+
+def _renumber(product: Product) -> None:
+    for position, image in enumerate(product.images.order_by("position", "created_at")):
+        if image.position != position:
+            image.position = position
+            image.save(update_fields=["position", "updated_at"])
+
+
+def remove_product_image(product: Product, image: ProductImage) -> None:
+    image.delete()
+    _renumber(product)
+
+
+def reorder_product_images(product: Product, ids: list) -> list[ProductImage]:
+    """Put the pictures in the order given. The first becomes the one shown on cards."""
+    images = {image.id: image for image in product.images.all()}
+    if set(ids) != set(images) or len(ids) != len(images):
+        raise DomainError(
+            "Send every picture of this product exactly once.", fields={"ids": ["Invalid."]}
+        )
+    for position, image_id in enumerate(ids):
+        image = images[image_id]
+        image.position = position
+        image.save(update_fields=["position", "updated_at"])
+    return [images[image_id] for image_id in ids]

@@ -5,6 +5,7 @@ import { Button, ButtonLink } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
+import { ProductPhotos } from "~/features/seller/ProductPhotos";
 import { NewProductForm, ProductDetailsForm } from "~/features/seller/ProductForm";
 import { AddVariantForm, VariantCard } from "~/features/seller/VariantEditor";
 import { useArchiveProduct, useMyProduct } from "~/features/seller/queries";
@@ -86,6 +87,8 @@ function ProductEditor({ product }: { product: SellerProduct }) {
 
       <div className="stack stack--loose">
         <ProductDetailsForm key={product.updated_at} product={product} />
+
+        <ProductPhotos product={product} />
 
         <section className="stack" aria-labelledby="sizes-heading">
           <h2 className="section__title" id="sizes-heading">

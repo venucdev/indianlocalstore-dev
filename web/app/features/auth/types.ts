@@ -20,4 +20,5 @@ export interface RegisterInput {
   email: string;
   password: string;
   phone?: string;
+  role?: "customer" | "seller";
 }

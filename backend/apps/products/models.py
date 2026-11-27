@@ -88,6 +88,27 @@ class Product(BaseModel):
         super().save(*args, **kwargs)
 
 
+MAX_PRODUCT_IMAGES = 8
+
+
+class ProductImage(BaseModel):
+    """A picture of a product. Only the Cloudinary id is kept; links are built when needed."""
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
+    public_id = models.CharField(max_length=200)
+    # 0 is the picture shown on cards and lists.
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta(BaseModel.Meta):
+        ordering = ["position", "created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["product", "public_id"], name="one_row_per_picture"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Picture of {self.product}"
+
+
 class ProductVariant(BaseModel):
     """One buyable version of a product, like "5 kg" or "Pack of 4". Price and stock live here."""
 

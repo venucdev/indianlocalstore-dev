@@ -16,6 +16,14 @@ export interface SellerVariant {
   sort_order: number;
 }
 
+export interface SellerImage {
+  id: string;
+  public_id: string;
+  /** A resized link for showing the picture. */
+  url: string | null;
+  position: number;
+}
+
 export interface SellerProduct {
   id: string;
   slug: string;
@@ -26,6 +34,7 @@ export interface SellerProduct {
   is_available: boolean;
   is_archived: boolean;
   variants: SellerVariant[];
+  images: SellerImage[];
   created_at: string;
   updated_at: string;
 }
@@ -165,4 +174,9 @@ export function lowestPrice(product: SellerProduct): number | null {
     .filter((variant) => variant.is_active)
     .map((variant) => Number(variant.sale_price ?? variant.price));
   return prices.length > 0 ? Math.min(...prices) : null;
+}
+
+/** The pictures with the chosen one moved to the front. */
+export function withFirst(ids: string[], chosen: string): string[] {
+  return [chosen, ...ids.filter((id) => id !== chosen)];
 }

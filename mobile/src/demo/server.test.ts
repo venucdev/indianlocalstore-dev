@@ -863,6 +863,94 @@ describe("notifications", () => {
   });
 });
 
+describe("product pictures", () => {
+  /** "Uploads" a picture the way the app does, and returns the id the demo gave it. */
+  async function upload(name: string) {
+    const form = {
+      getParts: () => [
+        { fieldName: "folder", string: "demo/product_image" },
+        {
+          fieldName: "file",
+          uri: `file:///photos/${name}.jpg`,
+          name: `${name}.jpg`,
+          type: "image/jpeg",
+        },
+      ],
+    } as unknown as FormData;
+    return (
+      await (
+        await demoFetch("https://demo.invalid/image/upload", { method: "POST", body: form })
+      ).json()
+    ).public_id as string;
+  }
+
+  const attach = async (productId: string, name: string) =>
+    call(
+      "POST",
+      `/seller/products/${productId}/images/`,
+      { public_id: await upload(name) },
+      "seller",
+    );
+
+  it("shows a product's pictures to shoppers, the first one on the card", async () => {
+    const product = ownProducts()[0];
+    await attach(product.id, "front");
+    await attach(product.id, "back");
+
+    const card = (
+      await get(`/shops/${sellerSlug()}/products/?q=${encodeURIComponent(product.name)}`, null)
+    ).body.results.find((c: { id: string }) => c.id === product.id);
+    const page = (await get(`/products/${product.id}/`, null)).body;
+
+    expect(card.image).toBe("file:///photos/front.jpg");
+    expect(page.images).toEqual(["file:///photos/front.jpg", "file:///photos/back.jpg"]);
+  });
+
+  it("lets the owner choose which picture leads, and remove one", async () => {
+    const product = ownProducts()[0];
+    const first = (await attach(product.id, "one")).body;
+    const second = (await attach(product.id, "two")).body;
+
+    const ordered = await call(
+      "POST",
+      `/seller/products/${product.id}/images/order/`,
+      { ids: [second.id, first.id] },
+      "seller",
+    );
+    expect(ordered.body.map((i: { id: string }) => i.id)).toEqual([second.id, first.id]);
+    expect((await get(`/products/${product.id}/`, null)).body.images[0]).toBe(
+      "file:///photos/two.jpg",
+    );
+
+    await call(
+      "DELETE",
+      `/seller/products/${product.id}/images/${second.id}/`,
+      undefined,
+      "seller",
+    );
+    const left = (await get(`/seller/products/${product.id}/`, "seller")).body.images;
+    expect(left).toHaveLength(1);
+    expect(left[0].position).toBe(0);
+  });
+
+  it("refuses a ninth picture and an incomplete order", async () => {
+    const product = ownProducts()[0];
+    for (let n = 0; n < 8; n++) await attach(product.id, `p${n}`);
+
+    expect((await attach(product.id, "extra")).status).toBe(400);
+    expect(
+      (await call("POST", `/seller/products/${product.id}/images/order/`, { ids: ["x"] }, "seller"))
+        .status,
+    ).toBe(400);
+  });
+
+  it("starts with no pictures, so cards keep their category icon", async () => {
+    const card = (await get(`/shops/${sellerSlug()}/products/`, null)).body.results[0];
+
+    expect(card.image).toBeNull();
+  });
+});
+
 describe("unknown requests", () => {
   it("answers 404 in the server's error shape", async () => {
     const answer = await get("/nothing/here/", null);

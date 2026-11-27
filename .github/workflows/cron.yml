@@ -12,6 +12,11 @@ on:
 
 jobs:
   run:
+    # A skipped job costs nothing. Without this switch, every scheduled run would use up a runner
+    # minute (about 2,900 a month) just to find the secrets unset. Set the repository variable
+    # CRON_ENABLED to true (Settings > Secrets and variables > Actions > Variables) to turn it on.
+    # Or call the endpoint from any other scheduler instead; see docs/IndianLocalStore-external-services.pdf.
+    if: ${{ vars.CRON_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:

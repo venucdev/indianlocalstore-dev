@@ -145,6 +145,7 @@ export const createProduct: Handler = (req) => {
     is_available: true,
     is_archived: false,
     variants: variants.map((input, index) => newVariant(input, index)),
+    images: [],
     created_at: now,
     updated_at: now,
   };
@@ -173,6 +174,48 @@ export const removeProduct: Handler = (req) => {
   requireRole(req, "seller");
   ownProduct(req.params[0]).is_archived = true;
   return { status: 204 };
+};
+
+export const addImage: Handler = (req) => {
+  requireRole(req, "seller");
+  const product = ownProduct(req.params[0]);
+  if (product.images.length >= 8) {
+    refuse(400, "error", "A product can have up to 8 pictures. Remove one first.");
+  }
+  const publicId = String(req.body.public_id ?? "");
+  const existing = product.images.find((image) => image.public_id === publicId);
+  if (existing) return { status: 201, body: existing };
+  const image = {
+    id: newId(),
+    public_id: publicId,
+    // Shown from wherever the demo kept the photo (a file on the phone, or a browser address).
+    url: demo().photos.get(publicId) ?? null,
+    position: product.images.length,
+  };
+  product.images.push(image);
+  return { status: 201, body: image };
+};
+
+export const removeImage: Handler = (req) => {
+  requireRole(req, "seller");
+  const product = ownProduct(req.params[0]);
+  product.images = product.images.filter((image) => image.id !== req.params[1]);
+  product.images.forEach((image, position) => (image.position = position));
+  return { status: 204 };
+};
+
+export const orderImages: Handler = (req) => {
+  requireRole(req, "seller");
+  const product = ownProduct(req.params[0]);
+  const ids = Array.isArray(req.body.ids) ? (req.body.ids as string[]) : [];
+  const byId = new Map(product.images.map((image) => [image.id, image]));
+  if (ids.length !== byId.size || ids.some((id) => !byId.has(id))) {
+    refuse(400, "validation_error", "Send every picture of this product exactly once.", {
+      ids: ["Invalid."],
+    });
+  }
+  product.images = ids.map((id, position) => Object.assign(byId.get(id)!, { position }));
+  return { body: product.images };
 };
 
 export const addVariant: Handler = (req) => {

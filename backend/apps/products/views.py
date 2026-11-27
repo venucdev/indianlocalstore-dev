@@ -22,6 +22,7 @@ from .serializers import (
     InventoryLogSerializer,
     NewProductSerializer,
     NewVariantSerializer,
+    ProductImageSerializer,
     ProductSerializer,
     PublicProductCardSerializer,
     PublicProductSerializer,
@@ -66,7 +67,7 @@ def _own_product(request, product_id) -> Product:
     """One of the signed-in seller's products. Anyone else's is simply not found."""
     shop = get_owned_shop(request.user)
     return get_object_or_404(
-        Product.objects.select_related("category").prefetch_related("variants"),
+        Product.objects.select_related("category").prefetch_related("variants", "images"),
         pk=product_id,
         shop=shop,
     )
@@ -139,6 +140,60 @@ class SellerProductView(APIView):
     def delete(self, request, product_id):
         services.archive_product(_own_product(request, product_id))
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# --- Seller: pictures ----------------------------------------------------------------------------
+
+
+class NewImageSerializer(serializers.Serializer):
+    public_id = serializers.CharField(max_length=200)
+
+
+class ImageOrderSerializer(serializers.Serializer):
+    ids = serializers.ListField(child=serializers.UUIDField(), max_length=20)
+
+
+class SellerProductImagesView(APIView):
+    """Attach a picture the app has just uploaded straight to Cloudinary."""
+
+    permission_classes = [IsSeller]
+
+    @extend_schema(
+        request=NewImageSerializer, responses={201: ProductImageSerializer}, tags=["seller"]
+    )
+    def post(self, request, product_id):
+        product = _own_product(request, product_id)
+        serializer = NewImageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        image = services.add_product_image(product, serializer.validated_data["public_id"])
+        return Response(ProductImageSerializer(image).data, status=status.HTTP_201_CREATED)
+
+
+class SellerProductImageView(APIView):
+    permission_classes = [IsSeller]
+
+    @extend_schema(responses={204: None}, tags=["seller"])
+    def delete(self, request, product_id, image_id):
+        product = _own_product(request, product_id)
+        image = get_object_or_404(product.images, pk=image_id)
+        services.remove_product_image(product, image)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SellerProductImageOrderView(APIView):
+    permission_classes = [IsSeller]
+
+    @extend_schema(
+        request=ImageOrderSerializer,
+        responses={200: ProductImageSerializer(many=True)},
+        tags=["seller"],
+    )
+    def post(self, request, product_id):
+        product = _own_product(request, product_id)
+        serializer = ImageOrderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        images = services.reorder_product_images(product, serializer.validated_data["ids"])
+        return Response(ProductImageSerializer(images, many=True).data)
 
 
 # --- Seller: variants and stock ----------------------------------------------------------------

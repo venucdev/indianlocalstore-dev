@@ -26,7 +26,11 @@ export function ProductCard({ listing, showShop = true }: ProductCardProps) {
         {variant.discountPercent > 0 && (
           <span className="product-card__discount">{variant.discountPercent}% OFF</span>
         )}
-        <Icon name={listing.icon} />
+        {listing.imageUrl ? (
+          <img src={listing.imageUrl} alt="" loading="lazy" className="product-card__photo" />
+        ) : (
+          <Icon name={listing.icon} />
+        )}
       </div>
 
       <div className="product-card__body">

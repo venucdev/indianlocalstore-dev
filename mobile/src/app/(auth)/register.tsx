@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { registerCopy, type SignUpRole } from "@ils/shared";
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -19,7 +20,8 @@ export default function Register() {
   const { register: createAccount } = useAuth();
   const router = useRouter();
   const theme = useTheme();
-  const [role, setRole] = useState<"customer" | "seller">("customer");
+  const [role, setRole] = useState<SignUpRole>("customer");
+  const copy = registerCopy(role);
   const [formError, setFormError] = useState<string>();
 
   const {
@@ -51,10 +53,7 @@ export default function Register() {
 
   return (
     <Screen>
-      <AuthHeader
-        title="Create your account"
-        subtitle="Order from shops on your street in a few taps."
-      />
+      <AuthHeader title={copy.title} subtitle={copy.subtitle} />
 
       <SegmentedButtons
         value={role}
@@ -88,7 +87,7 @@ export default function Register() {
         keyboardType="number-pad"
         maxLength={10}
         autoComplete="tel"
-        hint="For delivery updates. 10 digits, without +91."
+        hint={copy.phoneHint}
       />
       <FormField
         control={control}
@@ -113,7 +112,7 @@ export default function Register() {
         onPress={() => void handleSubmit(onSubmit)()}
         contentStyle={styles.button}
       >
-        Create account
+        {copy.button}
       </Button>
 
       <View style={styles.footer}>

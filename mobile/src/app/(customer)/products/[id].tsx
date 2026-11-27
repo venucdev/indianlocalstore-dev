@@ -1,7 +1,7 @@
 import { formatINR, toneForKey, type ProductPage } from "@ils/shared";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { Button, Icon, Text, TouchableRipple, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -60,6 +60,7 @@ function ProductView({ product }: { product: ProductPage }) {
   const firstAvailable = product.variants.find((v) => v.inStock) ?? product.variants[0];
   const [variantId, setVariantId] = useState(firstAvailable.id);
   const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
+  const [shown, setShown] = useState(0);
 
   const tone = toneColors(theme, product.tone);
   const shopTone = toneColors(theme, toneForKey(shop.slug));
@@ -72,6 +73,15 @@ function ProductView({ product }: { product: ProductPage }) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={[styles.media, { backgroundColor: tone.container }]}>
+          {product.imageUrls[shown] ? (
+            <Image
+              source={{ uri: product.imageUrls[shown] }}
+              style={styles.photo}
+              accessibilityLabel={product.name}
+            />
+          ) : (
+            <CategoryIcon name={product.icon} size={72} color={tone.onContainer} />
+          )}
           {discount > 0 ? (
             <View style={[styles.badge, { backgroundColor: theme.colors.error }]}>
               <Text variant="labelMedium" style={{ color: theme.colors.onError }}>
@@ -79,8 +89,25 @@ function ProductView({ product }: { product: ProductPage }) {
               </Text>
             </View>
           ) : null}
-          <CategoryIcon name={product.icon} size={72} color={tone.onContainer} />
         </View>
+        {product.imageUrls.length > 1 ? (
+          <View style={styles.thumbs}>
+            {product.imageUrls.map((url, index) => (
+              <TouchableRipple
+                key={url}
+                accessibilityRole="button"
+                accessibilityLabel={`Picture ${index + 1} of ${product.imageUrls.length}`}
+                onPress={() => setShown(index)}
+                style={[
+                  styles.thumb,
+                  { borderColor: index === shown ? theme.colors.primary : "transparent" },
+                ]}
+              >
+                <Image source={{ uri: url }} style={styles.photo} />
+              </TouchableRipple>
+            ))}
+          </View>
+        ) : null}
 
         <View style={styles.info}>
           {product.brand ? (
@@ -222,6 +249,16 @@ const styles = StyleSheet.create({
     borderRadius: radius.extraLarge,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
+  },
+  photo: { width: "100%", height: "100%" },
+  thumbs: { flexDirection: "row", gap: space[2] },
+  thumb: {
+    width: 56,
+    height: 56,
+    borderWidth: 2,
+    borderRadius: radius.medium,
+    overflow: "hidden",
   },
   badge: {
     position: "absolute",

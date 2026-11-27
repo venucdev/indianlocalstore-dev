@@ -39,12 +39,16 @@ export interface ApiProductCard {
   in_stock: boolean;
   variant_count: number;
   default_variant: ApiVariant;
+  /** The first picture, sized for a card. Null when the shop hasn't added one. */
+  image?: string | null;
 }
 
 export interface ApiProductDetail extends ApiProductCard {
   description: string;
   variants: ApiVariant[];
   shop: ApiShopMini;
+  /** Every picture, sized for the product page, first one leading. */
+  images?: string[];
 }
 
 export interface ApiSearchResult {
@@ -98,6 +102,8 @@ export interface Listing {
   tone: Tone;
   variant: Variant;
   variantCount: number;
+  /** A picture for the card, or null to show the category icon instead. */
+  imageUrl: string | null;
   /** The lowest price across sizes, shown as "From …" when there are several. */
   priceFrom: number;
   shop: ListingShop;
@@ -112,6 +118,8 @@ export interface ProductPage {
   tone: Tone;
   variants: Variant[];
   shop: ListingShop;
+  /** Pictures for the page, first one leading. Empty when there are none. */
+  imageUrls: string[];
 }
 
 export function toVariant(variant: ApiVariant): Variant {
@@ -141,6 +149,7 @@ export function toListing(card: ApiProductCard, shop: ListingShop): Listing {
     tone: toneForKey(card.id),
     variant: toVariant(card.default_variant),
     variantCount: card.variant_count,
+    imageUrl: card.image ?? null,
     priceFrom: Number(card.price_from),
     shop,
   };
@@ -171,6 +180,7 @@ export function dealToListing(deal: ApiDeal): Listing {
       maxQuantity: MAX_CART_QUANTITY,
     },
     variantCount: 1,
+    imageUrl: null,
     priceFrom: Number(deal.sale_price),
     shop,
   };
@@ -186,5 +196,6 @@ export function toProductPage(product: ApiProductDetail): ProductPage {
     tone: toneForKey(product.id),
     variants: product.variants.map(toVariant),
     shop: toListingShop(product.shop),
+    imageUrls: product.images ?? [],
   };
 }

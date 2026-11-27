@@ -177,7 +177,11 @@ function createState(now: Date): DemoState {
     conversations: [],
     notices: { customer: [], seller: [] },
     shop: copy(snapshot.seller.shop),
-    products: copy(snapshot.seller.products),
+    // The snapshot was taken before products had pictures, so make sure each has a (empty) list.
+    products: copy(snapshot.seller.products).map((product) => ({
+      ...product,
+      images: product.images ?? [],
+    })),
     kyc: copy(snapshot.seller.kyc),
     otherStock: new Map(),
     photos: new Map(),
