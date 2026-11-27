@@ -87,4 +87,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   experiments: {
     typedRoutes: true,
   },
+  extra: {
+    ...config.extra,
+    // Links this app to its project on Expo's build service. `eas init` can't write it into a
+    // dynamic config like this one, so it is set here. It is an identifier, not a secret.
+    eas: { projectId: "05366fdc-f5af-4397-9035-3b8ca7dc58fe" },
+  },
 });
