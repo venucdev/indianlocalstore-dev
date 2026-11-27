@@ -7,7 +7,6 @@ import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
 import { CategoryTile } from "~/features/home/CategoryTile";
 import { Hero } from "~/features/home/Hero";
-import { PromoBanner } from "~/features/home/PromoBanner";
 import { ProductCard } from "~/features/products/ProductCard";
 import { toneForIndex, useCategories } from "~/features/catalog/categories";
 import { useDeals } from "~/features/catalog/queries";
@@ -15,7 +14,6 @@ import { useLocationContext } from "~/features/location/location-context";
 import { ShopCard } from "~/features/shops/ShopCard";
 import { useNearbyShops } from "~/features/shops/queries";
 import type { ShopSummary } from "@ils/shared";
-import { promos } from "~/features/home/promos";
 
 const SEARCH_RADIUS_KM = 5;
 const HOME_CATEGORY_COUNT = 8;
@@ -111,17 +109,11 @@ export default function Home() {
         )}
       </section>
 
-      <div className="scroller scroller--cards promo-row" role="region" aria-label="Offers">
-        {promos.map((promo) => (
-          <PromoBanner key={promo.id} promo={promo} />
-        ))}
-      </div>
-
       <section className="section" aria-labelledby="nearby-heading">
         <div className="section__header">
           <div>
             <h2 className="section__title" id="nearby-heading">
-              {selectedCategory ? `${selectedCategory.name} shops near you` : "Shops around you"}
+              {selectedCategory ? `${selectedCategory.name} shops near you` : "Shops near you"}
             </h2>
             <p className="section__subtitle">Within 5 km of {place.area}</p>
           </div>

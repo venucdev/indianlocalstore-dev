@@ -30,22 +30,25 @@ export function CartBar({ shopSlug }: { shopSlug: string }) {
         onPress={() => router.navigate("/cart")}
         accessibilityRole="button"
         accessibilityLabel={`View cart, ${items} items, ${formatINR(total)}`}
-        style={[styles.bar, { backgroundColor: theme.colors.primary }]}
+        style={[styles.bar, { backgroundColor: theme.colors.primaryContainer }]}
       >
         <View style={styles.row}>
           <View>
-            <Text variant="labelMedium" style={{ color: theme.colors.onPrimary }}>
+            <Text variant="labelMedium" style={{ color: theme.colors.onPrimaryContainer }}>
               {items} {items === 1 ? "item" : "items"}
             </Text>
-            <Text variant="titleMedium" style={[styles.total, { color: theme.colors.onPrimary }]}>
+            <Text
+              variant="titleMedium"
+              style={[styles.total, { color: theme.colors.onPrimaryContainer }]}
+            >
               {formatINR(total)}
             </Text>
           </View>
           <View style={styles.action}>
-            <Text variant="labelLarge" style={{ color: theme.colors.onPrimary }}>
+            <Text variant="labelLarge" style={{ color: theme.colors.primary, fontWeight: "700" }}>
               View cart
             </Text>
-            <Icon source="arrow-right" size={20} color={theme.colors.onPrimary} />
+            <Icon source="arrow-right" size={20} color={theme.colors.primary} />
           </View>
         </View>
       </TouchableRipple>
@@ -55,7 +58,7 @@ export function CartBar({ shopSlug }: { shopSlug: string }) {
 
 const styles = StyleSheet.create({
   wrap: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space[4] },
-  bar: { borderRadius: radius.extraLarge, paddingHorizontal: space[5], paddingVertical: space[3] },
+  bar: { borderRadius: radius.large, paddingHorizontal: space[4], paddingVertical: space[3] },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   total: { fontWeight: "700" },
   action: { flexDirection: "row", alignItems: "center", gap: space[2] },

@@ -27,7 +27,7 @@ function CustomerShell() {
 
   const navigation: NavigationItem[] = [
     { to: "/", label: "Home", icon: "home" },
-    { to: "/categories", label: "Categories", icon: "category" },
+    { to: "/categories", label: "Browse", icon: "category" },
     { to: "/nearby", label: "Nearby", icon: "near_me" },
     { to: "/cart", label: "Cart", icon: "shopping_cart", badgeCount: itemCount },
     { to: "/account", label: "Profile", icon: "person" },

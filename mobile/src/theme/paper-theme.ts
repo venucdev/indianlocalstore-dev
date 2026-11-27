@@ -41,8 +41,11 @@ function createTheme(base: MD3Theme, roles: Roles, isDark: boolean): MD3Theme {
       onPrimaryContainer: roles.onPrimaryContainer,
       secondary: roles.secondary,
       onSecondary: roles.onSecondary,
-      secondaryContainer: roles.secondaryContainer,
-      onSecondaryContainer: roles.onSecondaryContainer,
+      // Paper paints selected chips, segmented buttons and tonal buttons with the secondary
+      // container. It takes the brand's soft green so selected things read as green; the peach
+      // family is still available for tiles (see tone-colors.ts).
+      secondaryContainer: roles.primaryContainer,
+      onSecondaryContainer: roles.onPrimaryContainer,
       tertiary: roles.tertiary,
       onTertiary: roles.onTertiary,
       tertiaryContainer: roles.tertiaryContainer,

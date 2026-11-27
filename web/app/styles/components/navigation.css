@@ -32,28 +32,25 @@
 }
 
 .nav-item[aria-current="page"] {
-  color: var(--md-sys-color-on-surface);
+  color: var(--md-sys-color-primary);
   font: var(--md-sys-typescale-emphasized-label-large);
   font-size: 0.75rem;
 }
 
+/* The current page is shown by colour alone: green icon and label, no pill. */
 .nav-item[aria-current="page"] .nav-item__indicator {
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
+  color: var(--md-sys-color-primary);
 }
 
-/* Floating bottom bar (compact) */
+/* Bottom bar (compact): flat, full width, one hairline on top. */
 .navigation-bar {
   display: flex;
   align-items: center;
   justify-content: space-around;
   height: var(--app-nav-bar-height);
   padding-inline: var(--app-space-1);
-  border-radius: var(--md-sys-shape-corner-extra-large-increased);
-  background: color-mix(in srgb, var(--md-sys-color-surface-container) 88%, transparent);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow: var(--md-sys-elevation-3);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface);
 }
 
 .navigation-bar .nav-item {
@@ -65,8 +62,14 @@
   width: 48px;
 }
 
-.navigation-bar .nav-item[aria-current="page"] .nav-item__indicator {
-  width: 60px;
+/* Five labels share one narrow row, so they are a touch smaller and never run into each other. */
+.navigation-bar .nav-item > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Navigation rail (medium and up) */
@@ -79,7 +82,8 @@
   gap: var(--app-space-2);
   height: 100dvh;
   padding-block: var(--app-space-5) var(--app-space-4);
-  background: var(--md-sys-color-surface-container-low);
+  border-inline-end: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface);
 }
 
 .navigation-rail .nav-item {
@@ -101,14 +105,8 @@
   width: 48px;
   height: 48px;
   border-radius: var(--md-sys-shape-corner-large);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  transition: border-radius var(--md-sys-motion-duration-medium2)
-    var(--md-sys-motion-easing-spring-fast);
-}
-
-.brand-mark:hover {
-  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
 }
 
 .brand-mark .material-symbols-rounded {

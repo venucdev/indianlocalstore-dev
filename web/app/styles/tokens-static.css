@@ -84,7 +84,7 @@
   --app-content-max-width: 1200px;
   --app-top-bar-height: 64px;
   --app-nav-bar-height: 72px;
-  --app-nav-bar-offset: 96px;
+  --app-nav-bar-offset: 80px;
   --app-nav-rail-width: 96px;
   --app-gutter: var(--app-space-4);
   --app-on-scrim: #fff;

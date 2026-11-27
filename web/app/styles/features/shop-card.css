@@ -1,69 +1,60 @@
+/* A shop: a soft coloured top (its photo, once it has one), then the facts that decide a choice. */
 .shop-card {
   display: flex;
   flex-direction: column;
-  border-radius: var(--md-sys-shape-corner-extra-large);
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large-increased);
   background: var(--app-card-container);
-  box-shadow: var(--md-sys-elevation-1);
   transition:
-    transform var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-spring-fast),
-    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+    transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
 }
 
 .shop-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--md-sys-elevation-3);
+  border-color: var(--md-sys-color-outline);
+  transform: translateY(-2px);
 }
 
 .shop-card:active {
   transform: scale(0.985);
 }
 
-/* Cover: tinted gradient with a large faded icon, stand-in for a shop photo. */
 .shop-card__cover {
   position: relative;
-  height: 128px;
-  background:
-    radial-gradient(
-      circle at 85% 20%,
-      color-mix(in srgb, var(--tone) 22%, transparent),
-      transparent 55%
-    ),
-    linear-gradient(
-      135deg,
-      var(--tone-container),
-      color-mix(in srgb, var(--tone-container) 60%, var(--app-card-container))
-    );
+  display: grid;
+  place-items: center;
+  height: 112px;
+  background: color-mix(in srgb, var(--tone-container) 55%, var(--app-card-container));
   color: var(--on-tone-container);
 }
 
 .shop-card__art {
-  position: absolute;
-  inset-block-start: 8px;
-  inset-inline-end: 12px;
-  opacity: 0.28;
+  display: grid;
+  place-items: center;
+  opacity: 0.8;
 }
 
 .shop-card__art .material-symbols-rounded {
-  font-size: 104px;
+  font-size: 44px;
 }
 
 .shop-card__rating {
   position: absolute;
   inset-block-start: var(--app-space-3);
-  inset-inline-start: var(--app-space-3);
+  inset-inline-end: var(--app-space-3);
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 4px 10px 4px 8px;
+  padding: 3px 10px 3px 7px;
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--app-card-container);
   color: var(--md-sys-color-on-surface);
-  box-shadow: var(--md-sys-elevation-1);
   font: var(--md-sys-typescale-emphasized-label-large);
 }
 
 .shop-card__rating .material-symbols-rounded {
-  font-size: 16px;
+  font-size: 15px;
   color: var(--md-sys-color-tertiary);
 }
 
@@ -78,24 +69,6 @@
   color: var(--md-sys-color-primary);
 }
 
-.shop-card__logo {
-  position: absolute;
-  inset-block-end: -24px;
-  inset-inline-start: var(--app-space-4);
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--md-sys-shape-corner-large);
-  background: var(--tone);
-  color: var(--on-tone);
-  box-shadow: 0 0 0 4px var(--app-card-container);
-}
-
-.shop-card__logo .material-symbols-rounded {
-  font-size: 28px;
-}
-
 .shop-card__closed {
   position: absolute;
   inset: 0;
@@ -107,22 +80,15 @@
   text-align: center;
 }
 
-.shop-card__closed small {
-  display: block;
-  font: var(--md-sys-typescale-body-medium);
-  opacity: 0.9;
-}
-
 .shop-card__body {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: var(--app-space-8) var(--app-space-4) var(--app-space-4);
+  padding: var(--app-space-3) var(--app-space-4) var(--app-space-4);
 }
 
 .shop-card__name {
   font: var(--md-sys-typescale-emphasized-title-medium);
-  font-size: 1.0625rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -141,9 +107,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--app-space-1) var(--app-space-3);
-  margin-top: var(--app-space-3);
+  margin-top: var(--app-space-2);
   font: var(--md-sys-typescale-label-large);
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--md-sys-color-on-surface);
 }
 
 .shop-card__meta-item {
@@ -153,13 +119,15 @@
 }
 
 .shop-card__meta-item .material-symbols-rounded {
-  font-size: 18px;
+  font-size: 16px;
+  color: var(--md-sys-color-on-surface-variant);
 }
 
-.shop-card__meta-item--highlight {
+.shop-card__meta-item--highlight,
+.shop-card__meta-item--highlight .material-symbols-rounded {
   color: var(--md-sys-color-primary);
 }
 
-.shop-card--closed .shop-card__logo {
-  filter: grayscale(0.6);
+.shop-card--closed .shop-card__cover {
+  filter: grayscale(0.5);
 }

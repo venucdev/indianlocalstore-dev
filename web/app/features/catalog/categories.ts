@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 
 import type { Category } from "@ils/shared";
 import { api } from "~/lib/api-client";
-import type { Tone } from "~/lib/tone";
 
 const listCategories = () => api<Category[]>("/categories/", { auth: false });
 
@@ -16,9 +15,4 @@ export function useCategories() {
   });
 }
 
-const TONES: Tone[] = ["primary", "tertiary", "secondary"];
-
-/** Categories carry no colour of their own, so tiles take turns to keep the grid lively. */
-export function toneForIndex(index: number): Tone {
-  return TONES[index % TONES.length];
-}
+export { toneForIndex } from "@ils/shared";

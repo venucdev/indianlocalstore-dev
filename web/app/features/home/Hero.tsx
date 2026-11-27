@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router";
 
-import { Icon } from "~/components/ui/Icon";
 import { SearchBar } from "~/components/ui/SearchBar";
 
 interface HeroProps {
@@ -8,38 +7,25 @@ interface HeroProps {
   fastestMinutes: number | null;
 }
 
+/** The top of the home page: one question, one big search box, and a quiet line of facts. */
 export function Hero({ openShopCount, fastestMinutes }: HeroProps) {
   const navigate = useNavigate();
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero__intro">
-        <p className="hero__eyebrow">
-          <Icon name="storefront" filled />
-          Your neighbourhood, online
-        </p>
-        <h1 className="hero__title" id="hero-title">
-          Everything from shops on your street, in minutes.
-        </h1>
-      </div>
+    <section className="intro" aria-labelledby="intro-title">
+      <h1 className="intro__title" id="intro-title">
+        What do you need today?
+      </h1>
 
       <SearchBar
-        placeholder="Search atta, milk, medicines…"
+        placeholder="Search atta, milk, medicines or a shop"
         onSearch={(query) => navigate(`/search?q=${encodeURIComponent(query)}`)}
       />
 
-      <div className="hero__facts">
-        <span className="hero__fact">
-          <Icon name="storefront" />
-          {openShopCount} {openShopCount === 1 ? "shop" : "shops"} open now
-        </span>
-        {fastestMinutes !== null && (
-          <span className="hero__fact">
-            <Icon name="bolt" />
-            Delivery from {fastestMinutes} min
-          </span>
-        )}
-      </div>
+      <p className="intro__facts">
+        {openShopCount} {openShopCount === 1 ? "shop" : "shops"} open now
+        {fastestMinutes !== null && <> · Delivery from {fastestMinutes} min</>}
+      </p>
     </section>
   );
 }

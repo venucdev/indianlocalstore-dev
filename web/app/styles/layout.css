@@ -16,8 +16,10 @@
 
 .app-shell__bar {
   position: fixed;
-  inset-inline: var(--app-space-3);
-  bottom: calc(var(--app-space-3) + env(safe-area-inset-bottom));
+  inset-inline: 0;
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--md-sys-color-surface);
   z-index: 20;
 }
 

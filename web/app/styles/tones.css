@@ -20,6 +20,51 @@
   --on-tone-container: var(--md-sys-color-on-tertiary-container);
 }
 
+/* Two extra families so a grid of tiles reads as sky, rose, mint and mango, not just green. */
+.tone-blue {
+  --tone: #2f6fb5;
+  --on-tone: #ffffff;
+  --tone-container: #d3e6ff;
+  --on-tone-container: #0b3a6e;
+}
+
+.tone-rose {
+  --tone: #c2455a;
+  --on-tone: #ffffff;
+  --tone-container: #fbdadd;
+  --on-tone-container: #7a1f2b;
+}
+
+:root[data-theme="dark"] .tone-blue {
+  --tone: #9cc6f5;
+  --on-tone: #0b3a6e;
+  --tone-container: #1f3f66;
+  --on-tone-container: #d3e6ff;
+}
+
+:root[data-theme="dark"] .tone-rose {
+  --tone: #f2a3af;
+  --on-tone: #5c1220;
+  --tone-container: #5c1f2b;
+  --on-tone-container: #fbdadd;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tone-blue {
+    --tone: #9cc6f5;
+    --on-tone: #0b3a6e;
+    --tone-container: #1f3f66;
+    --on-tone-container: #d3e6ff;
+  }
+
+  :root:not([data-theme="light"]) .tone-rose {
+    --tone: #f2a3af;
+    --on-tone: #5c1220;
+    --tone-container: #5c1f2b;
+    --on-tone-container: #fbdadd;
+  }
+}
+
 /*
  * Surfaces that need a different role per theme:
  * - hero: deep green in light mode, dark green container in dark mode

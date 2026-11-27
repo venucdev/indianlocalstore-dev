@@ -50,8 +50,8 @@
 }
 
 .chip--selected {
-  --_container: var(--md-sys-color-secondary-container);
-  --_label: var(--md-sys-color-on-secondary-container);
+  --_container: var(--md-sys-color-primary-container);
+  --_label: var(--md-sys-color-on-primary-container);
   --_outline: transparent;
   padding-inline-start: var(--app-space-2);
 }

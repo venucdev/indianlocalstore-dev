@@ -134,16 +134,21 @@ function ShopHero({ shop }: { shop: ShopView }) {
       : `${formatINR(shop.deliveryFee)} delivery`;
 
   return (
-    <View style={[styles.hero, { backgroundColor: tone.container }]}>
+    <View
+      style={[
+        styles.hero,
+        { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant },
+      ]}
+    >
       <View style={styles.heroTop}>
-        <View style={[styles.logo, { backgroundColor: theme.colors.surface }]}>
+        <View style={[styles.logo, { backgroundColor: tone.container }]}>
           <CategoryIcon name={shop.icon} size={32} color={tone.onContainer} />
         </View>
         <View style={styles.heroText}>
-          <Text variant="titleLarge" style={[styles.shopName, { color: tone.onContainer }]}>
+          <Text variant="titleLarge" style={styles.shopName}>
             {shop.name}
           </Text>
-          <Text variant="bodyMedium" style={{ color: tone.onContainer }}>
+          <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
             {[shop.categoryName, shop.locality].filter(Boolean).join(" · ")}
           </Text>
         </View>
@@ -152,26 +157,26 @@ function ShopHero({ shop }: { shop: ShopView }) {
       <View style={styles.facts}>
         <Fact
           icon={shop.isOpen ? "clock-outline" : "moon-waning-crescent"}
-          color={tone.onContainer}
+          color={theme.colors.onSurfaceVariant}
           text={
             shop.isOpen ? (shop.hours ? `Open · ${shop.hours}` : "Open now") : "Closed right now"
           }
         />
         <Fact
           icon="near-me"
-          color={tone.onContainer}
+          color={theme.colors.onSurfaceVariant}
           text={`${formatDistance(shop.distanceKm)} away`}
         />
         {shop.rating !== null ? (
           <Fact
             icon="star"
-            color={tone.onContainer}
+            color={theme.colors.onSurfaceVariant}
             text={`${shop.rating.toFixed(1)} (${shop.ratingCount})`}
           />
         ) : null}
         <Fact
           icon={shop.canDeliver ? "moped" : "shopping-outline"}
-          color={tone.onContainer}
+          color={theme.colors.onSurfaceVariant}
           text={deliveryNote}
         />
       </View>
@@ -280,7 +285,7 @@ const styles = StyleSheet.create({
   gap: { height: space[3] },
   more: { marginTop: space[4] },
   loading: { marginVertical: space[6] },
-  hero: { gap: space[4], padding: space[5], borderRadius: radius.extraLarge },
+  hero: { gap: space[4], padding: space[4], borderWidth: 1, borderRadius: radius.large },
   heroTop: { flexDirection: "row", alignItems: "center", gap: space[4] },
   logo: {
     width: 64,

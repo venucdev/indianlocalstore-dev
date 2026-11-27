@@ -59,6 +59,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.clear();
   }, [queryClient]);
 
+  // Nobody was signed in on this page load. Unlike a sign-out there is nothing private to wipe, and
+  // clearing the cache here would throw away the shop and product data the page just fetched as a
+  // guest, leaving it stuck on "Loading…".
+  const startAsGuest = useCallback(() => {
+    setAccessToken(null);
+    setUser(null);
+    setStatus("anonymous");
+  }, []);
+
   // Pick the session back up on every page load: the refresh cookie is all that survives a reload.
   useEffect(() => {
     let cancelled = false;
@@ -72,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         result = await refreshAccessToken();
       }
       if (result !== "ok") {
-        if (!cancelled) signOutLocally();
+        if (!cancelled) startAsGuest();
         return;
       }
       try {
@@ -82,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setStatus("authenticated");
         }
       } catch {
-        if (!cancelled) signOutLocally();
+        if (!cancelled) startAsGuest();
       }
     })();
 
@@ -90,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       onSessionLost(null);
     };
-  }, [signOutLocally]);
+  }, [signOutLocally, startAsGuest]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

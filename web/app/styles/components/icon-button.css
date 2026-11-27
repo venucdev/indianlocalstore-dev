@@ -52,8 +52,8 @@
 }
 
 .icon-button--tonal {
-  --_container: var(--md-sys-color-secondary-container);
-  --_icon: var(--md-sys-color-on-secondary-container);
+  --_container: var(--md-sys-color-primary-container);
+  --_icon: var(--md-sys-color-on-primary-container);
 }
 
 .icon-button--standard-primary {

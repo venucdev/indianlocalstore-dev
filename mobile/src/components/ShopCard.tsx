@@ -2,12 +2,13 @@ import { memo } from "react";
 import { formatDistance, type ShopSummary } from "@ils/shared";
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Icon, Surface, Text, TouchableRipple, useTheme } from "react-native-paper";
+import { Icon, Text, TouchableRipple, useTheme } from "react-native-paper";
 
 import { radius, space } from "~/theme/spacing";
 import { toneColors } from "~/theme/tone-colors";
 import { CategoryIcon } from "./CategoryIcon";
 
+/** A shop: a soft coloured top (its photo, once it has one), then what decides a choice. */
 export const ShopCard = memo(function ShopCard({ shop }: { shop: ShopSummary }) {
   const theme = useTheme();
   const router = useRouter();
@@ -15,11 +16,10 @@ export const ShopCard = memo(function ShopCard({ shop }: { shop: ShopSummary }) 
   const subtitle = [shop.categoryName, shop.locality].filter(Boolean).join(" · ");
 
   return (
-    <Surface
-      elevation={0}
+    <View
       style={[
         styles.card,
-        { backgroundColor: theme.colors.elevation.level1 },
+        { borderColor: theme.colors.outlineVariant, backgroundColor: theme.colors.surface },
         !shop.isOpen && styles.closed,
       ]}
     >
@@ -27,11 +27,20 @@ export const ShopCard = memo(function ShopCard({ shop }: { shop: ShopSummary }) 
         onPress={() => router.push({ pathname: "/shops/[slug]", params: { slug: shop.slug } })}
         accessibilityRole="button"
         accessibilityLabel={shop.name}
-        style={styles.touch}
       >
-        <View style={styles.row}>
-          <View style={[styles.logo, { backgroundColor: tone.container }]}>
-            <CategoryIcon name={shop.icon} size={28} color={tone.onContainer} />
+        <View>
+          <View style={[styles.cover, { backgroundColor: tone.container }]}>
+            <CategoryIcon name={shop.icon} size={40} color={tone.onContainer} />
+            <View style={[styles.pill, styles.left, { backgroundColor: theme.colors.surface }]}>
+              <Text
+                variant="labelMedium"
+                style={{
+                  color: shop.isOpen ? theme.colors.primary : theme.colors.onSurfaceVariant,
+                }}
+              >
+                {shop.isOpen ? "Open" : "Closed now"}
+              </Text>
+            </View>
           </View>
 
           <View style={styles.body}>
@@ -40,13 +49,15 @@ export const ShopCard = memo(function ShopCard({ shop }: { shop: ShopSummary }) 
                 {shop.name}
               </Text>
               {shop.rating === null ? (
-                <Text variant="labelMedium" style={{ color: theme.colors.tertiary }}>
+                <Text variant="labelMedium" style={{ color: theme.colors.primary }}>
                   New
                 </Text>
               ) : (
-                <View style={styles.rating}>
-                  <Icon source="star" size={14} color={theme.colors.tertiary} />
-                  <Text variant="labelMedium">{shop.rating.toFixed(1)}</Text>
+                <View style={[styles.rating, { backgroundColor: theme.colors.primaryContainer }]}>
+                  <Icon source="star" size={13} color={theme.colors.onPrimaryContainer} />
+                  <Text variant="labelMedium" style={{ color: theme.colors.onPrimaryContainer }}>
+                    {shop.rating.toFixed(1)}
+                  </Text>
                 </View>
               )}
             </View>
@@ -62,19 +73,18 @@ export const ShopCard = memo(function ShopCard({ shop }: { shop: ShopSummary }) 
             <View style={styles.meta}>
               <Meta icon="near-me" text={formatDistance(shop.distanceKm)} />
               {shop.canDeliver ? (
-                <Meta icon="lightning-bolt" text={`${shop.prepMinutes} min`} />
+                <Meta icon="clock-outline" text={`${shop.prepMinutes} min`} />
               ) : (
                 <Meta icon="shopping-outline" text="Pickup only" />
               )}
               {shop.canDeliver && shop.deliveryFee === 0 ? (
                 <Meta icon="moped" text="Free delivery" highlight />
               ) : null}
-              {!shop.isOpen ? <Meta icon="moon-waning-crescent" text="Closed now" /> : null}
             </View>
           </View>
         </View>
       </TouchableRipple>
-    </Surface>
+    </View>
   );
 });
 
@@ -100,18 +110,18 @@ function Meta({
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.extraLarge, overflow: "hidden" },
-  touch: { padding: space[3] },
-  row: { flexDirection: "row", gap: space[3] },
-  closed: { opacity: 0.65 },
-  logo: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.large,
-    alignItems: "center",
-    justifyContent: "center",
+  card: { borderWidth: 1, borderRadius: radius.large, overflow: "hidden" },
+  closed: { opacity: 0.7 },
+  cover: { height: 92, alignItems: "center", justifyContent: "center" },
+  pill: {
+    position: "absolute",
+    top: space[2],
+    paddingHorizontal: space[3],
+    paddingVertical: 3,
+    borderRadius: radius.full,
   },
-  body: { flex: 1, gap: 2 },
+  left: { left: space[2] },
+  body: { gap: 2, padding: space[3] },
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -119,7 +129,14 @@ const styles = StyleSheet.create({
     gap: space[2],
   },
   name: { flex: 1, fontWeight: "600" },
-  rating: { flexDirection: "row", alignItems: "center", gap: 2 },
+  rating: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    paddingHorizontal: space[2],
+    paddingVertical: 2,
+    borderRadius: radius.small,
+  },
   meta: { flexDirection: "row", flexWrap: "wrap", gap: space[3], marginTop: space[1] },
   metaItem: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

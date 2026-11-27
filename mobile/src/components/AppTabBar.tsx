@@ -1,13 +1,25 @@
 import type { BottomTabBarProps } from "expo-router/tabs";
-import { BottomNavigation } from "react-native-paper";
+import { BottomNavigation, useTheme } from "react-native-paper";
 
-// Paper's Material 3 navigation bar, driven by Expo Router's tab state.
+// Paper's navigation bar, driven by Expo Router's tab state. Flat and white with one hairline on
+// top, and the current tab shown by colour alone (no pill behind the icon).
 export function AppTabBar({ state, descriptors, insets, navigateToTab }: BottomTabBarProps) {
+  const theme = useTheme();
+
   return (
     <BottomNavigation.Bar
       navigationState={state}
       safeAreaInsets={insets}
       onTabPress={({ route }) => navigateToTab(route.key)}
+      activeColor={theme.colors.primary}
+      inactiveColor={theme.colors.onSurfaceVariant}
+      activeIndicatorStyle={{ backgroundColor: "transparent" }}
+      style={{
+        backgroundColor: theme.colors.surface,
+        borderTopWidth: 1,
+        borderTopColor: theme.colors.outlineVariant,
+        elevation: 0,
+      }}
       renderIcon={({ route, focused, color }) =>
         descriptors[route.key].options.tabBarIcon?.({ focused, color, size: 24 }) ?? null
       }

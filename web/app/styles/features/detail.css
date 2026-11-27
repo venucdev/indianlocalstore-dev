@@ -6,32 +6,15 @@
   flex-direction: column;
   gap: var(--app-space-5);
   padding: var(--app-space-5);
-  border-radius: var(--md-sys-shape-corner-extra-large-increased);
-  background:
-    radial-gradient(
-      circle at 90% 10%,
-      color-mix(in srgb, var(--tone) 22%, transparent),
-      transparent 55%
-    ),
-    linear-gradient(
-      135deg,
-      var(--tone-container),
-      color-mix(in srgb, var(--tone-container) 60%, var(--md-sys-color-surface))
-    );
-  color: var(--on-tone-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large-increased);
+  background: var(--app-card-container);
   overflow: hidden;
 }
 
+/* The big faded icon is dropped: the logo tile already says what the shop is. */
 .shop-hero__art {
-  position: absolute;
-  inset-block-end: -24px;
-  inset-inline-end: -8px;
-  z-index: -1;
-  opacity: 0.18;
-}
-
-.shop-hero__art .material-symbols-rounded {
-  font-size: 176px;
+  display: none;
 }
 
 .shop-hero__body {
@@ -46,9 +29,9 @@
   width: 64px;
   height: 64px;
   flex-shrink: 0;
-  border-radius: var(--md-sys-shape-corner-large-increased);
-  background: var(--tone);
-  color: var(--on-tone);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: color-mix(in srgb, var(--tone-container) 70%, var(--app-card-container));
+  color: var(--on-tone-container);
 }
 
 .shop-hero__logo .material-symbols-rounded {
@@ -77,12 +60,13 @@
   gap: 6px;
   padding: 6px var(--app-space-3);
   border-radius: var(--md-sys-shape-corner-full);
-  background: color-mix(in srgb, var(--md-sys-color-surface) 55%, transparent);
+  border: 1px solid var(--md-sys-color-outline-variant);
   font: var(--md-sys-typescale-label-large);
 }
 
 .shop-hero__facts .material-symbols-rounded {
   font-size: 18px;
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 /* Product page */
@@ -104,14 +88,8 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1.2;
-  border-radius: var(--md-sys-shape-corner-extra-large-increased);
-  background:
-    radial-gradient(
-      circle at 80% 15%,
-      color-mix(in srgb, var(--tone) 20%, transparent),
-      transparent 55%
-    ),
-    var(--tone-container);
+  border-radius: var(--md-sys-shape-corner-large-increased);
+  background: color-mix(in srgb, var(--tone-container) 60%, var(--app-card-container));
   color: var(--on-tone-container);
 }
 

@@ -39,10 +39,6 @@ export function ShopCard({ shop }: ShopCardProps) {
             <span>Closed now</span>
           </span>
         )}
-
-        <span className="shop-card__logo">
-          <Icon name={shop.icon} filled />
-        </span>
       </div>
 
       <div className="shop-card__body">

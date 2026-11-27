@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { FlatList, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { ActivityIndicator, Searchbar } from "react-native-paper";
+import { ActivityIndicator, Searchbar, Text, useTheme } from "react-native-paper";
 
+import { CategoryTile } from "~/components/CategoryTile";
 import { DealCard } from "~/components/DealCard";
 import { EmptyState } from "~/components/EmptyState";
-import { FilterChip } from "~/components/FilterChip";
 import { LocationBar } from "~/components/LocationBar";
 import { NotificationBell } from "~/components/NotificationBell";
 import { QueryError } from "~/components/QueryError";
@@ -20,6 +20,7 @@ const SHOPS_ON_HOME = 10;
 
 export default function Home() {
   const router = useRouter();
+  const theme = useTheme();
   const [category, setCategory] = useState<string | undefined>();
 
   const categories = useCategories();
@@ -39,27 +40,42 @@ export default function Home() {
         <NotificationBell />
       </View>
 
+      <Text variant="headlineSmall" style={styles.greeting}>
+        What do you need today?
+      </Text>
+
       <Pressable
         onPress={() => router.push("/search")}
         accessibilityRole="search"
         accessibilityLabel="Search products and shops"
       >
         <View pointerEvents="none">
-          <Searchbar placeholder="Search atta, milk, medicines…" value="" editable={false} />
+          <Searchbar
+            placeholder="Search atta, milk, medicines or a shop"
+            value=""
+            editable={false}
+            mode="bar"
+            style={[
+              styles.search,
+              { borderColor: theme.colors.outlineVariant, backgroundColor: theme.colors.surface },
+            ]}
+          />
         </View>
       </Pressable>
 
+      {categories.isPending ? <ActivityIndicator style={styles.loading} /> : null}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.chips}
         style={styles.chipsScroll}
       >
-        <FilterChip label="All" selected={!category} onPress={() => setCategory(undefined)} />
         {categories.data?.map((item) => (
-          <FilterChip
+          <CategoryTile
             key={item.slug}
-            label={item.name}
+            slug={item.slug}
+            name={item.name}
+            icon={item.icon}
             selected={category === item.slug}
             onPress={() => setCategory(category === item.slug ? undefined : item.slug)}
           />
@@ -107,6 +123,8 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  greeting: { fontWeight: "700" },
+  search: { borderWidth: 1.5, borderRadius: 999, elevation: 0 },
   // Let the chip and card rows run to the screen edges while the rest of the page keeps its gutter.
   chipsScroll: { marginHorizontal: -space[4] },
   chips: { gap: space[2], paddingHorizontal: space[4] },
