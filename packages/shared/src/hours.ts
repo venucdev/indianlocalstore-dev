@@ -19,10 +19,11 @@ export function formatClock(time: string): string {
 export function hoursToday(openingHours: OpeningHours, now: Date = new Date()): string | null {
   if (Object.keys(openingHours).length === 0) return null;
 
-  // The API keys the week as "mon" … "sun", which is the lower-cased short weekday.
-  const day = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "Asia/Kolkata" })
-    .format(now)
-    .toLowerCase();
+  // The API keys the week as "mon" … "sun". India has one time zone, 5 hours 30 minutes ahead of
+  // UTC all year with no daylight saving, so the day is worked out directly rather than asking
+  // Intl for a time zone, which not every phone's JavaScript engine can do.
+  const indiaNow = new Date(now.getTime() + 330 * 60_000);
+  const day = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][indiaNow.getUTCDay()];
   const today = openingHours[day];
   return today ? `${formatClock(today.open)} – ${formatClock(today.close)}` : "Closed today";
 }
