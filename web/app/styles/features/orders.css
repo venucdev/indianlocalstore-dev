@@ -22,7 +22,7 @@
   height: 44px;
   flex-shrink: 0;
   border-radius: var(--md-sys-shape-corner-medium);
-  background: color-mix(in srgb, var(--tone-container) 70%, var(--app-card-container));
+  background: var(--tone-container);
   color: var(--on-tone-container);
 }
 
@@ -183,7 +183,7 @@
   padding: var(--app-space-4);
   border-radius: var(--md-sys-shape-corner-extra-large);
   background: var(--app-card-container);
-  box-shadow: var(--md-sys-elevation-1);
+  border: 1px solid var(--md-sys-color-outline-variant);
   transition: transform var(--md-sys-motion-duration-medium2)
     var(--md-sys-motion-easing-spring-fast);
 }

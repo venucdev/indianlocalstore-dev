@@ -4,8 +4,8 @@
   gap: var(--app-space-4);
   padding: var(--app-space-4);
   border-radius: var(--md-sys-shape-corner-large);
+  border: 1px solid var(--md-sys-color-outline-variant);
   background: var(--app-card-container);
-  box-shadow: var(--md-sys-elevation-1);
 }
 
 .photo-picker__preview {

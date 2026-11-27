@@ -5,8 +5,8 @@
   align-items: center;
   gap: var(--app-space-1);
   color: var(--md-sys-color-on-surface-variant);
-  font: var(--md-sys-typescale-label-medium);
-  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: 0;
   text-align: center;
 }
 
@@ -34,12 +34,13 @@
 .nav-item[aria-current="page"] {
   color: var(--md-sys-color-primary);
   font: var(--md-sys-typescale-emphasized-label-large);
-  font-size: 0.75rem;
 }
 
-/* The current page is shown by colour alone: green icon and label, no pill. */
+/* The current page: a soft green box behind the icon, with a green icon and label. */
 .nav-item[aria-current="page"] .nav-item__indicator {
-  color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-radius: var(--md-sys-shape-corner-medium);
 }
 
 /* Bottom bar (compact): flat, full width, one hairline on top. */

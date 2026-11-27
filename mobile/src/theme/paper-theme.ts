@@ -54,9 +54,10 @@ function createTheme(base: MD3Theme, roles: Roles, isDark: boolean): MD3Theme {
       onError: roles.onError,
       errorContainer: roles.errorContainer,
       onErrorContainer: roles.onErrorContainer,
-      background: roles.surface,
+      // Plain white pages in light mode (dark mode keeps its own surfaces).
+      background: isDark ? roles.surface : "#FFFFFF",
       onBackground: roles.onBackground,
-      surface: roles.surface,
+      surface: isDark ? roles.surface : "#FFFFFF",
       onSurface: roles.onSurface,
       surfaceVariant: roles.surfaceVariant,
       onSurfaceVariant: roles.onSurfaceVariant,
@@ -79,8 +80,32 @@ function createTheme(base: MD3Theme, roles: Roles, isDark: boolean): MD3Theme {
   };
 }
 
-export const lightTheme = createTheme(MD3LightTheme, tokens.light, false);
+// The light palette follows the design: a classic green, soft pastel fills, black text and
+// light-grey lines (the same values as the website's tokens-static.css). Dark keeps the generated
+// colours.
+const lightRoles: Roles = {
+  ...tokens.light,
+  primary: "#1B7A2B",
+  onPrimary: "#FFFFFF",
+  primaryContainer: "#C8E8C8",
+  onPrimaryContainer: "#14591F",
+  tertiary: "#8A5A00",
+  tertiaryContainer: "#F8DCA8",
+  onTertiaryContainer: "#5A3A00",
+  onBackground: "#1A1A1A",
+  onSurface: "#1A1A1A",
+  onSurfaceVariant: "#626262",
+  surfaceVariant: "#E8E8E8",
+  surfaceContainerLow: "#F7F7F7",
+  surfaceContainer: "#F1F1F1",
+  surfaceContainerHigh: "#ECECEC",
+  surfaceContainerHighest: "#E6E6E6",
+  outline: "#8C8C8C",
+  outlineVariant: "#DCDCDC",
+};
+
+export const lightTheme = createTheme(MD3LightTheme, lightRoles, false);
 export const darkTheme = createTheme(MD3DarkTheme, tokens.dark, true);
 
-export const lightAppColors = appColorsFrom(tokens.light);
+export const lightAppColors = appColorsFrom(lightRoles);
 export const darkAppColors = appColorsFrom(tokens.dark);

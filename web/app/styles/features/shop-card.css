@@ -25,7 +25,7 @@
   display: grid;
   place-items: center;
   height: 112px;
-  background: color-mix(in srgb, var(--tone-container) 55%, var(--app-card-container));
+  background: var(--tone-container);
   color: var(--on-tone-container);
 }
 

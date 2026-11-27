@@ -1,3 +1,33 @@
+/* The page is plain white in light mode, with cards set apart by a thin border. Dark mode keeps
+   its own surfaces (those rules are more specific, so they still win). */
+/* The light palette, matched to the design: a classic green, soft pastel fills, black text and
+   light-grey lines. Dark mode keeps its own colours (its selectors are more specific). */
+:root {
+  --md-sys-color-primary: #1b7a2b;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #c8e8c8;
+  --md-sys-color-on-primary-container: #14591f;
+  --md-sys-color-secondary-container: #f0f0f0;
+  --md-sys-color-on-secondary-container: #3d3d3d;
+  --md-sys-color-tertiary: #8a5a00;
+  --md-sys-color-tertiary-container: #f8dca8;
+  --md-sys-color-on-tertiary-container: #5a3a00;
+  --md-sys-color-on-surface: #1a1a1a;
+  --md-sys-color-on-surface-variant: #626262;
+  --md-sys-color-surface-variant: #e8e8e8;
+  --md-sys-color-surface-container-low: #f7f7f7;
+  --md-sys-color-surface-container: #f1f1f1;
+  --md-sys-color-surface-container-high: #ececec;
+  --md-sys-color-surface-container-highest: #e6e6e6;
+  --md-sys-color-outline: #8c8c8c;
+  --md-sys-color-outline-variant: #dcdcdc;
+}
+:root {
+  --md-sys-color-background: #ffffff;
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-surface-bright: #ffffff;
+}
+
 :root {
   --md-ref-typeface-brand: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
   --md-ref-typeface-plain: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
@@ -85,7 +115,7 @@
   --app-top-bar-height: 64px;
   --app-nav-bar-height: 72px;
   --app-nav-bar-offset: 80px;
-  --app-nav-rail-width: 96px;
+  --app-nav-rail-width: 104px;
   --app-gutter: var(--app-space-4);
   --app-on-scrim: #fff;
 }

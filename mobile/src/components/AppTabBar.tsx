@@ -13,7 +13,7 @@ export function AppTabBar({ state, descriptors, insets, navigateToTab }: BottomT
       onTabPress={({ route }) => navigateToTab(route.key)}
       activeColor={theme.colors.primary}
       inactiveColor={theme.colors.onSurfaceVariant}
-      activeIndicatorStyle={{ backgroundColor: "transparent" }}
+      activeIndicatorStyle={{ backgroundColor: theme.colors.primaryContainer }}
       style={{
         backgroundColor: theme.colors.surface,
         borderTopWidth: 1,

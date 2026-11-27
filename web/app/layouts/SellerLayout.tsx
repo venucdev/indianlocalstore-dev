@@ -40,7 +40,7 @@ function SellerShell() {
 
   const navigation = useMemo<NavigationItem[]>(
     () => [
-      { to: "/seller", label: "Dashboard", icon: "dashboard", end: true },
+      { to: "/seller", label: "Home", icon: "dashboard", end: true },
       {
         to: "/seller/orders",
         label: "Orders",

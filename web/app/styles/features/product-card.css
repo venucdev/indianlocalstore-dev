@@ -53,8 +53,8 @@
   inset-inline-start: var(--app-space-2);
   padding: 3px var(--app-space-2);
   border-radius: var(--md-sys-shape-corner-small);
-  background: var(--md-sys-color-tertiary);
-  color: var(--md-sys-color-on-tertiary);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
   font: var(--md-sys-typescale-emphasized-label-large);
   font-size: 0.75rem;
 }

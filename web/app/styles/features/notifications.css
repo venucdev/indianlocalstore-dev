@@ -63,11 +63,6 @@
   align-items: center;
   gap: var(--app-space-2);
   padding: var(--app-space-4) var(--app-space-3) var(--app-space-1) var(--app-space-5);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--md-sys-color-primary-container) 45%, transparent),
-    transparent
-  );
 }
 
 .notif-panel__title {
@@ -316,11 +311,11 @@
   animation: bell-ring 0.9s ease-in-out;
 }
 
-/* The count: a warm gradient chip with a ring in the page colour so it never blends into the bar. */
+/* The count: a red chip with a ring in the page colour so it never blends into the bar. */
 .notif-bell .badge {
   min-width: 18px;
   height: 18px;
-  background: linear-gradient(135deg, #ff5f5f, #e8433f);
+  background: var(--md-sys-color-error);
   color: #fff;
   box-shadow: 0 0 0 2px var(--md-sys-color-surface);
   animation: badge-pop var(--md-sys-motion-duration-medium2)

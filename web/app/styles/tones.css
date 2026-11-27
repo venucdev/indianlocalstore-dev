@@ -24,15 +24,15 @@
 .tone-blue {
   --tone: #2f6fb5;
   --on-tone: #ffffff;
-  --tone-container: #d3e6ff;
-  --on-tone-container: #0b3a6e;
+  --tone-container: #cbe1fa;
+  --on-tone-container: #12406b;
 }
 
 .tone-rose {
   --tone: #c2455a;
   --on-tone: #ffffff;
-  --tone-container: #fbdadd;
-  --on-tone-container: #7a1f2b;
+  --tone-container: #f9d4d4;
+  --on-tone-container: #7a1f1f;
 }
 
 :root[data-theme="dark"] .tone-blue {
