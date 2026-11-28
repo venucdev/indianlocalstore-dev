@@ -9,6 +9,8 @@ export default [
   ]),
   layout("layouts/CustomerLayout.tsx", [
     index("routes/home.tsx"),
+    route("privacy", "routes/privacy.tsx"),
+    route("terms", "routes/terms.tsx"),
     route("categories", "routes/categories.tsx"),
     route("categories/:slug", "routes/category.tsx"),
     route("nearby", "routes/nearby.tsx"),

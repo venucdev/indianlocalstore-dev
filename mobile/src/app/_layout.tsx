@@ -10,16 +10,22 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorScreen } from "~/components/ErrorScreen";
 import { OfflineBanner } from "~/components/OfflineBanner";
 import { PushSetup } from "~/components/PushSetup";
+import { StartupScreen } from "~/components/StartupScreen";
 import { AuthProvider, useAuth } from "~/lib/auth";
 import { watchConnection } from "~/lib/connectivity";
 import { createQueryClient } from "~/lib/query-client";
 import { darkTheme, lightTheme } from "~/theme/paper-theme";
 
-// Hold the splash screen until we know whether someone is signed in.
+// Keep the phone's own splash screen up until the animated start-up screen is drawn over it (that
+// screen hides it), so nothing flashes in between.
 void SplashScreen.preventAutoHideAsync();
 
 // Shown instead of the app if a screen crashes, with a way to try again.
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  // The animated start-up screen isn't part of this view, so make sure the phone's splash goes.
+  useEffect(() => {
+    void SplashScreen.hideAsync();
+  }, []);
   return <ErrorScreen error={error} retry={retry} />;
 }
 
@@ -39,6 +45,7 @@ export default function RootLayout() {
             <PushSetup />
             <Routes />
             <OfflineBanner />
+            <StartupScreen />
           </AuthProvider>
         </QueryClientProvider>
       </PaperProvider>
@@ -49,11 +56,7 @@ export default function RootLayout() {
 function Routes() {
   const { status, user } = useAuth();
 
-  useEffect(() => {
-    if (status !== "loading") void SplashScreen.hideAsync();
-  }, [status]);
-
-  // The splash screen covers this wait.
+  // The animated start-up screen covers this wait.
   if (status === "loading") return null;
 
   return (
@@ -67,6 +70,8 @@ function Routes() {
       <Stack.Protected guard={user?.role === "seller"}>
         <Stack.Screen name="(seller)" />
       </Stack.Protected>
+      {/* Open to everyone, signed in or not. */}
+      <Stack.Screen name="legal/[doc]" />
     </Stack>
   );
 }

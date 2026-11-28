@@ -115,6 +115,26 @@ export default function Register() {
         {copy.button}
       </Button>
 
+      <Text variant="bodySmall" style={[styles.consent, { color: theme.colors.onSurfaceVariant }]}>
+        By continuing you agree to our{" "}
+        <Text
+          variant="bodySmall"
+          style={{ color: theme.colors.primary, fontWeight: "600" }}
+          onPress={() => router.push({ pathname: "/legal/[doc]", params: { doc: "terms" } })}
+        >
+          Terms of use
+        </Text>{" "}
+        and{" "}
+        <Text
+          variant="bodySmall"
+          style={{ color: theme.colors.primary, fontWeight: "600" }}
+          onPress={() => router.push({ pathname: "/legal/[doc]", params: { doc: "privacy" } })}
+        >
+          Privacy policy
+        </Text>
+        .
+      </Text>
+
       <View style={styles.footer}>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
           Already have an account?
@@ -129,5 +149,6 @@ export default function Register() {
 
 const styles = StyleSheet.create({
   button: { paddingVertical: space[1] },
+  consent: { textAlign: "center" },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[1] },
 });

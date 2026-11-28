@@ -65,6 +65,20 @@ export default function Profile() {
           right={(props) => <List.Icon {...props} icon="chevron-right" />}
           onPress={() => router.push("/notifications")}
         />
+        <List.Item
+          title="Privacy policy"
+          description="How we use your data"
+          left={(props) => <List.Icon {...props} icon="shield-lock-outline" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => router.push({ pathname: "/legal/[doc]", params: { doc: "privacy" } })}
+        />
+        <List.Item
+          title="Terms of use"
+          description="The rules of the app"
+          left={(props) => <List.Icon {...props} icon="file-document-outline" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => router.push({ pathname: "/legal/[doc]", params: { doc: "terms" } })}
+        />
       </View>
 
       <View style={[styles.sell, { backgroundColor: theme.colors.tertiaryContainer }]}>

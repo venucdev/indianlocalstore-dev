@@ -165,6 +165,20 @@ function QuickLinks({ signedIn }: { signedIn: boolean }) {
           {place.area}, {place.city}
         </span>
       </Link>
+      <Link to="/privacy" className="quick-link">
+        <span className="quick-link__icon quick-link__icon--primary">
+          <Icon name="shield" filled />
+        </span>
+        <span className="quick-link__title">Privacy policy</span>
+        <span className="quick-link__hint">How we use your data</span>
+      </Link>
+      <Link to="/terms" className="quick-link">
+        <span className="quick-link__icon quick-link__icon--secondary">
+          <Icon name="description" filled />
+        </span>
+        <span className="quick-link__title">Terms of use</span>
+        <span className="quick-link__hint">The rules of the app</span>
+      </Link>
     </nav>
   );
 }

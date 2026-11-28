@@ -1,0 +1,54 @@
+REQUIRED FROM DEV (hosting and accounts)
+=========================================
+Written down on 27 Nov 2026. The short version: to go live you need three pieces of hosting and an
+email sender. Everything else can wait.
+
+NEEDED TO GO LIVE
+-----------------
+1. Backend server      Runs the Django API.
+2. Database            Postgres.
+3. Website             Static files, any free host can serve them.
+4. Email sender        Sign-up verification codes and receipts go out by email, so real users
+                       cannot register without one. Brevo's free tier (300 emails a day) is enough.
+
+The phone app needs NO hosting. Give people the APK link, or publish later through Google Play
+(Play Console: one-time $25).
+
+FEWEST ACCOUNTS
+---------------
+Two hosting accounts:
+  - Render    backend server AND the website (add the website to render.yaml; today it only deploys
+              the API, and web/vercel.json is for Vercel)
+  - Supabase  the database (use its transaction pooler address, port 6543, ending ?sslmode=require)
+Plus Brevo for email. That is three accounts in all.
+
+Even simpler (one bill, more work for you): a single small rented server (about Rs 400-800 a month)
+running the backend, Postgres and the website together.
+
+Free-tier limits to know about: Render's free server sleeps when idle (first request is slow), and
+Render's own free database expires after 30 days, which is why the database goes on Supabase.
+
+CAN WAIT UNTIL LATER
+--------------------
+  - Razorpay    online payment. Cash on delivery / pay at the shop works without it.
+  - Cloudinary  shop and product photos. Without it you see the coloured tiles.
+  - Firebase + Expo push   notifications in the phone's notification panel.
+  - Sentry      error reports.
+  - GitHub scheduled job   clean-up of expired orders (CRON_SECRET, CRON_ENABLED).
+
+AFTER THE SERVER IS UP (one time, on the live server)
+-----------------------------------------------------
+  python manage.py migrate
+  python manage.py loaddata fixtures/categories.json
+  python manage.py import_pincodes <India Post CSV>     (State / District / Area lists and PIN search)
+  python manage.py createsuperuser                      (so you can approve shops in the admin)
+
+WHERE THE VALUES GO
+-------------------
+  - Render dashboard   backend settings and secrets (see render.yaml; blank ones are asked for once)
+  - web/vercel.json    only if the website stays on Vercel: the destination of the /api rewrite
+  - mobile/eas.json    EXPO_PUBLIC_API_URL for the preview and production profiles
+  - Never put real keys in files or in git.
+
+More detail: docs/NEEDED-FROM-YOU.md (every variable, where to get it) and
+docs/IndianLocalStore-external-services.pdf (why each service, cost).

@@ -64,9 +64,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       "expo-splash-screen",
       {
-        backgroundColor: SEED,
-        image: "./assets/images/splash-icon.png",
-        imageWidth: 76,
+        // Plain white with the logo tile; the animated screen in src/components/StartupScreen.tsx
+        // takes over from it. imageWidth must match TILE there.
+        backgroundColor: "#FFFFFF",
+        image: "./assets/images/splash-tile.png",
+        imageWidth: 120,
+        dark: { backgroundColor: "#121212", image: "./assets/images/splash-tile.png" },
       },
     ],
     [

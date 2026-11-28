@@ -116,6 +116,11 @@ export default function Register() {
         </Button>
       </form>
 
+      <p className="consent">
+        By continuing you agree to our <Link to="/terms">Terms of use</Link> and{" "}
+        <Link to="/privacy">Privacy policy</Link>.
+      </p>
+
       <p className="auth-card__footer">
         Already have an account? <Link to={`/login${withNext}`}>Sign in</Link>
       </p>
