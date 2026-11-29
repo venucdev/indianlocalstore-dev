@@ -1,7 +1,7 @@
 // Signing in, the profile, saved addresses, the wishlist and the notifications feed.
 import type { Address } from "@ils/shared";
 
-import { productDetail } from "./catalog";
+import { productDetail, shopDetail, variantInfo } from "./catalog";
 import { paginate, refuse, requireRole, newId, type Handler, type Role } from "./http";
 import { demo, snapshot } from "./state";
 
@@ -98,6 +98,24 @@ export const notAvailableOffline: Handler = () =>
     "demo_offline",
     "Sign-up, sign-in with a password and email codes aren't available in the offline demo. Go back and pick a demo role.",
   );
+
+/** Deleting the demo shopper's account: accepted, and the app signs out. The demo forgets nothing. */
+export const deleteMyAccount: Handler = (req) => {
+  if (req.role === null) refuse(401, "not_authenticated", "Sign in to continue.");
+  if (req.role !== "customer") {
+    refuse(
+      403,
+      "account_needs_support",
+      "Shop and admin accounts can't be deleted here. Please email us and we will close the account for you.",
+    );
+  }
+  if (!String(req.body.password ?? "")) {
+    refuse(400, "validation_error", "Please correct the highlighted fields.", {
+      password: ["This field may not be blank."],
+    });
+  }
+  return { status: 204 };
+};
 
 export const me: Handler = (req) => {
   if (req.role === null) refuse(401, "not_authenticated", "Sign in to continue.");
@@ -216,3 +234,51 @@ export const removeFromWishlist: Handler = (req) => {
   state.wishlist = state.wishlist.filter((id) => id !== req.params[0]);
   return { status: 204 };
 };
+
+// --- "Tell me when it's back" -------------------------------------------------------------------------------
+
+const MAX_STOCK_ALERTS = 50;
+
+export const listStockAlerts: Handler = (req) => {
+  requireRole(req, "customer");
+  return { body: { variant_ids: demo().stockAlerts } };
+};
+
+export const addStockAlert: Handler = (req) => {
+  requireRole(req, "customer");
+  const state = demo();
+  const variant = variantInfo(String(req.body.variant_id ?? ""));
+  if (!variant || !variant.active) refuse(404, "not_found", "Not found.");
+  if (variant.stock > 0) refuse(409, "still_in_stock", "This is in stock right now.");
+  if (!state.stockAlerts.includes(variant.id)) {
+    if (state.stockAlerts.length >= MAX_STOCK_ALERTS) {
+      refuse(400, "too_many_alerts", `You can wait for up to ${MAX_STOCK_ALERTS} items at a time.`);
+    }
+    state.stockAlerts.push(variant.id);
+  }
+  return { status: 201 };
+};
+
+export const removeStockAlert: Handler = (req) => {
+  requireRole(req, "customer");
+  const state = demo();
+  state.stockAlerts = state.stockAlerts.filter((id) => id !== req.params[0]);
+  return { status: 204 };
+};
+
+/** A size that was sold out has stock again: tell the shopper who asked, once. */
+export function announceRestock(variantId: string, before: number, after: number) {
+  const state = demo();
+  if (before > 0 || after <= 0 || !state.stockAlerts.includes(variantId)) return;
+  state.stockAlerts = state.stockAlerts.filter((id) => id !== variantId);
+  const variant = variantInfo(variantId);
+  if (!variant) return;
+  const label = `${variant.productName} (${variant.variantName})`;
+  notify(
+    "customer",
+    "back_in_stock",
+    "Back in stock",
+    `${label} is available again at ${shopDetail(variant.shopSlug).name}.`,
+    { product_id: variant.productId, route: `/products/${variant.productId}` },
+  );
+}

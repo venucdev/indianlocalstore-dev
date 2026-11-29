@@ -5,6 +5,7 @@ import type { AuthResponse } from "~/features/auth/types";
 import { api } from "~/lib/api-client";
 
 export { DemoChooser } from "./DemoChooser";
+export { DemoPaymentSheet } from "./DemoPaymentSheet";
 
 /** Sign in as the ready-made shopper or shop owner. The (real or in-app) demo server answers. */
 export const demoRequest = (role: "customer" | "seller") =>

@@ -16,6 +16,7 @@ import {
   setAccessToken,
   type RefreshResult,
 } from "~/lib/api-client";
+import { forgetBrowserAlerts } from "~/lib/web-push";
 import type { AuthResponse, RegisterInput, User } from "./types";
 
 type AuthStatus = "loading" | "authenticated" | "anonymous";
@@ -33,6 +34,8 @@ interface AuthContextValue {
   register: (input: RegisterInput) => Promise<void>;
   verifyEmail: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Close the shopper's account for good. Rejects with the server's reason if it can't. */
+  deleteAccount: (password: string) => Promise<void>;
   /** Replace the signed-in user with a fresher copy from the server, such as after a role change. */
   setUser: (user: User) => void;
 }
@@ -127,11 +130,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         );
       },
       logout: async () => {
+        // Before the session ends: switching off needs the person still signed in.
+        await forgetBrowserAlerts();
         try {
           await api("/auth/logout/", { method: "POST" });
         } catch {
           // The session is ending either way; a failed revoke only leaves a token that expires.
         }
+        signOutLocally();
+      },
+      deleteAccount: async (password) => {
+        await api("/me/", { method: "DELETE", body: { password } });
         signOutLocally();
       },
       setUser,

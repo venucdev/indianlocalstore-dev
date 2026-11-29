@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import {
+  deleteAccountRequest,
   fetchMe,
   loginRequest,
   logoutRequest,
@@ -43,6 +44,8 @@ interface AuthContextValue {
   register: (input: RegisterInput) => Promise<void>;
   verifyEmail: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Close the shopper's account for good. Rejects with the server's reason if it can't. */
+  deleteAccount: (password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -121,6 +124,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch {
           // Ending the session either way; an unrevoked token just expires.
         }
+        await signOutLocally();
+      },
+      deleteAccount: async (password) => {
+        await deleteAccountRequest(password);
+        await forgetDevice();
         await signOutLocally();
       },
     }),

@@ -10,6 +10,7 @@ import { CategoryIcon } from "~/components/CategoryIcon";
 import { EmptyState } from "~/components/EmptyState";
 import { FilterChip } from "~/components/FilterChip";
 import { LoadingScreen } from "~/components/LoadingScreen";
+import { NotifyMeButton } from "~/components/NotifyMeButton";
 import { ProductCard } from "~/components/ProductCard";
 import { QuantityControl } from "~/components/QuantityControl";
 import { QueryError } from "~/components/QueryError";
@@ -167,9 +168,12 @@ function ProductView({ product }: { product: ProductPage }) {
 
         <View style={styles.actions}>
           {!variant.inStock ? (
-            <Text variant="titleMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              Sold out
-            </Text>
+            <View style={styles.soldOut}>
+              <Text variant="titleMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                Sold out
+              </Text>
+              <NotifyMeButton variantId={variant.id} />
+            </View>
           ) : !shop.isOpen ? (
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
               {shop.name} is closed right now.
@@ -278,6 +282,7 @@ const styles = StyleSheet.create({
   section: { gap: space[2] },
   sizes: { flexDirection: "row", flexWrap: "wrap", gap: space[2] },
   actions: { alignItems: "flex-start" },
+  soldOut: { gap: space[2], alignItems: "flex-start" },
   shopLink: { borderRadius: radius.extraLarge, padding: space[3] },
   shopRow: { flexDirection: "row", alignItems: "center", gap: space[3] },
   shopLogo: {

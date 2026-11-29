@@ -172,6 +172,15 @@ CORS_ALLOW_HEADERS = (*default_headers, "x-client", "idempotency-key")
 EXPO_ACCESS_TOKEN = env("EXPO_ACCESS_TOKEN", default="")
 EXPO_PUSH_ENABLED = env.bool("EXPO_PUSH_ENABLED", default=bool(EXPO_ACCESS_TOKEN))
 
+# Browser push (alerts from the website, even when its tab is closed). The two VAPID keys identify
+# this server to the browsers' push services; generate the pair once with `python manage.py
+# generate_vapid_keys`. Without both, the website simply doesn't offer the switch.
+VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", default="")
+VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", default="")
+# Who to contact about misbehaving pushes: a mailto: address or the website's https address.
+VAPID_SUBJECT = env("VAPID_SUBJECT", default="")
+WEB_PUSH_ENABLED = bool(VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY and VAPID_SUBJECT)
+
 # The shared secret the scheduler sends to run the housekeeping. Empty switches the endpoint off.
 CRON_SECRET = env("CRON_SECRET", default="")
 

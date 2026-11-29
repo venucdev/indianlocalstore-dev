@@ -12,6 +12,7 @@ import { LoadingScreen } from "~/components/LoadingScreen";
 import { ProductCard } from "~/components/ProductCard";
 import { QueryError } from "~/components/QueryError";
 import { SectionHeader } from "~/components/SectionHeader";
+import { ShopReviews } from "~/components/ShopReviews";
 import { useOpenConversation } from "~/features/chat/queries";
 import { useShopProducts } from "~/features/catalog/queries";
 import { useShop } from "~/features/shops/queries";
@@ -71,6 +72,8 @@ function ShopPage({ shop }: { shop: ShopView }) {
       ) : null}
 
       <ShopAbout shop={shop} />
+
+      <ShopReviews shop={shop} />
 
       <SectionHeader title="Products" />
       <Searchbar

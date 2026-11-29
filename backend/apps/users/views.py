@@ -20,6 +20,7 @@ from .models import Address, User
 from .serializers import (
     AccessTokenSerializer,
     AddressSerializer,
+    DeleteAccountSerializer,
     DemoSignInSerializer,
     LoginSerializer,
     OtpSendSerializer,
@@ -228,6 +229,23 @@ class MeView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(UserSerializer(request.user).data)
+
+    @extend_schema(
+        request=DeleteAccountSerializer,
+        responses={204: None},
+        description=(
+            "Closes a shopper's account for good. Needs their password. Names, phone, addresses "
+            "and saved items are removed; past orders stay for our accounts."
+        ),
+        tags=["me"],
+    )
+    def delete(self, request):
+        serializer = DeleteAccountSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.delete_account(request.user, password=serializer.validated_data["password"])
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        response.delete_cookie(settings.REFRESH_COOKIE_NAME, path=settings.REFRESH_COOKIE_PATH)
+        return response
 
 
 class BecomeSellerView(APIView):

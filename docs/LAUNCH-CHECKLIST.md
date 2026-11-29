@@ -54,8 +54,11 @@ Later, not needed to start: Razorpay, Cloudinary, Firebase, Sentry, Google Play 
 
 ## Phase 4: Put the website online
 
-- [ ] Host the website (Vercel, or add it to `render.yaml` as a static site). Point its `/api` at
-      the Render address (`web/vercel.json` if you use Vercel).
+- [ ] The website is already in `render.yaml` (service `ils-web`), so the same Blueprint creates it
+      next to the API. If you rename `ils-api`, change the address in its `/api` rewrite too. To use
+      Vercel instead, delete `ils-web` and use `web/vercel.json`.
+- [ ] Put the website's address into the API's `WEB_APP_URL`, `CSRF_TRUSTED_ORIGINS` (and
+      `CORS_ALLOWED_ORIGINS` if you set it).
 - [ ] Open the site: shops list, search, sign-up (a real code should arrive by email), sign-in.
 - [ ] Sign in to the admin (`/admin/`) and approve a test shop.
 
@@ -89,10 +92,19 @@ Later, not needed to start: Razorpay, Cloudinary, Firebase, Sentry, Google Play 
 ## Phase 8: Add when ready (each optional)
 
 - [ ] Online payment: Razorpay test mode first, webhook, then activation. Until then cash works.
+      The website and the phone app both show "Pay online" as soon as the server has the keys.
+      Test on a real phone with Razorpay's test card or UPI id before going live.
 - [ ] Shop and product photos: Cloudinary key.
 - [ ] Order alerts in the phone's notification panel: Firebase key uploaded to Expo, and a build
       with the live address (the offline demo cannot do this).
-- [ ] Crash reports: Sentry.
+- [ ] Crash reports: Sentry. Make three projects (backend, website, phone). Put the DSNs in
+      `SENTRY_DSN` (Render API), `VITE_SENTRY_DSN` (Render `ils-web`) and
+      `EXPO_PUBLIC_SENTRY_DSN` (the `env` of the `preview` and `production` profiles in
+      `mobile/eas.json`). The offline demo never sends reports.
+- [ ] Alerts in the website, even when it is closed: run
+      `python manage.py generate_vapid_keys` once on the server, then set `VAPID_PUBLIC_KEY`,
+      `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a contact address) on Render. The switch then appears
+      in the website's Settings.
 - [ ] Play Store: Play Console, privacy page address, 512x512 icon, 1024x500 banner, screenshots.
 - [ ] iPhone app: Apple Developer Program.
 
@@ -100,7 +112,10 @@ Later, not needed to start: Razorpay, Cloudinary, Firebase, Sentry, Google Play 
 
 ## What is NOT ready yet (so you aren't surprised)
 
-- The website is not yet in `render.yaml` (only the API is); use Vercel, or ask for it to be added.
 - The privacy and terms text is a draft until Phase 1 is done.
-- Online payment from the phone app needs a development build with Razorpay's native SDK.
+- Online payment from the phone app opens Razorpay's own page inside the app. It is built and its
+  helper code is tested, but it has only been tried with the pretend sheet of the demo app, never
+  with real Razorpay keys. Try it in Razorpay test mode first (Phase 8).
+- Browser alerts, phone crash reports and real phone alerts are built but off until you add their
+  keys (see Phase 8). Nothing breaks without them.
 - The phone screens have been checked in a browser build and on one phone, not on many devices.

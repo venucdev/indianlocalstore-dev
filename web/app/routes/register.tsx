@@ -13,7 +13,7 @@ import { useAuth } from "~/features/auth/auth-context";
 import { showServerError } from "~/features/auth/form-errors";
 import { registerSchema, type RegisterValues } from "~/features/auth/schemas";
 
-const FIELDS = ["full_name", "email", "phone", "password"] as const;
+const FIELDS = ["full_name", "email", "phone", "password", "accepted_terms"] as const;
 
 export default function Register() {
   const { register: createAccount } = useAuth();
@@ -32,7 +32,7 @@ export default function Register() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { full_name: "", email: "", phone: "", password: "" },
+    defaultValues: { full_name: "", email: "", phone: "", password: "", accepted_terms: false },
   });
 
   async function onSubmit(values: RegisterValues) {
@@ -45,6 +45,7 @@ export default function Register() {
         password: values.password,
         phone: values.phone ? `+91${values.phone}` : undefined,
         role,
+        accepted_terms: values.accepted_terms,
       });
       const target = new URLSearchParams({ email: values.email, sent: "1" });
       const destination = afterSignUp(role, next);
@@ -105,6 +106,26 @@ export default function Register() {
           {...register("password")}
         />
 
+        <div className="consent-check">
+          <label className="consent-check__label">
+            <input
+              type="checkbox"
+              aria-invalid={Boolean(errors.accepted_terms)}
+              aria-describedby={errors.accepted_terms ? "consent-error" : undefined}
+              {...register("accepted_terms")}
+            />
+            <span>
+              I agree to the <Link to="/terms">Terms of use</Link> and{" "}
+              <Link to="/privacy">Privacy policy</Link>.
+            </span>
+          </label>
+          {errors.accepted_terms && (
+            <p className="consent-check__error" id="consent-error" role="alert">
+              {errors.accepted_terms.message}
+            </p>
+          )}
+        </div>
+
         {formError && (
           <p className="form-message form-message--error" role="alert">
             {formError}
@@ -115,11 +136,6 @@ export default function Register() {
           {copy.button}
         </Button>
       </form>
-
-      <p className="consent">
-        By continuing you agree to our <Link to="/terms">Terms of use</Link> and{" "}
-        <Link to="/privacy">Privacy policy</Link>.
-      </p>
 
       <p className="auth-card__footer">
         Already have an account? <Link to={`/login${withNext}`}>Sign in</Link>

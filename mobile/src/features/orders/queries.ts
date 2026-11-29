@@ -4,6 +4,7 @@ import {
   toOrder,
   type ApiOrder,
   type CheckoutInput,
+  type CheckoutPayment,
   type OrderScope,
   type Page,
 } from "@ils/shared";
@@ -59,7 +60,7 @@ export function usePlaceOrder() {
   const { user } = useAuth();
   return useMutation({
     mutationFn: ({ input, key }: { input: CheckoutInput; key: string }) =>
-      api<{ order: ApiOrder }>("/orders/checkout/", {
+      api<{ order: ApiOrder; payment?: CheckoutPayment | null }>("/orders/checkout/", {
         method: "POST",
         body: input,
         headers: { "Idempotency-Key": key },

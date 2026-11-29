@@ -106,6 +106,14 @@ export default function Profile() {
       >
         Sign out
       </Button>
+      <Button
+        mode="text"
+        icon="delete-outline"
+        textColor={theme.colors.error}
+        onPress={() => router.push("/delete-account")}
+      >
+        Delete my account
+      </Button>
     </Screen>
   );
 }

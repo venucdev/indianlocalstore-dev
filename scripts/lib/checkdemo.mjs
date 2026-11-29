@@ -23,19 +23,21 @@ const CHOOSER = "Try the demo";
 const SERVER = ["demo.invalid", "demo-access:", "Alphonso mangoes just arrived"];
 // The start-up crash message only demo builds carry (src/demo/crash-guard.js).
 const GUARD = "Demo start-up error";
+// The pretend payment sheet (src/demo/DemoPaymentSheet.tsx): demo builds only.
+const PAYMENT = "Pretend payment sheet";
 
 const builds = [
-  { name: "normal build", env: {}, present: [], absent: [CHOOSER, GUARD, ...SERVER] },
+  { name: "normal build", env: {}, present: [], absent: [CHOOSER, GUARD, PAYMENT, ...SERVER] },
   {
     name: "demo build (server)",
     env: { EXPO_PUBLIC_DEMO: "1" },
-    present: [CHOOSER, GUARD],
+    present: [CHOOSER, GUARD, PAYMENT],
     absent: SERVER,
   },
   {
     name: "offline demo build",
     env: { EXPO_PUBLIC_DEMO_OFFLINE: "1" },
-    present: [CHOOSER, GUARD, ...SERVER],
+    present: [CHOOSER, GUARD, PAYMENT, ...SERVER],
     absent: [],
   },
 ];

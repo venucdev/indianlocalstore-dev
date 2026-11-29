@@ -52,6 +52,9 @@ class User(AbstractBaseUser, PermissionsMixin, BaseModel):
     is_staff = models.BooleanField(default=False)
     avatar_public_id = models.CharField(max_length=200, blank=True)
     notification_preferences = models.JSONField(default=default_notification_preferences)
+    # When they ticked "I agree to the Terms of use and Privacy policy", and which text that was.
+    terms_accepted_at = models.DateTimeField(null=True, blank=True)
+    terms_version = models.CharField(max_length=20, blank=True)
 
     objects = UserManager()
 

@@ -16,6 +16,7 @@ from rest_framework.decorators import (
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from apps.notifications import webpush
 from apps.payments import razorpay
 
 from . import cron
@@ -41,14 +42,27 @@ def health(request):
 
 
 @extend_schema(
-    responses={200: {"type": "object", "properties": {"online_payments": {"type": "boolean"}}}}
+    responses={
+        200: {
+            "type": "object",
+            "properties": {
+                "online_payments": {"type": "boolean"},
+                "web_push_key": {
+                    "type": "string",
+                    "description": "The public key a browser needs to subscribe; empty when off.",
+                },
+            },
+        }
+    }
 )
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([AllowAny])
 def app_config(request):
     """What this server can do, so the apps only offer what works (for example online payment)."""
-    return Response({"online_payments": razorpay.is_enabled()})
+    return Response(
+        {"online_payments": razorpay.is_enabled(), "web_push_key": webpush.public_key()}
+    )
 
 
 @extend_schema(exclude=True)

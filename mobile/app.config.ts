@@ -20,6 +20,8 @@ const CLEARTEXT_HTTP: [string, object] = [
   { android: { usesCleartextTraffic: true } },
 ];
 
+const SENTRY = Boolean(process.env.EXPO_PUBLIC_SENTRY_DSN);
+
 const NOTIFICATIONS: [string, object] = [
   "expo-notifications",
   { color: SEED, defaultChannel: "orders" },
@@ -93,6 +95,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-secure-store",
     // Push notifications. The offline demo has no server to send them, so it is built without.
     ...(OFFLINE ? [] : [NOTIFICATIONS]),
+    // Crash reports. Only a build given a Sentry address (EXPO_PUBLIC_SENTRY_DSN) carries it.
+    ...(SENTRY && !OFFLINE ? ["@sentry/react-native"] : []),
   ],
   experiments: {
     typedRoutes: true,

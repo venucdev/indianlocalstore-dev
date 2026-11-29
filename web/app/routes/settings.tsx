@@ -7,6 +7,8 @@ import {
   type NotificationKey,
 } from "@ils/shared";
 
+import { DeleteAccount } from "~/features/account/DeleteAccount";
+import { BrowserAlerts } from "~/features/notifications/BrowserAlerts";
 import { Button } from "~/components/ui/Button";
 import { Icon } from "~/components/ui/Icon";
 import { PageHeader } from "~/components/ui/PageHeader";
@@ -124,6 +126,8 @@ function SettingsForm({ user }: { user: User }) {
           </p>
         </section>
 
+        <BrowserAlerts />
+
         {error && (
           <p className="form-message form-message--error" role="alert">
             {error}
@@ -139,6 +143,8 @@ function SettingsForm({ user }: { user: User }) {
           Save changes
         </Button>
       </form>
+
+      <DeleteAccount />
     </div>
   );
 }

@@ -59,11 +59,14 @@ class TestWhoMayRunIt:
 
 class TestAppConfig:
     def test_says_whether_online_payment_works(self, api_client, settings):
-        assert api_client.get(reverse("app-config")).json() == {"online_payments": False}
+        assert api_client.get(reverse("app-config")).json() == {
+            "online_payments": False,
+            "web_push_key": "",
+        }
 
         settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET = "rzp_test_x", "secret"
 
-        assert api_client.get(reverse("app-config")).json() == {"online_payments": True}
+        assert api_client.get(reverse("app-config")).json()["online_payments"] is True
 
     def test_never_reveals_the_keys(self, api_client, settings):
         settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET = "rzp_test_x", "very-secret"

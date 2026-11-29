@@ -50,6 +50,12 @@
   box-shadow: var(--md-sys-elevation-1);
 }
 
+/* A filled button for something that can't be undone: add it next to button--filled. */
+.button--danger {
+  --_container: var(--md-sys-color-error);
+  --_label: var(--md-sys-color-on-error);
+}
+
 .button--tonal {
   --_container: var(--md-sys-color-primary-container);
   --_label: var(--md-sys-color-on-primary-container);

@@ -17,8 +17,8 @@ The phone app needs NO hosting. Give people the APK link, or publish later throu
 FEWEST ACCOUNTS
 ---------------
 Two hosting accounts:
-  - Render    backend server AND the website (add the website to render.yaml; today it only deploys
-              the API, and web/vercel.json is for Vercel)
+  - Render    backend server AND the website (render.yaml now creates both; web/vercel.json is only
+              for hosting the website on Vercel instead)
   - Supabase  the database (use its transaction pooler address, port 6543, ending ?sslmode=require)
 Plus Brevo for email. That is three accounts in all.
 
@@ -33,7 +33,9 @@ CAN WAIT UNTIL LATER
   - Razorpay    online payment. Cash on delivery / pay at the shop works without it.
   - Cloudinary  shop and product photos. Without it you see the coloured tiles.
   - Firebase + Expo push   notifications in the phone's notification panel.
-  - Sentry      error reports.
+  - Sentry      error reports (backend, website and phone app)
+  - VAPID keys  alerts from the website when its tab is closed (python manage.py
+                generate_vapid_keys, then VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT).
   - GitHub scheduled job   clean-up of expired orders (CRON_SECRET, CRON_ENABLED).
 
 AFTER THE SERVER IS UP (one time, on the live server)

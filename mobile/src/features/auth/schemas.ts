@@ -16,6 +16,7 @@ export const registerSchema = z.object({
   email,
   phone: z.string().regex(/^$|^[6-9]\d{9}$/, "Enter a 10-digit mobile number."),
   password: newPassword,
+  accepted_terms: z.boolean().refine((agreed) => agreed, "Please agree to continue."),
 });
 
 export const verifySchema = z.object({ code });

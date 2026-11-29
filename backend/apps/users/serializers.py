@@ -46,6 +46,14 @@ class RegisterSerializer(serializers.Serializer):
     role = serializers.ChoiceField(
         choices=[User.Role.CUSTOMER, User.Role.SELLER], default=User.Role.CUSTOMER
     )
+    accepted_terms = serializers.BooleanField(
+        error_messages={"required": "Please accept the Terms of use and Privacy policy."}
+    )
+
+    def validate_accepted_terms(self, value):
+        if value is not True:
+            raise serializers.ValidationError("Please accept the Terms of use and Privacy policy.")
+        return value
 
     def validate_phone(self, value):
         value = (value or "").strip()
@@ -111,6 +119,10 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
         if not all(isinstance(flag, bool) for flag in value.values()):
             raise serializers.ValidationError("Each setting must be true or false.")
         return {**self.instance.notification_preferences, **value}
+
+
+class DeleteAccountSerializer(serializers.Serializer):
+    password = serializers.CharField(trim_whitespace=False)
 
 
 class AccessTokenSerializer(serializers.Serializer):

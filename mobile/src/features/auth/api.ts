@@ -21,5 +21,9 @@ export const resetPassword = (input: { email: string; code: string; new_password
 
 export const fetchMe = () => api<User>("/me/");
 
+/** Close the account for good. The server needs the password again before it will. */
+export const deleteAccountRequest = (password: string) =>
+  api("/me/", { method: "DELETE", body: { password } });
+
 export const logoutRequest = (refresh: string | null) =>
   api("/auth/logout/", { method: "POST", body: refresh ? { refresh } : {} });

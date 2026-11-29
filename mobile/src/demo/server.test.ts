@@ -20,7 +20,8 @@ async function call(
     headers: { ...(role ? { Authorization: `Bearer demo-access:${role}` } : {}), ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  return { status: response.status, body: response.status === 204 ? null : await response.json() };
+  const text = await response.text();
+  return { status: response.status, body: text ? JSON.parse(text) : null };
 }
 
 const get = (path: string, role: Role = "customer") => call("GET", path, undefined, role);
@@ -315,14 +316,10 @@ describe("checkout", () => {
     expect(answer.body.order.delivery_address.pincode).toBe("560095");
   });
 
-  it("refuses an empty cart, online payment and a closed shop", async () => {
+  it("refuses an empty cart and a closed shop", async () => {
     expect((await placeOrder()).body.error.code).toBe("cart_empty");
 
     await fillCart();
-    expect((await placeOrder({ payment_method: "online" })).body.error.code).toBe(
-      "online_payment_unavailable",
-    );
-
     await call("PATCH", "/seller/shop/status/", { is_open: false }, "seller");
     expect((await placeOrder()).body.error.code).toBe("shop_closed");
   });
@@ -966,5 +963,312 @@ describe("unknown requests", () => {
 
     expect(answer.status).toBe(404);
     expect(answer.body.error.code).toBe("not_found");
+  });
+});
+
+describe("paying online with the pretend payment sheet", () => {
+  it("holds the order until it is paid, then hands it to the shop", async () => {
+    const variant = await fillCart(3);
+    const placed = await placeOrder({ payment_method: "online" });
+
+    expect(placed.status).toBe(201);
+    expect(placed.body.order.status).toBe("payment_pending");
+    expect(placed.body.order.payment_method).toBe("online");
+    expect(placed.body.payment.provider).toBe("razorpay");
+    expect(placed.body.payment.key_id).toBe("demo");
+    expect(placed.body.payment.amount).toBe(
+      Math.round(Number(placed.body.order.total_amount) * 100),
+    );
+    // The shop hasn't been told, and the order isn't in its list yet.
+    const waiting = (await get("/seller/orders/?status=pending", "seller")).body.results;
+    expect(waiting.some((o: { id: string }) => o.id === placed.body.order.id)).toBe(false);
+    expect(variant).toBeTruthy();
+
+    const paid = await call("POST", "/payments/verify/", {
+      razorpay_order_id: placed.body.payment.razorpay_order_id,
+      razorpay_payment_id: "pay_demo_1",
+      razorpay_signature: "demo_signature_ok",
+    });
+    expect(paid.status).toBe(200);
+    expect(paid.body.payment_status).toBe("paid");
+
+    const order = (await get(`/orders/${placed.body.order.id}/`)).body;
+    expect(order.status).toBe("pending");
+    expect(order.payment_status).toBe("paid");
+    const feed = (await get("/me/notifications/", "seller")).body;
+    expect(feed.results[0].title).toBe(`New order ${order.number}`);
+  });
+
+  it("refuses a payment with the wrong signature and lets the shopper try again", async () => {
+    await fillCart();
+    const placed = await placeOrder({ payment_method: "online" });
+
+    const bad = await call("POST", "/payments/verify/", {
+      razorpay_order_id: placed.body.payment.razorpay_order_id,
+      razorpay_payment_id: "pay_demo_1",
+      razorpay_signature: "nope",
+    });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.code).toBe("payment_check_failed");
+
+    const again = await call("POST", `/orders/${placed.body.order.id}/payment/`);
+    expect(again.status).toBe(200);
+    expect(again.body.razorpay_order_id).toBe(placed.body.payment.razorpay_order_id);
+  });
+
+  it("returns the stock when an unpaid order is cancelled", async () => {
+    const variant = await fillCart(3);
+    const placed = await placeOrder({ payment_method: "online" });
+    const stockNow = () =>
+      ownProducts()
+        .flatMap((p) => p.variants)
+        .find((v) => v.id === variant.id)!.stock_quantity;
+    const held = stockNow();
+
+    const cancelled = await call("POST", `/orders/${placed.body.order.id}/cancel/`);
+
+    expect(cancelled.body.status).toBe("cancelled");
+    expect(stockNow()).toBe(held + 3);
+    expect((await call("POST", `/orders/${placed.body.order.id}/payment/`)).status).toBe(409);
+  });
+});
+
+describe("coupons", () => {
+  it("lists the shop's coupons, lets it add one and switch it off", async () => {
+    const list = (await get("/seller/coupons/", "seller")).body;
+    expect(list.map((c: { code: string }) => c.code)).toEqual(
+      expect.arrayContaining(["WELCOME10", "FLAT30"]),
+    );
+
+    const made = await call(
+      "POST",
+      "/seller/coupons/",
+      { code: "diwali20", kind: "percent", value: "20", min_order_amount: "100" },
+      "seller",
+    );
+    expect(made.status).toBe(201);
+    expect(made.body.code).toBe("DIWALI20");
+
+    const duplicate = await call(
+      "POST",
+      "/seller/coupons/",
+      { code: "DIWALI20", kind: "flat", value: "10" },
+      "seller",
+    );
+    expect(duplicate.status).toBe(400);
+    expect(duplicate.body.error.fields.code[0]).toMatch(/already have/);
+
+    const off = await call(
+      "PATCH",
+      `/seller/coupons/${made.body.id}/`,
+      { is_active: false },
+      "seller",
+    );
+    expect(off.body.is_active).toBe(false);
+  });
+
+  it("takes the discount off the items and the shop's commission follows", async () => {
+    await fillCart(3);
+    const preview = await call("POST", "/coupons/preview/", {
+      shop_id: OWN().id,
+      code: "flat30",
+    });
+    expect(preview.body.discount).toBe("30.00");
+
+    const placed = await placeOrder({ coupon_code: "FLAT30" });
+    expect(placed.body.order.coupon_code).toBe("FLAT30");
+    expect(placed.body.order.discount_amount).toBe("30.00");
+    const subtotal = Number(placed.body.order.subtotal);
+    expect(Number(placed.body.order.total_amount)).toBeCloseTo(subtotal - 30, 2);
+  });
+
+  it("explains why a code can't be used", async () => {
+    await fillCart(1);
+    const unknown = await call("POST", "/coupons/preview/", { shop_id: OWN().id, code: "NOPE" });
+    expect(unknown.status).toBe(400);
+    expect(unknown.body.error.message).toMatch(/isn't valid at this shop/);
+
+    // A coupon with no minimum, one use per shopper.
+    await call("POST", "/seller/coupons/", { code: "ONCE5", kind: "flat", value: "5" }, "seller");
+    await fillCart(3);
+    const first = await placeOrder({ coupon_code: "ONCE5" });
+    expect(first.status).toBe(201);
+    await fillCart(3);
+    const second = await call("POST", "/coupons/preview/", {
+      shop_id: OWN().id,
+      code: "ONCE5",
+    });
+    expect(second.body.error.message).toMatch(/already used/);
+  });
+});
+
+describe("reviews", () => {
+  async function deliveredOrder() {
+    return (await get("/orders/?status=past")).body.results.find(
+      (o: { status: string; review: unknown }) => o.status === "delivered" && o.review === null,
+    );
+  }
+
+  it("lets the shopper review a delivered order once, and the shop answer it once", async () => {
+    const order = await deliveredOrder();
+    expect(order).toBeTruthy();
+
+    const bad = await call("POST", `/orders/${order.id}/review/`, { rating: 9 });
+    expect(bad.status).toBe(400);
+
+    const review = await call("POST", `/orders/${order.id}/review/`, {
+      rating: 5,
+      comment: "Great",
+    });
+    expect(review.status).toBe(201);
+    expect(review.body.reviewer).toMatch(/^\w+ \w\.$/);
+    expect((await call("POST", `/orders/${order.id}/review/`, { rating: 4 })).status).toBe(409);
+    expect((await get(`/orders/${order.id}/`)).body.review.rating).toBe(5);
+
+    const shops = (await get(`/shops/${order.shop.slug}/reviews/`, null)).body;
+    expect(shops.results[0].comment).toBe("Great");
+
+    const seen = (await get("/seller/reviews/", "seller")).body.results;
+    const target = seen.find((r: { reply: string }) => r.reply === "");
+    if (target) {
+      const reply = await call(
+        "POST",
+        `/seller/reviews/${target.id}/reply/`,
+        { reply: "Thanks!" },
+        "seller",
+      );
+      expect(reply.body.reply).toBe("Thanks!");
+      expect(
+        (await call("POST", `/seller/reviews/${target.id}/reply/`, { reply: "Again" }, "seller"))
+          .status,
+      ).toBe(409);
+    }
+  });
+
+  it("moves a shop's rating when a review is added", async () => {
+    const order = await deliveredOrder();
+    const slug = order.shop.slug;
+    const before = (await get(`/shops/${slug}/`, null)).body.rating_count;
+    await call("POST", `/orders/${order.id}/review/`, { rating: 3 });
+    expect((await get(`/shops/${slug}/`, null)).body.rating_count).toBe(before + 1);
+  });
+});
+
+describe("refund requests", () => {
+  it("lets the shopper ask for money back on a paid delivered order, then approves it", async () => {
+    const order = (await get("/orders/?status=past")).body.results.find(
+      (o: { refund: { can_request: boolean } }) => o.refund.can_request,
+    );
+    expect(order).toBeTruthy();
+
+    const short = await call("POST", `/orders/${order.id}/refund-request/`, { reason: "no" });
+    expect(short.status).toBe(400);
+
+    const sent = await call("POST", `/orders/${order.id}/refund-request/`, {
+      reason: "Item was damaged",
+    });
+    expect(sent.status).toBe(201);
+    expect((await get(`/orders/${order.id}/`)).body.refund.request.status).toBe("open");
+    expect(
+      (await call("POST", `/orders/${order.id}/refund-request/`, { reason: "Item was damaged" }))
+        .body.error.message,
+    ).toMatch(/already have a request/);
+
+    jest.advanceTimersByTime(9000);
+    const after = (await get(`/orders/${order.id}/`)).body;
+    expect(after.refund.request.status).toBe("approved");
+    expect(after.payment_status).toBe("refunded");
+    const feed = (await get("/me/notifications/")).body;
+    expect(feed.results[0].title).toBe("Your refund has started");
+  });
+
+  it("explains that cash orders can't be refunded here", async () => {
+    const cash = (await get("/orders/?status=past")).body.results.find(
+      (o: { payment_method: string }) => o.payment_method === "cod",
+    );
+    if (!cash) return;
+    const answer = await call("POST", `/orders/${cash.id}/refund-request/`, {
+      reason: "Not happy",
+    });
+    expect(answer.status).toBe(400);
+    expect(answer.body.error.message).toMatch(/Cash orders/);
+  });
+});
+
+describe("payouts and stock history", () => {
+  it("adds up what the shop is owed from online orders, cash commission and payouts", async () => {
+    const ledger = (await get("/seller/payouts/", "seller")).body;
+    expect(Number(ledger.earned_online)).toBeGreaterThan(0);
+    expect(ledger.payouts).toHaveLength(1);
+    const sum =
+      Number(ledger.earned_online) -
+      Number(ledger.refunded) -
+      Number(ledger.commission_owed_on_cash) -
+      Number(ledger.paid_out);
+    expect(Number(ledger.balance)).toBeCloseTo(sum, 2);
+  });
+
+  it("logs sales, restocks and returns, newest first, and can filter by reason", async () => {
+    const all = (await get("/seller/inventory-logs/", "seller")).body;
+    expect(all.count).toBeGreaterThan(0);
+    const reasons = new Set(all.results.map((r: { reason: string }) => r.reason));
+    expect(reasons.has("sale")).toBe(true);
+
+    const { variant } = aVariant(5);
+    await call("POST", `/seller/variants/${variant.id}/stock/`, { change: 7 }, "seller");
+    const latest = (await get("/seller/inventory-logs/?reason=restock", "seller")).body.results[0];
+    expect(latest.variant).toBe(variant.id);
+    expect(latest.change).toBe(7);
+
+    const sales = (await get("/seller/inventory-logs/?reason=sale", "seller")).body.results;
+    expect(sales.every((r: { reason: string }) => r.reason === "sale")).toBe(true);
+  });
+});
+
+describe("telling me when it's back in stock", () => {
+  function soldOut() {
+    for (const product of ownProducts()) {
+      const variant = product.variants.find((v) => v.is_active && v.stock_quantity === 0);
+      if (variant) return variant;
+    }
+    throw new Error("the demo should have one sold-out size");
+  }
+
+  it("keeps the request and sends one notice when the shop restocks", async () => {
+    const variant = soldOut();
+    expect((await call("POST", "/me/stock-alerts/", { variant_id: variant.id })).status).toBe(201);
+    expect((await get("/me/stock-alerts/")).body.variant_ids).toEqual([variant.id]);
+
+    await call("POST", `/seller/variants/${variant.id}/stock/`, { change: 5 }, "seller");
+
+    const feed = (await get("/me/notifications/")).body.results;
+    expect(feed[0].kind).toBe("back_in_stock");
+    expect((await get("/me/stock-alerts/")).body.variant_ids).toEqual([]);
+  });
+
+  it("refuses to wait for something that is in stock, and can cancel a request", async () => {
+    const { variant } = aVariant(5);
+    const refused = await call("POST", "/me/stock-alerts/", { variant_id: variant.id });
+    expect(refused.status).toBe(409);
+    expect(refused.body.error.code).toBe("still_in_stock");
+
+    const gone = soldOut();
+    await call("POST", "/me/stock-alerts/", { variant_id: gone.id });
+    expect((await call("DELETE", `/me/stock-alerts/${gone.id}/`)).status).toBe(204);
+    expect((await get("/me/stock-alerts/")).body.variant_ids).toEqual([]);
+  });
+});
+
+describe("deleting the account", () => {
+  it("accepts a password from the shopper and refuses the shop owner", async () => {
+    const empty = await call("DELETE", "/me/", { password: "" });
+    expect(empty.status).toBe(400);
+
+    const done = await call("DELETE", "/me/", { password: "anything" });
+    expect(done.status).toBe(204);
+
+    const owner = await call("DELETE", "/me/", { password: "anything" }, "seller");
+    expect(owner.status).toBe(403);
+    expect(owner.body.error.code).toBe("account_needs_support");
   });
 });

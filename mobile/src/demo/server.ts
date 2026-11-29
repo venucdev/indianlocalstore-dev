@@ -6,6 +6,7 @@ import { asMoney, parseQuery, Refusal, type Handler, type Req, type Reply } from
 import * as account from "./account";
 import * as catalog from "./catalog";
 import * as chat from "./chat";
+import * as extras from "./extras";
 import * as orders from "./orders";
 import * as seller from "./seller";
 import { demo, demoSettings } from "./state";
@@ -24,7 +25,9 @@ const ROUTES: Route[] = [
   ["POST", "/auth/otp/verify/", account.notAvailableOffline],
   ["POST", "/auth/password/reset/", account.notAvailableOffline],
   ["GET", "/me/", account.me],
-  ["GET", "/config/", () => ({ body: { online_payments: false } })],
+  ["DELETE", "/me/", account.deleteMyAccount],
+  // The demo has a pretend payment sheet, so online payment is always on.
+  ["GET", "/config/", () => ({ body: { online_payments: true } })],
 
   // Browsing
   ["GET", "/categories/", catalog.categories],
@@ -48,7 +51,16 @@ const ROUTES: Route[] = [
   ["POST", "/orders/checkout/", orders.checkout],
   ["GET", "/orders/", orders.listOrders],
   ["POST", "/orders/:id/cancel/", orders.cancelOrder],
+  ["POST", "/orders/:id/payment/", orders.retryPayment],
+  ["POST", "/orders/:id/review/", extras.reviewOrder],
+  ["POST", "/orders/:id/refund-request/", extras.requestRefund],
   ["GET", "/orders/:id/", orders.getOrder],
+  ["POST", "/payments/verify/", orders.verifyPayment],
+  ["POST", "/coupons/preview/", extras.previewCoupon],
+  ["GET", "/shops/:slug/reviews/", extras.shopReviews],
+  ["GET", "/me/stock-alerts/", account.listStockAlerts],
+  ["POST", "/me/stock-alerts/", account.addStockAlert],
+  ["DELETE", "/me/stock-alerts/:id/", account.removeStockAlert],
   ["GET", "/me/addresses/", account.listAddresses],
   ["POST", "/me/addresses/", account.saveAddress],
   ["POST", "/me/addresses/:id/make-default/", account.makeDefaultAddress],
@@ -88,6 +100,13 @@ const ROUTES: Route[] = [
   ["GET", "/seller/products/:id/", seller.getProduct],
   ["PATCH", "/seller/products/:id/", seller.updateProduct],
   ["DELETE", "/seller/products/:id/", seller.removeProduct],
+  ["GET", "/seller/inventory-logs/", extras.inventoryLogs],
+  ["GET", "/seller/coupons/", extras.listCoupons],
+  ["POST", "/seller/coupons/", extras.createCoupon],
+  ["PATCH", "/seller/coupons/:id/", extras.updateCoupon],
+  ["GET", "/seller/reviews/", extras.sellerReviews],
+  ["POST", "/seller/reviews/:id/reply/", extras.replyToReview],
+  ["GET", "/seller/payouts/", extras.payouts],
   ["POST", "/seller/variants/:id/stock/", seller.changeVariantStock],
   ["PATCH", "/seller/variants/:id/", seller.updateVariant],
   ["DELETE", "/seller/variants/:id/", seller.removeVariant],
@@ -108,7 +127,8 @@ const API_MARKER = "/api/v1";
 const UPLOAD_HOST = "demo.invalid";
 
 function json(status: number, body: unknown): Response {
-  if (status === 204) return new Response(null, { status });
+  // 204 has no body by definition; a 201 that answers with nothing (stock alerts) has none either.
+  if (status === 204 || body === undefined) return new Response(null, { status });
   return new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": "application/json" },

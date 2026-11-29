@@ -1,4 +1,11 @@
-import { formatINR, orderStatusHint, paymentLabel, type Order } from "@ils/shared";
+import {
+  formatINR,
+  needsPayment,
+  orderStatusHint,
+  paymentLabel,
+  paymentOutcomeMessage,
+  type Order,
+} from "@ils/shared";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
@@ -13,6 +20,7 @@ import { QueryError } from "~/components/QueryError";
 import { Screen } from "~/components/Screen";
 import { SectionHeader } from "~/components/SectionHeader";
 import { useCancelOrder, useOrder } from "~/features/orders/queries";
+import { usePayForOrder, type PayResult } from "~/features/payments/queries";
 import { ApiError } from "~/lib/api-client";
 import { radius, space } from "~/theme/spacing";
 
@@ -56,6 +64,19 @@ function OrderView({
   const theme = useTheme();
   const cancel = useCancelOrder(order.id);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const { payForOrder } = usePayForOrder();
+  // Coming from checkout, ?pay= says how the first try at paying went.
+  const { pay } = useLocalSearchParams<{ pay?: string }>();
+  const [payResult, setPayResult] = useState<PayResult | undefined>(
+    pay === "paid" || pay === "dismissed" || pay === "failed" ? pay : undefined,
+  );
+  const [paying, setPaying] = useState(false);
+
+  async function payNow() {
+    setPaying(true);
+    setPayResult(await payForOrder(order.id));
+    setPaying(false);
+  }
 
   return (
     <Screen topInset={false} refreshing={refreshing} onRefresh={() => void onRefresh()}>
@@ -72,6 +93,34 @@ function OrderView({
           {order.reason ? ` “${order.reason}”` : ""}
         </Text>
       </View>
+
+      {needsPayment(order) ? (
+        <View style={[styles.confirm, { backgroundColor: theme.colors.tertiaryContainer }]}>
+          <Text variant="bodyMedium" style={{ color: theme.colors.onTertiaryContainer }}>
+            {orderStatusHint(order)}
+          </Text>
+          <Button
+            mode="contained"
+            icon="credit-card-outline"
+            loading={paying}
+            disabled={paying}
+            onPress={() => void payNow()}
+          >
+            Pay {formatINR(order.total)} now
+          </Button>
+        </View>
+      ) : null}
+      {payResult ? (
+        <Text
+          variant="bodyMedium"
+          accessibilityLiveRegion="polite"
+          style={{
+            color: payResult === "paid" ? theme.colors.primary : theme.colors.onSurfaceVariant,
+          }}
+        >
+          {paymentOutcomeMessage(payResult)}
+        </Text>
+      ) : null}
 
       <View style={styles.section}>
         <SectionHeader title="Progress" />

@@ -46,15 +46,55 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
-.legal__more a,
-.consent a {
+.legal__more a {
   color: var(--md-sys-color-primary);
   font-weight: 600;
 }
 
-/* "By creating an account you agree to ..." under a sign-up button. */
-.consent {
-  text-align: center;
+/* "Delete your account" at the bottom of Settings. It reuses the red-outlined .danger-zone card
+   from the shop owner's pages; only the two buttons need a row of their own. */
+.danger-zone__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2, 8px);
+  align-self: stretch;
+}
+
+.danger-zone form {
+  align-self: stretch;
+}
+
+/* The "I agree to the Terms of use and Privacy policy" tick box on the sign-up form. */
+.consent-check {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.consent-check__label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3, 12px);
+  font: var(--md-sys-typescale-body-medium);
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+}
+
+.consent-check__label input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--md-sys-color-primary);
+}
+
+.consent-check__label a {
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}
+
+.consent-check__error {
+  margin: 0;
   font: var(--md-sys-typescale-body-small);
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--md-sys-color-error);
 }

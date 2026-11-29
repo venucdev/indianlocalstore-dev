@@ -11,8 +11,8 @@ import type {
   SellerVariant,
 } from "@ils/shared";
 
-import { refuse, paginate, type Handler, type Req } from "./http";
-import { demo, sellerSlug, shopBySlug, snapshot } from "./state";
+import { newId, refuse, paginate, type Handler, type Req } from "./http";
+import { demo, sellerSlug, shopBySlug, snapshot, type StockLogReason } from "./state";
 
 interface CategoryNode {
   name: string;
@@ -92,17 +92,44 @@ export function variantInfo(id: string): LiveVariant | undefined {
 
 export const effectivePrice = (variant: LiveVariant) => variant.salePrice ?? variant.price;
 
-/** Take stock away (a sale) or give it back (a cancelled order). */
-export function changeStock(id: string, change: number) {
+/**
+ * Take stock away (a sale) or give it back (a cancelled order). The shop owner's own sizes also get
+ * a line in their stock history; other shops' stock is just a number.
+ */
+export function changeStock(
+  id: string,
+  change: number,
+  reason: StockLogReason = "sale",
+  orderId: string | null = null,
+): { before: number; after: number } {
   for (const product of demo().products) {
     const variant = product.variants.find((v) => v.id === id);
     if (variant) {
-      variant.stock_quantity = Math.max(variant.stock_quantity + change, 0);
-      return;
+      const before = variant.stock_quantity;
+      variant.stock_quantity = Math.max(before + change, 0);
+      const moved = variant.stock_quantity - before;
+      if (moved !== 0) {
+        demo().stockLog.unshift({
+          id: newId(),
+          variantId: id,
+          productName: product.name,
+          variantName: variant.name,
+          change: moved,
+          after: variant.stock_quantity,
+          reason,
+          orderId,
+          note: "",
+          at: new Date().toISOString(),
+        });
+      }
+      return { before, after: variant.stock_quantity };
     }
   }
   const state = demo();
-  state.otherStock.set(id, Math.max((state.otherStock.get(id) ?? OTHER_SHOP_STOCK) + change, 0));
+  const before = state.otherStock.get(id) ?? OTHER_SHOP_STOCK;
+  const after = Math.max(before + change, 0);
+  state.otherStock.set(id, after);
+  return { before, after };
 }
 
 // --- The shop owner's shop, as shoppers see it ----------------------------------------------------
@@ -159,12 +186,21 @@ export function isAccepting(slug: string): boolean {
   return shop.status === "active" && shop.is_open;
 }
 
+/** A shop's rating from the reviews in the demo, so a new review moves it like the real server. */
+function liveRating(slug: string): { rating_avg: string; rating_count: number } | null {
+  const reviews = demo().reviews.filter((review) => review.shopSlug === slug);
+  if (reviews.length === 0) return null;
+  const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
+  return { rating_avg: average.toFixed(1), rating_count: reviews.length };
+}
+
 /** The shop owner's shop with the owner's latest changes (open or closed, delivery, photos). */
 function liveDetail(detail: ApiShopDetail): ApiShopDetail {
-  if (detail.slug !== sellerSlug()) return detail;
+  const rated = { ...detail, ...liveRating(detail.slug) };
+  if (detail.slug !== sellerSlug()) return rated;
   const own = demo().shop;
   return {
-    ...detail,
+    ...rated,
     is_accepting_orders: isAccepting(detail.slug),
     offers_delivery: own.offers_delivery,
     offers_pickup: own.offers_pickup,
@@ -174,10 +210,11 @@ function liveDetail(detail: ApiShopDetail): ApiShopDetail {
 }
 
 function liveSummary(summary: ApiShopSummary): ApiShopSummary {
-  if (summary.slug !== sellerSlug()) return summary;
+  const rated = { ...summary, ...liveRating(summary.slug) };
+  if (summary.slug !== sellerSlug()) return rated;
   const own = demo().shop;
   return {
-    ...summary,
+    ...rated,
     is_accepting_orders: isAccepting(summary.slug),
     offers_pickup: own.offers_pickup,
     logo: own.logo_url,

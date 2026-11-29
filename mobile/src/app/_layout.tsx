@@ -10,11 +10,15 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorScreen } from "~/components/ErrorScreen";
 import { OfflineBanner } from "~/components/OfflineBanner";
 import { PushSetup } from "~/components/PushSetup";
+import { PaymentSheetProvider } from "~/features/payments/sheet";
 import { StartupScreen } from "~/components/StartupScreen";
 import { AuthProvider, useAuth } from "~/lib/auth";
 import { watchConnection } from "~/lib/connectivity";
 import { createQueryClient } from "~/lib/query-client";
+import { initErrorReporting, reportError } from "~/lib/report-error";
 import { darkTheme, lightTheme } from "~/theme/paper-theme";
+
+initErrorReporting();
 
 // Keep the phone's own splash screen up until the animated start-up screen is drawn over it (that
 // screen hides it), so nothing flashes in between.
@@ -26,6 +30,9 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => {
     void SplashScreen.hideAsync();
   }, []);
+  useEffect(() => {
+    reportError(error);
+  }, [error]);
   return <ErrorScreen error={error} retry={retry} />;
 }
 
@@ -42,10 +49,12 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-            <PushSetup />
-            <Routes />
-            <OfflineBanner />
-            <StartupScreen />
+            <PaymentSheetProvider>
+              <PushSetup />
+              <Routes />
+              <OfflineBanner />
+              <StartupScreen />
+            </PaymentSheetProvider>
           </AuthProvider>
         </QueryClientProvider>
       </PaperProvider>

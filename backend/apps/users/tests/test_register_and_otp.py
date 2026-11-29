@@ -18,6 +18,7 @@ REGISTER = {
     "password": DEFAULT_PASSWORD,
     "full_name": "Lakshmi K",
     "phone": "+919876543210",
+    "accepted_terms": True,
 }
 
 

@@ -15,6 +15,7 @@ import { CartBar } from "~/features/cart/CartBar";
 import { useOpenConversation } from "~/features/chat/queries";
 import { useShopProducts } from "~/features/catalog/queries";
 import { ProductCard } from "~/features/products/ProductCard";
+import { ShopReviews } from "~/features/reviews/ShopReviews";
 import { useShop } from "~/features/shops/queries";
 import type { ShopView } from "@ils/shared";
 import { ApiError } from "~/lib/api-client";
@@ -192,6 +193,8 @@ function ShopPage({ shop }: { shop: ShopView }) {
           )}
         </ul>
       </section>
+
+      <ShopReviews shop={shop} />
 
       <section className="section" aria-labelledby="products-heading">
         <div className="section__header">

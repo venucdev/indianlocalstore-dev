@@ -2,7 +2,8 @@
 // the papers on file, and photo uploads.
 import type { SellerProduct, SellerVariant } from "@ils/shared";
 
-import { categoryBadge } from "./catalog";
+import { announceRestock } from "./account";
+import { categoryBadge, changeStock } from "./catalog";
 import {
   asMoney,
   indiaDay,
@@ -278,7 +279,9 @@ export const changeVariantStock: Handler = (req) => {
       change: ["That would take stock below zero."],
     });
   }
-  variant.stock_quantity += change;
+  const { before, after } = changeStock(variant.id, change, change > 0 ? "restock" : "adjustment");
+  // A sold-out size that has stock again tells the shoppers who asked to be told.
+  announceRestock(variant.id, before, after);
   return { body: variant };
 };
 

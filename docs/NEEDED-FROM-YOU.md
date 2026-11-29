@@ -35,8 +35,10 @@ files are already ignored by git. I only ever need to know that a key is in plac
   the order expired), and unpaid-order expiry after 15 minutes. All of it is tested against a fake
   Razorpay. With no keys, "Pay online" stays greyed out on the website and cash keeps working.
 - **Not yet built, needs a decision from you first:** shop payouts (see 6.1).
-- **Mobile app:** paying online needs Razorpay's native SDK, which does not run in Expo Go. It
-  needs a development build, so it comes after the first Android build (section 5).
+- **Mobile app:** paying online opens Razorpay's normal web checkout inside the app (a web view),
+  so no native Razorpay SDK is needed. It needs a build that includes `react-native-webview`
+  (any new EAS build). The offline demo app has a pretend payment sheet instead: pick UPI, card or
+  netbanking, then Pay or "Make this payment fail". Nothing is charged.
 
 ### ⏳ 1.2 Apple Developer Program (only if you want iOS)
 
@@ -159,6 +161,8 @@ Create each one with a **shared team email**, not a personal one, and turn on tw
 ### 2.8 Sentry
 
 - Create three projects: `ils-backend` (Django), `ils-web` (React), `ils-mobile` (React Native).
+  The phone app reports crashes only when its build was given `EXPO_PUBLIC_SENTRY_DSN`; the
+  offline demo never does.
 - Give me / set each project's **DSN** (it looks like `https://…@…ingest.sentry.io/…`):
   `SENTRY_DSN` on Render, `VITE_SENTRY_DSN` on Vercel, `EXPO_PUBLIC_SENTRY_DSN` in the EAS profile.
 
@@ -172,25 +176,27 @@ Create each one with a **shared team email**, not a personal one, and turn on tw
 
 Set these on **Render** (production). The same names go in `backend/.env` for local testing.
 
-| Name                                      | What it is                                   | Who provides it                                                               | Secret? |
-| ----------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------- | ------- |
-| `SECRET_KEY`                              | long random string for signing               | you generate (`python -c "import secrets; print(secrets.token_urlsafe(64))"`) | yes     |
-| `DJANGO_SETTINGS_MODULE`                  | `config.settings.production`                 | fixed                                                                         | no      |
-| `PYTHON_VERSION`                          | `3.12.10`                                    | fixed                                                                         | no      |
-| `DATABASE_URL`                            | Supabase pooler string (2.3)                 | you                                                                           | yes     |
-| `ALLOWED_HOSTS`                           | the Render host, e.g. `ils-api.onrender.com` | you                                                                           | no      |
-| `CSRF_TRUSTED_ORIGINS`                    | your Vercel web address                      | you                                                                           | no      |
-| `CORS_ALLOWED_ORIGINS`                    | your Vercel web address                      | you                                                                           | no      |
-| `WEB_APP_URL`                             | your Vercel web address                      | you                                                                           | no      |
-| `NUM_PROXIES`                             | `2`                                          | fixed                                                                         | no      |
-| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | from 1.1                                     | you                                                                           | secret  |
-| `RAZORPAY_WEBHOOK_SECRET`                 | you choose                                   | you                                                                           | yes     |
-| `CLOUDINARY_URL`                          | from 2.6                                     | you                                                                           | yes     |
-| `BREVO_API_KEY` / `DEFAULT_FROM_EMAIL`    | from 2.7                                     | you                                                                           | yes     |
-| `EXPO_ACCESS_TOKEN`                       | from 2.1                                     | you                                                                           | yes     |
-| `CRON_SECRET`                             | you choose a long random string              | you                                                                           | yes     |
-| `SENTRY_DSN`                              | from 2.8                                     | you                                                                           | no      |
-| `PLATFORM_COMMISSION_PERCENT`             | e.g. `5.00` (decision 6.3)                   | you                                                                           | no      |
+| Name                                      | What it is                                                                | Who provides it                                                               | Secret? |
+| ----------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------- |
+| `SECRET_KEY`                              | long random string for signing                                            | you generate (`python -c "import secrets; print(secrets.token_urlsafe(64))"`) | yes     |
+| `DJANGO_SETTINGS_MODULE`                  | `config.settings.production`                                              | fixed                                                                         | no      |
+| `PYTHON_VERSION`                          | `3.12.10`                                                                 | fixed                                                                         | no      |
+| `DATABASE_URL`                            | Supabase pooler string (2.3)                                              | you                                                                           | yes     |
+| `ALLOWED_HOSTS`                           | the Render host, e.g. `ils-api.onrender.com`                              | you                                                                           | no      |
+| `CSRF_TRUSTED_ORIGINS`                    | your Vercel web address                                                   | you                                                                           | no      |
+| `CORS_ALLOWED_ORIGINS`                    | your Vercel web address                                                   | you                                                                           | no      |
+| `WEB_APP_URL`                             | your Vercel web address                                                   | you                                                                           | no      |
+| `NUM_PROXIES`                             | `2`                                                                       | fixed                                                                         | no      |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | from 1.1                                                                  | you                                                                           | secret  |
+| `RAZORPAY_WEBHOOK_SECRET`                 | you choose                                                                | you                                                                           | yes     |
+| `CLOUDINARY_URL`                          | from 2.6                                                                  | you                                                                           | yes     |
+| `BREVO_API_KEY` / `DEFAULT_FROM_EMAIL`    | from 2.7                                                                  | you                                                                           | yes     |
+| `EXPO_ACCESS_TOKEN`                       | from 2.1                                                                  | you                                                                           | yes     |
+| `CRON_SECRET`                             | you choose a long random string                                           | you                                                                           | yes     |
+| `SENTRY_DSN`                              | from 2.8                                                                  | you                                                                           | no      |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`  | alerts from the website: `python manage.py generate_vapid_keys`, once     | you                                                                           | private |
+| `VAPID_SUBJECT`                           | contact for the browsers' push services, e.g. `mailto:help@yourdomain.in` | you                                                                           | no      |
+| `PLATFORM_COMMISSION_PERCENT`             | e.g. `5.00` (decision 6.3)                                                | you                                                                           | no      |
 
 On **GitHub** → Settings → Secrets and variables → Actions (for the 15-minute cleanup job in
 `.github/workflows/cron.yml`): `CRON_SECRET` (the same value as on Render) and `API_URL` (the

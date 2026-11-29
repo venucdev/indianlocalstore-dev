@@ -7,8 +7,8 @@ from django.utils import timezone
 
 from apps.users.models import User
 
-from . import push
-from .models import DeviceToken, Notification
+from . import push, webpush
+from .models import DeviceToken, Notification, WebPushSubscription
 
 logger = logging.getLogger(__name__)
 
@@ -82,6 +82,26 @@ def _push(notification: Notification) -> None:
         },
         channel_id=CHANNEL_FOR_KIND.get(notification.kind, DEFAULT_CHANNEL),
     )
+    _push_to_browsers(notification)
+
+
+def _push_to_browsers(notification: Notification) -> None:
+    if not webpush.is_enabled():
+        return
+    subscriptions = list(WebPushSubscription.objects.filter(user_id=notification.user_id))
+    if not subscriptions:
+        return
+    webpush.send(
+        subscriptions=subscriptions,
+        title=notification.title,
+        body=notification.body,
+        data={
+            "notification_id": str(notification.pk),
+            "kind": notification.kind,
+            # Where clicking the alert should go. The in-app feed uses the same address.
+            "route": notification.data.get("route", "/"),
+        },
+    )
 
 
 # --- The feed ------------------------------------------------------------------------------------
@@ -127,3 +147,27 @@ def register_device(user: User, *, token: str, platform: str) -> DeviceToken:
 
 def forget_device(user: User, *, token: str) -> None:
     DeviceToken.objects.filter(user=user, token=token).delete()
+
+
+# --- Browsers ------------------------------------------------------------------------------------
+
+
+def register_browser(
+    user: User, *, endpoint: str, p256dh: str, auth: str, user_agent: str = ""
+) -> WebPushSubscription:
+    """Remember a browser for alerts. An address already known moves to this person: the browser
+    was used by someone else before, or they signed in again."""
+    subscription, _ = WebPushSubscription.objects.update_or_create(
+        endpoint=endpoint,
+        defaults={
+            "user": user,
+            "p256dh": p256dh,
+            "auth": auth,
+            "user_agent": user_agent[:200],
+        },
+    )
+    return subscription
+
+
+def forget_browser(user: User, *, endpoint: str) -> None:
+    WebPushSubscription.objects.filter(user=user, endpoint=endpoint).delete()

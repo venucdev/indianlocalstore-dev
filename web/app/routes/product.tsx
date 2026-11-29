@@ -17,6 +17,7 @@ import { useCart } from "~/features/cart/cart-context";
 import type { ProductPage } from "@ils/shared";
 import { useProduct, useShopProducts } from "~/features/catalog/queries";
 import { ProductCard } from "~/features/products/ProductCard";
+import { NotifyMeButton } from "~/features/stock-alerts/NotifyMeButton";
 import { ApiError } from "~/lib/api-client";
 import { toneClassName, toneForKey } from "~/lib/tone";
 
@@ -155,10 +156,13 @@ function ProductView({ product }: { product: ProductPage }) {
 
           <div className="product-detail__actions">
             {soldOut ? (
-              <p className="notice" role="status">
-                <Icon name="info" />
-                Sold out
-              </p>
+              <>
+                <p className="notice" role="status">
+                  <Icon name="info" />
+                  Sold out
+                </p>
+                <NotifyMeButton variantId={variant.id} />
+              </>
             ) : !shop.isOpen ? (
               <p className="notice notice--warning" role="status">
                 <Icon name="bedtime" />

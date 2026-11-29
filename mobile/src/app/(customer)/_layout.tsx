@@ -32,6 +32,7 @@ export default function CustomerLayout() {
           <Stack.Screen name="orders/[id]" options={{ title: "Order" }} />
           <Stack.Screen name="addresses/index" options={{ title: "Saved addresses" }} />
           <Stack.Screen name="addresses/form" options={{ title: "Address" }} />
+          <Stack.Screen name="delete-account" options={{ title: "Delete account" }} />
         </Stack>
       </CartProvider>
     </LocationProvider>

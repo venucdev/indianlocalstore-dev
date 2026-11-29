@@ -13,3 +13,4 @@ razorpay>=1.4
 django-anymail[brevo]>=13
 requests>=2.32
 sentry-sdk[django]>=2
+pywebpush>=1.14,<2

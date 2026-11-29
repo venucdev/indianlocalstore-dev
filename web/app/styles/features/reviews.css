@@ -1,0 +1,100 @@
+/* Shop reviews, and the "tell me when it's back" button. */
+
+.review-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4, 16px);
+  margin: 0;
+}
+
+.review-summary__average {
+  font: var(--md-sys-typescale-display-small);
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+
+.review-summary__count {
+  display: block;
+  font: var(--md-sys-typescale-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+}
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-4, 16px);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 16px;
+}
+
+.review__top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3, 12px);
+}
+
+.review__name {
+  font: var(--md-sys-typescale-title-small);
+  font-weight: 700;
+}
+
+.review__when {
+  font: var(--md-sys-typescale-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.review__stars {
+  color: var(--md-sys-color-tertiary);
+  letter-spacing: 1px;
+}
+
+.review__text {
+  margin: 0;
+  font: var(--md-sys-typescale-body-medium);
+}
+
+.review__reply {
+  margin-top: 4px;
+  padding: var(--space-3, 12px);
+  border-radius: 12px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font: var(--md-sys-typescale-body-medium);
+}
+
+.review__reply p {
+  margin: 2px 0 0;
+}
+
+.review__reply-label {
+  font: var(--md-sys-typescale-label-medium);
+  font-weight: 600;
+}
+
+.notify-me {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2, 8px);
+}
+
+.notify-me__hint {
+  margin: 0;
+  font: var(--md-sys-typescale-body-small);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.notify-me__hint a {
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}

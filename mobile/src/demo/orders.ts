@@ -11,8 +11,10 @@ import {
   type OrderStatus,
 } from "@ils/shared";
 
-import { notify } from "./account";
+import { announceRestock, notify } from "./account";
 import { changeStock, effectivePrice, isAccepting, shopDetail, variantInfo } from "./catalog";
+import { checkCoupon, orderReviewFor, refundFor } from "./extras";
+import { DEMO_PAYMENT_SIGNATURE } from "./payment";
 import { asMoney, money, newId, paginate, refuse, requireRole, type Handler } from "./http";
 import { demo, newOrderNumber, sellerSlug, shopById, snapshot, type OrderRecord } from "./state";
 
@@ -170,8 +172,8 @@ export function orderResponse(order: OrderRecord) {
     status: order.status,
     status_label: ORDER_STATUS_DISPLAY[order.status].label,
     fulfillment_type: order.fulfillment,
-    payment_method: "cod",
-    payment_status: "unpaid",
+    payment_method: order.paymentMethod,
+    payment_status: order.paymentStatus,
     shop: {
       id: shop.id,
       slug: shop.slug,
@@ -190,6 +192,10 @@ export function orderResponse(order: OrderRecord) {
       line_total: asMoney(line.unitPrice * line.quantity),
     })),
     subtotal: asMoney(order.subtotal),
+    discount_amount: asMoney(order.discount),
+    coupon_code: order.couponCode,
+    review: orderReviewFor(order),
+    refund: refundFor(order),
     delivery_fee: asMoney(order.deliveryFee),
     total_amount: asMoney(order.total),
     delivery_address: order.address,
@@ -223,7 +229,17 @@ export function advance(order: OrderRecord, to: OrderStatus, actor: Actor, reaso
   order.timeline.push({ status: to, at: now, note: reason.slice(0, 300) });
   if (to === "delivered") order.deliveredAt = now;
   if (to === "rejected" || to === "cancelled") {
-    for (const line of order.lines) changeStock(line.variantId, line.quantity);
+    for (const line of order.lines) {
+      const { before, after } = changeStock(
+        line.variantId,
+        line.quantity,
+        to === "rejected" ? "order_rejected" : "order_cancelled",
+        order.id,
+      );
+      announceRestock(line.variantId, before, after);
+    }
+    // Money taken online goes back in full when the shop turns an order down or it is cancelled.
+    if (order.paymentStatus === "paid") order.paymentStatus = "refunded";
   }
 
   const ownShop = order.shopSlug === sellerSlug();
@@ -276,17 +292,16 @@ export const checkout: Handler = (req) => {
   const key = req.headers["idempotency-key"];
   const earlier = key ? state.checkoutKeys.get(key) : undefined;
   const existing = earlier ? state.orders.find((o) => o.id === earlier) : undefined;
-  if (existing) return { status: 201, body: { order: orderResponse(existing), payment: null } };
+  if (existing) {
+    return {
+      status: 201,
+      body: { order: orderResponse(existing), payment: paymentDetails(existing) },
+    };
+  }
 
   const shop = shopById(String(req.body.shop_id ?? ""));
   if (!shop) refuse(409, "shop_closed", "This shop isn't available.");
-  if (req.body.payment_method === "online") {
-    refuse(
-      400,
-      "online_payment_unavailable",
-      "Online payment isn't available in the demo. Please choose cash.",
-    );
-  }
+  const online = req.body.payment_method === "online";
   if (!isAccepting(shop.slug)) {
     refuse(409, "shop_closed", `${shop.name} isn't taking orders right now.`);
   }
@@ -380,8 +395,14 @@ export const checkout: Handler = (req) => {
   }
   const fee = deliveryFee(shop.slug, subtotal, fulfillment);
 
+  // A coupon is shop-funded: it takes money off the items, and the commission is worked out after.
+  const couponCode = String(req.body.coupon_code ?? "").trim();
+  const discount = couponCode ? checkCoupon(shop.slug, couponCode, subtotal) : null;
+  const taken = discount?.discount ?? 0;
+
   const now = new Date().toISOString();
   const me = snapshot.customer.user;
+  const status: OrderStatus = online ? "payment_pending" : "pending";
   const order: OrderRecord = {
     id: newId(),
     number: newOrderNumber(),
@@ -389,26 +410,43 @@ export const checkout: Handler = (req) => {
     customerName: me.full_name,
     customerPhone: me.phone ?? "",
     shopSlug: shop.slug,
-    status: "pending",
+    status,
     fulfillment,
+    paymentMethod: online ? "online" : "cod",
+    paymentStatus: "unpaid",
+    razorpayOrderId: online ? `order_demo_${newId().slice(0, 8)}` : null,
     lines: orderLines,
     subtotal,
+    discount: taken,
+    couponCode: discount?.coupon.code ?? "",
     deliveryFee: fee,
-    total: money(subtotal + fee),
-    commission: money(subtotal * 0.05),
+    total: money(subtotal - taken + fee),
+    commission: money((subtotal - taken) * 0.05),
+    refunds: [],
     address,
     note: String(req.body.note ?? "").slice(0, 300),
     reason: "",
-    timeline: [{ status: "pending", at: now, note: "" }],
+    timeline: [{ status, at: now, note: "" }],
     createdAt: now,
     deliveredAt: null,
   };
   state.orders.unshift(order);
-  for (const line of orderLines) changeStock(line.variantId, -line.quantity);
+  for (const line of orderLines) changeStock(line.variantId, -line.quantity, "sale", order.id);
   state.cart = state.cart.filter((line) => !lines.includes(line));
   if (key) state.checkoutKeys.set(key, order.id);
 
-  if (shop.slug === sellerSlug()) {
+  // An online order waits for its payment first; the shop only hears about it once it is paid.
+  if (!online) releaseToShop(order);
+  return {
+    status: 201,
+    body: { order: orderResponse(order), payment: online ? paymentDetails(order) : null },
+  };
+};
+
+/** The order is ready for the shop: tell the shop owner, or let a demo shop answer by itself. */
+function releaseToShop(order: OrderRecord) {
+  const state = demo();
+  if (order.shopSlug === sellerSlug()) {
     notify(
       "seller",
       "order_placed",
@@ -420,7 +458,51 @@ export const checkout: Handler = (req) => {
   } else {
     simulateOtherShop(order);
   }
-  return { status: 201, body: { order: orderResponse(order), payment: null } };
+}
+
+// --- Paying online (a pretend Razorpay) ------------------------------------------------------------------------
+
+/** What the app opens the payment sheet with. The key "demo" tells the app to show its pretend sheet. */
+function paymentDetails(order: OrderRecord) {
+  if (order.paymentMethod !== "online" || order.status !== "payment_pending") return null;
+  return {
+    provider: "razorpay",
+    key_id: "demo",
+    razorpay_order_id: order.razorpayOrderId,
+    amount: Math.round(order.total * 100),
+    currency: "INR",
+    order_number: order.number,
+  };
+}
+
+export const retryPayment: Handler = (req) => {
+  requireRole(req, "customer");
+  const order = findOrder(req.params[0], "demo");
+  const details = paymentDetails(order);
+  if (!details) {
+    refuse(409, "not_waiting_for_payment", "This order isn't waiting for payment.");
+  }
+  return { body: details };
+};
+
+export const verifyPayment: Handler = (req) => {
+  requireRole(req, "customer");
+  const order = demo().orders.find(
+    (o) => o.by === "demo" && o.razorpayOrderId === req.body.razorpay_order_id,
+  );
+  if (!order || req.body.razorpay_signature !== DEMO_PAYMENT_SIGNATURE) {
+    refuse(
+      400,
+      "payment_check_failed",
+      "We couldn't confirm this payment. If money was taken it will be refunded.",
+    );
+  }
+  if (order.status === "payment_pending") {
+    order.paymentStatus = "paid";
+    advance(order, "pending", "system");
+    releaseToShop(order);
+  }
+  return { body: { order_id: order.id, payment_status: order.paymentStatus } };
 };
 
 // --- The shopper's orders -----------------------------------------------------------------------------------
@@ -470,7 +552,10 @@ const shopOrders = () => demo().orders.filter((o) => o.shopSlug === sellerSlug()
 export const listShopOrders: Handler = (req) => {
   requireRole(req, "seller");
   const wanted = req.query.status ? req.query.status.split(",") : null;
-  const orders = shopOrders().filter((o) => !wanted || wanted.includes(o.status));
+  // An order still waiting for its payment isn't the shop's yet.
+  const orders = shopOrders().filter(
+    (o) => o.status !== "payment_pending" && (!wanted || wanted.includes(o.status)),
+  );
   return { body: paginate(orders.sort(newestFirst).map(sellerOrderResponse), req.query) };
 };
 

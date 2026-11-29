@@ -5,6 +5,7 @@ import {
   formatINR,
   type CartGroup,
   type Fulfillment,
+  type PaymentMethod,
   type ShopView,
 } from "@ils/shared";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -30,6 +31,7 @@ import { SectionHeader } from "~/components/SectionHeader";
 import { useAddresses } from "~/features/addresses/queries";
 import { useCart } from "~/features/cart/cart-context";
 import { usePlaceOrder, usePreviewCoupon, type AppliedCoupon } from "~/features/orders/queries";
+import { useOnlinePayments, usePayForOrder } from "~/features/payments/queries";
 import { useShop } from "~/features/shops/queries";
 import { ApiError } from "~/lib/api-client";
 import { newId } from "~/lib/id";
@@ -50,6 +52,9 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   const { address: addressParam } = useLocalSearchParams<{ address?: string }>();
   const { groups, loading: cartLoading } = useCart();
   const placeOrder = usePlaceOrder();
+  const onlinePayments = useOnlinePayments();
+  const { payWith } = usePayForOrder();
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   // One key per visit: pressing the button twice, or retrying after a dropped connection, can never
   // create a second order.
   const idempotencyKey = useRef(newId());
@@ -91,6 +96,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
     );
   }
 
+  const online = paymentMethod === "online" && onlinePayments;
   const deliveryFee = fulfillment === "delivery" ? group.deliveryFee : 0;
   const discount = coupon?.discount ?? 0;
   const total = group.subtotal - discount + deliveryFee;
@@ -119,18 +125,24 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
     setPlaceError(undefined);
 
     try {
-      const { order } = await placeOrder.mutateAsync({
+      const { order, payment } = await placeOrder.mutateAsync({
         key: idempotencyKey.current,
         input: {
           shop_id: group.shop.id,
           fulfillment_type: fulfillment,
-          payment_method: "cod",
+          payment_method: online ? "online" : "cod",
           address_id: fulfillment === "delivery" ? address?.id : undefined,
           note: note.trim() || undefined,
           coupon_code: coupon?.code,
         },
       });
-      router.replace({ pathname: "/orders/[id]", params: { id: order.id } });
+      // An online order is saved first and paid straight after. If the sheet is closed or the
+      // payment fails, the order page offers "Pay now" until the order expires.
+      const paid = payment ? await payWith(payment) : undefined;
+      router.replace({
+        pathname: "/orders/[id]",
+        params: paid ? { id: order.id, pay: paid } : { id: order.id },
+      });
     } catch (error) {
       setPlacing(false);
       setPlaceError(describeCheckoutFailure(error, group));
@@ -251,24 +263,49 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
 
       <View style={styles.section}>
         <SectionHeader title="Payment" />
-        <View
-          style={[styles.option, styles.disabled, { borderColor: theme.colors.outlineVariant }]}
+        <TouchableRipple
+          disabled={!onlinePayments}
+          onPress={() => setPaymentMethod("online")}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: online, disabled: !onlinePayments }}
+          style={[
+            styles.option,
+            !onlinePayments && styles.disabled,
+            { borderColor: online ? theme.colors.primary : theme.colors.outlineVariant },
+          ]}
         >
           <View style={styles.optionRow}>
+            <RadioButton
+              value="online"
+              status={online ? "checked" : "unchecked"}
+              disabled={!onlinePayments}
+            />
             <Icon source="credit-card-outline" size={24} color={theme.colors.onSurfaceVariant} />
             <View style={styles.flex}>
-              <Text variant="titleSmall">Pay online</Text>
+              <Text variant="titleSmall" style={online ? styles.bold : undefined}>
+                Pay online
+              </Text>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                UPI, cards or netbanking · coming soon
+                {onlinePayments
+                  ? "UPI, cards or netbanking"
+                  : "Not available right now · please pay in cash"}
               </Text>
             </View>
           </View>
-        </View>
-        <View style={[styles.option, { borderColor: theme.colors.primary }]}>
+        </TouchableRipple>
+        <TouchableRipple
+          onPress={() => setPaymentMethod("cod")}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: !online }}
+          style={[
+            styles.option,
+            { borderColor: !online ? theme.colors.primary : theme.colors.outlineVariant },
+          ]}
+        >
           <View style={styles.optionRow}>
-            <RadioButton value="cod" status="checked" />
+            <RadioButton value="cod" status={!online ? "checked" : "unchecked"} />
             <View style={styles.flex}>
-              <Text variant="titleSmall" style={styles.bold}>
+              <Text variant="titleSmall" style={!online ? styles.bold : undefined}>
                 {fulfillment === "pickup" ? "Pay at the shop" : "Cash on delivery"}
               </Text>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -276,7 +313,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
               </Text>
             </View>
           </View>
-        </View>
+        </TouchableRipple>
       </View>
 
       <TextInput
@@ -386,7 +423,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
         disabled={Boolean(blocker) || addressesUnavailable || placing}
         onPress={submit}
       >
-        Place order · {formatINR(total)}
+        {online ? `Pay ${formatINR(total)}` : `Place order · ${formatINR(total)}`}
       </Button>
     </Screen>
   );

@@ -12,6 +12,12 @@ from apps.core.exceptions import DomainError
 from .emails import send_otp_email
 from .models import EmailOTP, User
 
+# Which text of the Terms of use and Privacy policy people agree to. Change it whenever the text
+# changes in a way that matters (packages/shared/src/legal.ts), so we know who agreed to what.
+TERMS_VERSION = "2026-draft"
+
+DELETED_NAME = "Deleted user"
+
 OTP_LIFETIME = timedelta(minutes=10)
 OTP_MAX_ATTEMPTS = 5
 OTP_RESEND_COOLDOWN = timedelta(seconds=60)
@@ -80,7 +86,13 @@ def normalize_email(email: str) -> str:
 
 
 def register_user(
-    *, email: str, password: str, full_name: str, phone: str | None, role: str
+    *,
+    email: str,
+    password: str,
+    full_name: str,
+    phone: str | None,
+    role: str,
+    accepted_terms: bool = False,
 ) -> User:
     email = normalize_email(email)
     if User.objects.filter(email=email).exists():
@@ -89,7 +101,13 @@ def register_user(
     try:
         with transaction.atomic():
             user = User.objects.create_user(
-                email, password, full_name=full_name, phone=phone, role=role
+                email,
+                password,
+                full_name=full_name,
+                phone=phone,
+                role=role,
+                terms_accepted_at=timezone.now() if accepted_terms else None,
+                terms_version=TERMS_VERSION if accepted_terms else "",
             )
     except IntegrityError:
         if User.objects.filter(email=email).exists():
@@ -199,6 +217,84 @@ def authenticate_user(*, email: str, password: str) -> User:
 def revoke_all_tokens(user: User) -> None:
     for token in OutstandingToken.objects.filter(user=user):
         BlacklistedToken.objects.get_or_create(token=token)
+
+
+class WrongPassword(DomainError):
+    code = "invalid_password"
+    message = "That password isn't correct."
+
+    def __init__(self):
+        super().__init__(fields={"password": ["That password isn't correct."]})
+
+
+class AccountNeedsSupport(DomainError):
+    code = "account_needs_support"
+    status_code = 403
+    message = (
+        "Shop and admin accounts can't be deleted here. Please email us and we will close "
+        "the account for you."
+    )
+
+
+class OrdersInProgress(DomainError):
+    code = "orders_in_progress"
+    status_code = 409
+    message = (
+        "You have orders that are not finished yet. Wait until they arrive, or cancel them, "
+        "then try again."
+    )
+
+
+# The keys of an order's saved delivery address that name a person. The rest (street, area, PIN)
+# stays, because the shop and our accounts still need to know where an order went.
+_PERSONAL_ADDRESS_KEYS = ("recipient_name", "phone")
+
+
+@transaction.atomic
+def delete_account(user: User, *, password: str) -> None:
+    """Close a shopper's account for good, as the privacy policy promises.
+
+    Their name, email, phone, addresses, saved items and notification devices go. The money side
+    of past orders must be kept, so the orders stay, attached to an account that names no one.
+    """
+    from apps.orders.models import Order  # orders builds on users, so import it only when needed
+    from apps.orders.state import Status
+
+    if not user.check_password(password):
+        raise WrongPassword()
+    if user.role != User.Role.CUSTOMER:
+        raise AccountNeedsSupport()
+
+    unfinished = Status.DELIVERED, Status.CANCELLED, Status.REJECTED
+    if Order.objects.filter(customer=user).exclude(status__in=unfinished).exists():
+        raise OrdersInProgress()
+
+    for order in Order.objects.filter(customer=user).exclude(delivery_address=None):
+        address = dict(order.delivery_address or {})
+        for key in _PERSONAL_ADDRESS_KEYS:
+            address.pop(key, None)
+        order.delivery_address = address
+        order.customer_note = ""
+        order.save(update_fields=["delivery_address", "customer_note", "updated_at"])
+
+    user.addresses.all().delete()
+    user.notifications.all().delete()
+    user.device_tokens.all().delete()
+    user.stock_alerts.all().delete()
+    user.wishlist_items.all().delete()
+    if hasattr(user, "cart"):
+        user.cart.delete()
+
+    revoke_all_tokens(user)
+    # The row stays (orders point at it), but nothing in it identifies the person any more.
+    user.email = f"deleted-{user.pk}@deleted.invalid"
+    user.full_name = DELETED_NAME
+    user.phone = None
+    user.avatar_public_id = ""
+    user.is_active = False
+    user.is_verified = False
+    user.set_unusable_password()
+    user.save()
 
 
 def reset_password(*, email: str, code: str, new_password: str) -> User:

@@ -25,4 +25,6 @@ export interface RegisterInput {
   password: string;
   phone?: string;
   role?: "customer" | "seller";
+  /** They ticked "I agree to the Terms of use and Privacy policy". The server refuses without it. */
+  accepted_terms: boolean;
 }

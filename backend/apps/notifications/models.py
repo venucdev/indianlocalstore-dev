@@ -38,6 +38,22 @@ class Notification(BaseModel):
         return self.read_at is not None
 
 
+class WebPushSubscription(BaseModel):
+    """A browser that can be sent push messages for one person (the website's "alerts" switch)."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="web_push_subscriptions"
+    )
+    # The address the browser's push service gave this browser. Long, and unique to it.
+    endpoint = models.URLField(max_length=600, unique=True)
+    p256dh = models.CharField(max_length=200)
+    auth = models.CharField(max_length=100)
+    user_agent = models.CharField(max_length=200, blank=True)
+
+    def __str__(self) -> str:
+        return f"browser for {self.user_id}"
+
+
 class DeviceToken(BaseModel):
     """A phone that can be sent push messages for one person."""
 

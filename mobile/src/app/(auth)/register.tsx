@@ -2,9 +2,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { registerCopy, type SignUpRole } from "@ils/shared";
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { StyleSheet, View } from "react-native";
-import { Button, HelperText, SegmentedButtons, Text, useTheme } from "react-native-paper";
+import { Button, Checkbox, HelperText, SegmentedButtons, Text, useTheme } from "react-native-paper";
 
 import { AuthHeader } from "~/components/AuthHeader";
 import { FormField } from "~/components/FormField";
@@ -14,7 +14,7 @@ import { registerSchema, type RegisterValues } from "~/features/auth/schemas";
 import { useAuth } from "~/lib/auth";
 import { space } from "~/theme/spacing";
 
-const FIELDS = ["full_name", "email", "phone", "password"] as const;
+const FIELDS = ["full_name", "email", "phone", "password", "accepted_terms"] as const;
 
 export default function Register() {
   const { register: createAccount } = useAuth();
@@ -31,7 +31,7 @@ export default function Register() {
     formState: { isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { full_name: "", email: "", phone: "", password: "" },
+    defaultValues: { full_name: "", email: "", phone: "", password: "", accepted_terms: false },
   });
 
   async function onSubmit(values: RegisterValues) {
@@ -44,6 +44,7 @@ export default function Register() {
         password: values.password,
         phone: values.phone ? `+91${values.phone}` : undefined,
         role,
+        accepted_terms: values.accepted_terms,
       });
       router.push({ pathname: "/verify-email", params: { email: values.email, sent: "1" } });
     } catch (error) {
@@ -115,26 +116,49 @@ export default function Register() {
         {copy.button}
       </Button>
 
-      <Text variant="bodySmall" style={[styles.consent, { color: theme.colors.onSurfaceVariant }]}>
-        By continuing you agree to our{" "}
-        <Text
-          variant="bodySmall"
-          style={{ color: theme.colors.primary, fontWeight: "600" }}
-          onPress={() => router.push({ pathname: "/legal/[doc]", params: { doc: "terms" } })}
-        >
-          Terms of use
-        </Text>{" "}
-        and{" "}
-        <Text
-          variant="bodySmall"
-          style={{ color: theme.colors.primary, fontWeight: "600" }}
-          onPress={() => router.push({ pathname: "/legal/[doc]", params: { doc: "privacy" } })}
-        >
-          Privacy policy
-        </Text>
-        .
-      </Text>
-
+      <Controller
+        control={control}
+        name="accepted_terms"
+        render={({ field, fieldState }) => (
+          <View>
+            <View style={styles.consentRow}>
+              <Checkbox.Android
+                status={field.value ? "checked" : "unchecked"}
+                onPress={() => field.onChange(!field.value)}
+                accessibilityLabel="I agree to the Terms of use and Privacy policy"
+              />
+              <Text variant="bodyMedium" style={styles.consentText}>
+                I agree to the{" "}
+                <Text
+                  variant="bodyMedium"
+                  style={{ color: theme.colors.primary, fontWeight: "600" }}
+                  onPress={() =>
+                    router.push({ pathname: "/legal/[doc]", params: { doc: "terms" } })
+                  }
+                >
+                  Terms of use
+                </Text>{" "}
+                and{" "}
+                <Text
+                  variant="bodyMedium"
+                  style={{ color: theme.colors.primary, fontWeight: "600" }}
+                  onPress={() =>
+                    router.push({ pathname: "/legal/[doc]", params: { doc: "privacy" } })
+                  }
+                >
+                  Privacy policy
+                </Text>
+                .
+              </Text>
+            </View>
+            {fieldState.error ? (
+              <HelperText type="error" visible accessibilityLiveRegion="polite">
+                {fieldState.error.message}
+              </HelperText>
+            ) : null}
+          </View>
+        )}
+      />
       <View style={styles.footer}>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
           Already have an account?
@@ -149,6 +173,7 @@ export default function Register() {
 
 const styles = StyleSheet.create({
   button: { paddingVertical: space[1] },
-  consent: { textAlign: "center" },
+  consentRow: { flexDirection: "row", alignItems: "center", gap: space[1] },
+  consentText: { flex: 1 },
   footer: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[1] },
 });

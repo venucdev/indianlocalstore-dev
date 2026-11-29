@@ -3,6 +3,8 @@
 /** GET /config/: what the server can do right now. */
 export interface AppConfig {
   online_payments: boolean;
+  /** The public key a browser needs to switch alerts on. Empty or missing when they are off. */
+  web_push_key?: string;
 }
 
 /** What the app needs to open Razorpay's payment sheet. `amount` is in paise. */

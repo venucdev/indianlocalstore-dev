@@ -53,6 +53,8 @@ drf-spectacular==0.30.0
     # via -r requirements.in
 gunicorn==27.0.1
     # via -r requirements.in
+http-ece==1.2.1
+    # via pywebpush
 idna==3.20
     # via
     #   django-anymail
@@ -67,10 +69,14 @@ psycopg==3.3.9
     # via -r requirements.in
 psycopg-binary==3.3.9
     # via psycopg
+py-vapid==1.9.6
+    # via pywebpush
 pycparser==3.12
     # via cffi
 pyjwt==2.15.1
     # via djangorestframework-simplejwt
+pywebpush==1.14.1
+    # via -r requirements.in
 pyyaml==6.0.4
     # via drf-spectacular
 razorpay==2.0.1

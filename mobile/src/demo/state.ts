@@ -56,6 +56,65 @@ export interface OrderLine {
   quantity: number;
 }
 
+/** A shopper's request for money back, and what the demo "admin" decided. */
+export interface RefundRecord {
+  status: "open" | "approved" | "declined";
+  reason: string;
+  amount: number | null;
+  note: string;
+  at: string;
+}
+
+export interface DemoCoupon {
+  id: string;
+  code: string;
+  kind: "percent" | "flat";
+  value: number;
+  maxDiscount: number | null;
+  minOrder: number;
+  usageLimit: number | null;
+  perCustomerLimit: number;
+  isActive: boolean;
+}
+
+export interface DemoReview {
+  id: string;
+  orderId: string | null;
+  orderNumber: string;
+  shopSlug: string;
+  /** "Asha K.": a review never shows a whole name. */
+  reviewer: string;
+  rating: number;
+  comment: string;
+  reply: string;
+  repliedAt: string | null;
+  createdAt: string;
+}
+
+export type StockLogReason =
+  "sale" | "restock" | "adjustment" | "order_cancelled" | "order_rejected" | "payment_expired";
+
+export interface StockLogRecord {
+  id: string;
+  variantId: string;
+  productName: string;
+  variantName: string;
+  change: number;
+  after: number;
+  reason: StockLogReason;
+  orderId: string | null;
+  note: string;
+  at: string;
+}
+
+export interface PayoutRecord {
+  id: string;
+  amount: number;
+  paidOn: string;
+  reference: string;
+  note: string;
+}
+
 export interface OrderRecord {
   id: string;
   number: string;
@@ -66,11 +125,19 @@ export interface OrderRecord {
   shopSlug: string;
   status: OrderStatus;
   fulfillment: "delivery" | "pickup";
+  paymentMethod: "cod" | "online";
+  paymentStatus: "unpaid" | "paid" | "partially_refunded" | "refunded";
+  /** The pretend Razorpay order an online order waits on until it is paid. */
+  razorpayOrderId: string | null;
   lines: OrderLine[];
   subtotal: number;
+  /** What a coupon took off the items. */
+  discount: number;
+  couponCode: string;
   deliveryFee: number;
   total: number;
   commission: number;
+  refunds: RefundRecord[];
   address: Record<string, string> | null;
   note: string;
   reason: string;
@@ -127,6 +194,12 @@ export interface DemoState {
   /** Orders already created for an idempotency key, so a retried checkout makes one order. */
   checkoutKeys: Map<string, string>;
   orderCounter: number;
+  coupons: DemoCoupon[];
+  reviews: DemoReview[];
+  stockLog: StockLogRecord[];
+  /** Sold-out sizes the shopper asked to hear about. */
+  stockAlerts: string[];
+  payouts: PayoutRecord[];
 }
 
 /** How long the fake server pretends to take, so loading states are seen. Tests set it to 0. */
@@ -187,6 +260,11 @@ function createState(now: Date): DemoState {
     photos: new Map(),
     checkoutKeys: new Map(),
     orderCounter: 0,
+    coupons: [],
+    reviews: [],
+    stockLog: [],
+    stockAlerts: [],
+    payouts: [],
   };
 
   // This shop was approved, so its papers are on file.
@@ -204,6 +282,7 @@ function createState(now: Date): DemoState {
   seedOrders(state, at);
   seedChats(state, at);
   seedNotices(state, at);
+  seedExtras(state, at);
   return state;
 }
 
@@ -224,6 +303,8 @@ function seedOrders(state: DemoState, at: (msAgo: number) => string) {
     picks: [number, number][]; // [product index, quantity]
     agoMs: number;
     note?: string;
+    /** Paid through the (pretend) online payment, not in cash. */
+    online?: boolean;
   }) {
     const shop = shopBySlug(spec.shop);
     const pool =
@@ -284,11 +365,17 @@ function seedOrders(state: DemoState, at: (msAgo: number) => string) {
       shopSlug: spec.shop,
       status: spec.status,
       fulfillment: spec.fulfillment,
+      paymentMethod: spec.online ? "online" : "cod",
+      paymentStatus: spec.online ? "paid" : "unpaid",
+      razorpayOrderId: null,
       lines,
       subtotal,
+      discount: 0,
+      couponCode: "",
       deliveryFee,
       total: money(subtotal + deliveryFee),
       commission: money(subtotal * 0.05),
+      refunds: [],
       address:
         spec.fulfillment === "delivery"
           ? { ...Object.fromEntries(Object.entries(home).map(([k, v]) => [k, String(v ?? "")])) }
@@ -323,6 +410,8 @@ function seedOrders(state: DemoState, at: (msAgo: number) => string) {
         [n + 3, 1],
       ],
       agoMs: days * DAY + 3 * HOUR,
+      // Every other order was paid online, so the payouts screen has money in it.
+      online: n % 2 === 1,
     }),
   );
   // On its way to the shopper now.
@@ -368,6 +457,8 @@ function seedOrders(state: DemoState, at: (msAgo: number) => string) {
       [4, 1],
     ],
     agoMs: 3 * DAY,
+    // Paid online and delivered a few days ago: the shopper can review it and ask for a refund.
+    online: true,
   });
 }
 
@@ -461,6 +552,164 @@ function seedNotices(state: DemoState, at: (msAgo: number) => string) {
     read: false,
     created_at: at(20 * MINUTE),
   });
+}
+
+/** "Asha Kumar" becomes "Asha K.", as the real server shows reviewers. */
+export function publicName(fullName: string): string {
+  const parts = fullName.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "A customer";
+  return parts.length === 1 ? parts[0] : `${parts[0]} ${parts[parts.length - 1][0]}.`;
+}
+
+/** Coupons, reviews, stock history, payouts and one sold-out size to be told about. */
+function seedExtras(state: DemoState, at: (msAgo: number) => string) {
+  state.coupons.push(
+    {
+      id: newId(),
+      code: "WELCOME10",
+      kind: "percent",
+      value: 10,
+      maxDiscount: 50,
+      minOrder: 200,
+      usageLimit: null,
+      perCustomerLimit: 1,
+      isActive: true,
+    },
+    {
+      id: newId(),
+      code: "FLAT30",
+      kind: "flat",
+      value: 30,
+      maxDiscount: null,
+      minOrder: 150,
+      usageLimit: 100,
+      perCustomerLimit: 3,
+      isActive: true,
+    },
+  );
+
+  // Reviews on the shop owner's delivered orders (the first order by the demo shopper is left
+  // unreviewed, so a shopper can try leaving one on a shop that isn't their own).
+  const comments: [number, string, string][] = [
+    [5, "Fresh vegetables and quick delivery. Will order again.", ""],
+    [
+      4,
+      "Good quality, but the packing could be better.",
+      "Thank you! We will pack more carefully.",
+    ],
+    [5, "Everything was exactly as described.", ""],
+  ];
+  state.orders
+    .filter((o) => o.shopSlug === sellerSlug() && o.status === "delivered" && o.by === "other")
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .slice(0, comments.length)
+    .forEach((order, index) => {
+      const [rating, comment, reply] = comments[index];
+      const given = order.deliveredAt ?? order.createdAt;
+      state.reviews.push({
+        id: newId(),
+        orderId: order.id,
+        orderNumber: order.number,
+        shopSlug: order.shopSlug,
+        reviewer: publicName(order.customerName),
+        rating,
+        comment,
+        reply,
+        repliedAt: reply ? new Date(new Date(given).getTime() + 3 * HOUR).toISOString() : null,
+        createdAt: new Date(new Date(given).getTime() + HOUR).toISOString(),
+      });
+    });
+
+  // A couple of reviews at a few other shops, so their pages and ratings show something.
+  const others: [string, number, string][] = [
+    ["Meena S.", 5, "Lovely staff and good prices."],
+    ["Arjun P.", 4, "Reliable. Delivery took a little longer than promised."],
+  ];
+  snapshot.shops
+    .filter((shop) => shop.slug !== sellerSlug())
+    .slice(0, 4)
+    .forEach((shop, shopIndex) => {
+      others.forEach(([reviewer, rating, comment], index) => {
+        state.reviews.push({
+          id: newId(),
+          orderId: null,
+          orderNumber: `ILS-D${shopIndex}${index}0${index}`,
+          shopSlug: shop.slug,
+          reviewer,
+          rating,
+          comment,
+          reply: "",
+          repliedAt: null,
+          createdAt: at((shopIndex * 2 + index + 2) * DAY),
+        });
+      });
+    });
+
+  state.payouts.push({
+    id: newId(),
+    amount: 500,
+    paidOn: at(3 * DAY).slice(0, 10),
+    reference: "UTR-DEMO-2041",
+    note: "Weekly transfer",
+  });
+
+  // One size is sold out, so "Tell me when it's back" can be tried.
+  const soldOrdered = new Set(state.orders.flatMap((o) => o.lines.map((l) => l.variantId)));
+  for (const product of [...state.products].reverse()) {
+    const variant = product.variants.find((v) => v.is_active && !soldOrdered.has(v.id));
+    if (variant && product.is_available && !product.is_archived) {
+      variant.stock_quantity = 0;
+      break;
+    }
+  }
+
+  // Stock history: every sale in the seeded orders, then back to the opening count.
+  const names = new Map<string, { product: string; variant: string; stock: number }>();
+  for (const product of state.products) {
+    for (const v of product.variants) {
+      names.set(v.id, { product: product.name, variant: v.name, stock: v.stock_quantity });
+    }
+  }
+  const sales = state.orders
+    .filter((o) => o.shopSlug === sellerSlug())
+    .flatMap((order) =>
+      order.lines.filter((line) => names.has(line.variantId)).map((line) => ({ order, line })),
+    )
+    .sort((a, b) => b.order.createdAt.localeCompare(a.order.createdAt)); // newest first
+  const running = new Map<string, number>();
+  for (const { order, line } of sales) {
+    const info = names.get(line.variantId)!;
+    const after = running.get(line.variantId) ?? info.stock;
+    state.stockLog.push({
+      id: newId(),
+      variantId: line.variantId,
+      productName: info.product,
+      variantName: info.variant,
+      change: -line.quantity,
+      after,
+      reason: "sale",
+      orderId: order.id,
+      note: "",
+      at: order.createdAt,
+    });
+    running.set(line.variantId, after + line.quantity);
+  }
+  for (const [variantId, opening] of running) {
+    const info = names.get(variantId)!;
+    state.stockLog.push({
+      id: newId(),
+      variantId,
+      productName: info.product,
+      variantName: info.variant,
+      change: opening,
+      after: opening,
+      reason: "restock",
+      orderId: null,
+      note: "Weekly stock",
+      at: at(9 * DAY),
+    });
+  }
+  state.stockLog.sort((a, b) => b.at.localeCompare(a.at));
 }
 
 export { indiaDay };
