@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router";
 
-import { formatDistance } from "@ils/shared";
+import { formatDistance, showsNewBadges } from "@ils/shared";
 
 import { Button } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -89,7 +89,7 @@ export default function Search() {
           <h2 className="section__title">Shops</h2>
           <div className="shop-grid">
             {shops.map((shop) => (
-              <ShopCard key={shop.slug} shop={shop} />
+              <ShopCard key={shop.slug} shop={shop} newBadge={showsNewBadges(shops)} />
             ))}
           </div>
         </section>

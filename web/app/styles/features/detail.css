@@ -12,40 +12,91 @@
   overflow: hidden;
 }
 
-/* The big faded icon is dropped: the logo tile already says what the shop is. */
-.shop-hero__art {
-  display: none;
-}
-
 .shop-hero__body {
   display: flex;
   align-items: center;
   gap: var(--app-space-4);
 }
 
+/* The shop's sign: its logo, or its initials painted on its colour. */
 .shop-hero__logo {
   display: grid;
   place-items: center;
   width: 64px;
   height: 64px;
   flex-shrink: 0;
+  overflow: hidden;
   border-radius: var(--md-sys-shape-corner-large);
   background: var(--tone-container);
   color: var(--on-tone-container);
 }
 
-.shop-hero__logo .material-symbols-rounded {
-  font-size: 32px;
+.shop-hero__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.shop-hero__name {
-  font: var(--md-sys-typescale-emphasized-headline-small);
-  letter-spacing: var(--md-sys-typescale-headline-tracking);
+.shop-hero__monogram {
+  font: var(--md-sys-typescale-emphasized-title-large);
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
 }
 
 .shop-hero__tagline {
-  font: var(--md-sys-typescale-body-medium);
-  opacity: 0.85;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: var(--md-sys-typescale-label-large);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shop-hero__about {
+  max-width: 60ch;
+  font: var(--md-sys-typescale-body-large);
+  color: var(--md-sys-color-on-surface);
+  text-wrap: pretty;
+}
+
+/* Products first; the shop's details sit beside them when the page is wide enough, after them
+   when it isn't. The page's own width decides, so it works inside the rail layout too. */
+.shop-layout {
+  container-type: inline-size;
+}
+
+.shop-layout__grid {
+  display: grid;
+  gap: var(--app-space-6);
+}
+
+.shop-layout__main,
+.shop-layout__aside {
+  display: grid;
+  gap: var(--app-space-6);
+  align-content: start;
+  min-width: 0;
+}
+
+@container (width >= 960px) {
+  .shop-layout__grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: var(--app-space-8);
+  }
+
+  .shop-layout__aside {
+    position: sticky;
+    inset-block-start: calc(var(--app-top-bar-height) + var(--app-space-4));
+  }
+}
+
+/* Searching the shop stays within reach while scrolling its shelves. */
+.shop-products__search {
+  position: sticky;
+  inset-block-start: calc(var(--app-top-bar-height) + var(--app-space-2));
+  z-index: 5;
+  margin-block-end: var(--app-space-3);
+  box-shadow: 0 0 0 var(--app-space-2) var(--md-sys-color-surface);
 }
 
 .shop-hero__facts {
@@ -70,6 +121,13 @@
 }
 
 /* Product page */
+.product-detail__monogram {
+  font: var(--md-sys-typescale-emphasized-display-small);
+  font-size: clamp(3.5rem, 10vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
 .product-detail {
   display: grid;
   gap: var(--app-space-6);

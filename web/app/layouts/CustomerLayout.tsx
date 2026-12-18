@@ -55,7 +55,8 @@ function CustomerShell() {
                   <span className="location-button__label">Delivering to</span>
                   <span className="location-button__place">
                     <span>
-                      {place.area}, {place.city}
+                      {place.area}
+                      <span className="location-button__city">, {place.city}</span>
                     </span>
                     <Icon name="expand_more" />
                   </span>

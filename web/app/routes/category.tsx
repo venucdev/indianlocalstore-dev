@@ -1,6 +1,9 @@
 import { useParams } from "react-router";
 
+import { showsNewBadges } from "@ils/shared";
+
 import { Button, ButtonLink } from "~/components/ui/Button";
+import { ShopGridSkeleton } from "~/components/ui/Skeleton";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
@@ -42,9 +45,7 @@ export default function Category() {
       <PageHeader title={category.name} subtitle={includes || undefined} fallbackTo="/categories" />
 
       {nearby.isPending ? (
-        <p className="form-message" role="status">
-          Finding {category.name.toLowerCase()} shops near you…
-        </p>
+        <ShopGridSkeleton label={`Finding ${category.name.toLowerCase()} shops near you`} />
       ) : nearby.isError ? (
         <EmptyState
           icon="info"
@@ -63,7 +64,7 @@ export default function Category() {
           <h2 className="section__title">Shops</h2>
           <div className="shop-grid">
             {shops.map((shop) => (
-              <ShopCard key={shop.slug} shop={shop} />
+              <ShopCard key={shop.slug} shop={shop} newBadge={showsNewBadges(shops)} />
             ))}
           </div>
         </section>

@@ -1,7 +1,7 @@
 import clsx from "clsx";
-import { Link } from "react-router";
+import { Link, useViewTransitionState } from "react-router";
 
-import { formatDistance } from "@ils/shared";
+import { formatDistance, monogram } from "@ils/shared";
 
 import { Icon } from "~/components/ui/Icon";
 import { toneClassName } from "~/lib/tone";
@@ -9,30 +9,47 @@ import type { ShopSummary } from "@ils/shared";
 
 interface ShopCardProps {
   shop: ShopSummary;
+  /** Mark an unrated shop "New". Lists turn this off when no shop has a rating yet. */
+  newBadge?: boolean;
 }
 
-export function ShopCard({ shop }: ShopCardProps) {
+export function ShopCard({ shop, newBadge = false }: ShopCardProps) {
+  const href = `/shops/${shop.slug}`;
+  // Only the card that was tapped carries the name, so the sign it shows moves into the shop page.
+  const opening = useViewTransitionState(href);
+
   return (
     <Link
-      to={`/shops/${shop.slug}`}
+      to={href}
+      viewTransition
       className={clsx("shop-card", toneClassName(shop.tone), !shop.isOpen && "shop-card--closed")}
     >
       <div className="shop-card__cover">
-        <span className="shop-card__art">
-          <Icon name={shop.icon} />
-        </span>
-
-        <span className="shop-card__rating">
-          {shop.rating === null ? (
-            <span className="shop-card__badge-new">New</span>
+        <span
+          className="shop-card__sign"
+          aria-hidden="true"
+          style={{ viewTransitionName: opening ? "shop-sign" : undefined }}
+        >
+          {shop.logoUrl ? (
+            <img src={shop.logoUrl} alt="" loading="lazy" />
           ) : (
-            <>
-              <Icon name="star" filled />
-              {shop.rating.toFixed(1)}
-              <span className="shop-card__rating-count">({shop.ratingCount})</span>
-            </>
+            <span className="shop-card__monogram">{monogram(shop.name)}</span>
           )}
         </span>
+
+        {shop.rating !== null ? (
+          <span className="shop-card__rating">
+            <Icon name="star" filled />
+            {shop.rating.toFixed(1)}
+            <span className="shop-card__rating-count">({shop.ratingCount})</span>
+          </span>
+        ) : (
+          newBadge && (
+            <span className="shop-card__rating">
+              <span className="shop-card__badge-new">New</span>
+            </span>
+          )
+        )}
 
         {!shop.isOpen && (
           <span className="shop-card__closed">

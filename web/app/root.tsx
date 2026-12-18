@@ -12,6 +12,7 @@ import {
 
 import type { Route } from "./+types/root";
 import { EmptyState } from "~/components/ui/EmptyState";
+import { AppShellSkeleton } from "~/components/ui/Skeleton";
 import { AuthProvider } from "~/features/auth/auth-context";
 import { createQueryClient } from "~/lib/query-client";
 import { reportError, startErrorReporting } from "~/lib/report-error";
@@ -162,8 +163,9 @@ export default function App() {
   );
 }
 
+// Drawn into index.html at build time, so the very first paint is the outline of a page, not white.
 export function HydrateFallback() {
-  return null;
+  return <AppShellSkeleton />;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

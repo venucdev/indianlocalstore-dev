@@ -88,3 +88,10 @@
 .location-button__place .material-symbols-rounded {
   font-size: 20px;
 }
+
+/* On a phone the area alone fits; the city comes back when there is room. */
+@media (width < 600px) {
+  .location-button__city {
+    display: none;
+  }
+}

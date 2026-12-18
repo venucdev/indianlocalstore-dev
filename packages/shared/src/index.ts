@@ -30,3 +30,4 @@ export * from "./seller-extras";
 export * from "./seller-shop-form";
 export * from "./legal";
 export * from "./reviews";
+export * from "./storefront";

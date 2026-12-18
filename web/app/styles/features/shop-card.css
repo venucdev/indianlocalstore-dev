@@ -1,4 +1,4 @@
-/* A shop: a soft coloured top (its photo, once it has one), then the facts that decide a choice. */
+/* A shop: a coloured top with its sign (logo, or its initials), then the facts that decide a choice. */
 .shop-card {
   display: flex;
   flex-direction: column;
@@ -24,19 +24,33 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: 112px;
+  height: 88px;
   background: var(--tone-container);
   color: var(--on-tone-container);
 }
 
-.shop-card__art {
+.shop-card__sign {
   display: grid;
   place-items: center;
-  opacity: 0.8;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--app-card-container);
+  color: var(--on-tone-container);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-tone-container) 18%, transparent);
 }
 
-.shop-card__art .material-symbols-rounded {
-  font-size: 44px;
+.shop-card__sign img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shop-card__monogram {
+  font: var(--md-sys-typescale-emphasized-title-large);
+  font-size: 1.375rem;
+  letter-spacing: 0.02em;
 }
 
 .shop-card__rating {

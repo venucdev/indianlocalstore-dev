@@ -43,8 +43,16 @@
   object-fit: cover;
 }
 
-.product-card__media .material-symbols-rounded {
-  font-size: 64px;
+/* Without a picture the tile is shorter, so a shelf of unpictured items reads as a list of names. */
+.product-card__media--none {
+  aspect-ratio: 1.7;
+}
+
+.product-card__monogram {
+  font: var(--md-sys-typescale-emphasized-display-small);
+  font-size: 2.25rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .product-card__discount {
@@ -146,32 +154,16 @@
 }
 
 /* Grid of product cards used on shop, category and search pages. */
+/* As many columns as fit the space it is given (at least two on a phone), so the same grid works
+   full width and beside the shop's details. */
 .product-grid {
   display: grid;
   gap: var(--app-space-3);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(160px, calc(50% - var(--app-space-3))), 1fr));
 }
 
 .product-grid .product-card {
   width: auto;
-}
-
-@media (width >= 600px) {
-  .product-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (width >= 840px) {
-  .product-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media (width >= 1100px) {
-  .product-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
 }
 
 .product-card__from {

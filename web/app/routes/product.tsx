@@ -2,13 +2,13 @@ import clsx from "clsx";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { formatINR } from "@ils/shared";
+import { formatINR, monogram } from "@ils/shared";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
+import { PageSkeleton } from "~/components/ui/Skeleton";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { FilterChip } from "~/components/ui/Chip";
 import { Icon } from "~/components/ui/Icon";
-import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { QuantityControl } from "~/components/ui/Stepper";
 import { WishlistButton } from "~/features/wishlist/WishlistButton";
@@ -25,7 +25,7 @@ export default function Product() {
   const { id } = useParams();
   const product = useProduct(id);
 
-  if (product.isPending) return <LoadingScreen />;
+  if (product.isPending) return <PageSkeleton kind="product" label="Loading the product" />;
 
   if (product.isError) {
     const missing = product.error instanceof ApiError && product.error.status === 404;
@@ -77,7 +77,10 @@ function ProductView({ product }: { product: ProductPage }) {
 
       <div className="product-detail">
         <div className="product-detail__gallery">
-          <div className={clsx("product-detail__media", toneClassName(product.tone))}>
+          <div
+            className={clsx("product-detail__media", toneClassName(product.tone))}
+            style={{ viewTransitionName: "product-media" }}
+          >
             {discount > 0 && <span className="product-card__discount">{discount}% OFF</span>}
             {product.imageUrls[shown] ? (
               <img
@@ -86,7 +89,9 @@ function ProductView({ product }: { product: ProductPage }) {
                 className="product-detail__photo"
               />
             ) : (
-              <Icon name={product.icon} />
+              <span className="product-detail__monogram" aria-hidden="true">
+                {monogram(product.name)}
+              </span>
             )}
           </div>
           {product.imageUrls.length > 1 && (

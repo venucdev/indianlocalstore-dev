@@ -22,6 +22,7 @@
   font: var(--md-sys-typescale-label-medium);
   letter-spacing: var(--md-sys-typescale-label-medium-tracking);
   text-align: center;
+  text-wrap: balance;
   cursor: pointer;
 }
 
@@ -63,11 +64,14 @@
   font-size: 0.75rem;
 }
 
+/* Up to two lines, so "Fruits & Vegetables" reads whole on a phone instead of "Fruits & Ve…". */
 .category-tile__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Stand-in tile while the categories load. */

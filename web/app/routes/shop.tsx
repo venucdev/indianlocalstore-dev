@@ -2,13 +2,13 @@ import clsx from "clsx";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
-import { formatDistance, formatINR } from "@ils/shared";
+import { formatDistance, formatINR, monogram } from "@ils/shared";
 
 import { Button, ButtonLink } from "~/components/ui/Button";
+import { PageSkeleton, ProductGridSkeleton } from "~/components/ui/Skeleton";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
 import { IconButton } from "~/components/ui/IconButton";
-import { LoadingScreen } from "~/components/ui/LoadingScreen";
 import { PageHeader } from "~/components/ui/PageHeader";
 import { useAuth } from "~/features/auth/auth-context";
 import { CartBar } from "~/features/cart/CartBar";
@@ -26,7 +26,7 @@ export default function Shop() {
   const { slug } = useParams();
   const shop = useShop(slug);
 
-  if (shop.isPending) return <LoadingScreen />;
+  if (shop.isPending) return <PageSkeleton kind="shop" label="Loading the shop" />;
 
   if (shop.isError) {
     const missing = shop.error instanceof ApiError && shop.error.status === 404;
@@ -115,20 +115,26 @@ function ShopPage({ shop }: { shop: ShopView }) {
       <title>{`${shop.name} · IndianLocalStore`}</title>
       <PageHeader title={shop.name} fallbackTo="/nearby" />
 
-      <section className={clsx("shop-hero", toneClassName(shop.tone))}>
-        <span className="shop-hero__art">
-          <Icon name={shop.icon} />
-        </span>
+      <section
+        className={clsx("shop-hero", toneClassName(shop.tone))}
+        aria-label={`About ${shop.name}`}
+      >
         <div className="shop-hero__body">
-          <span className="shop-hero__logo">
-            <Icon name={shop.icon} filled />
+          <span
+            className="shop-hero__logo"
+            aria-hidden="true"
+            style={{ viewTransitionName: "shop-sign" }}
+          >
+            {shop.logoUrl ? (
+              <img src={shop.logoUrl} alt="" />
+            ) : (
+              <span className="shop-hero__monogram">{monogram(shop.name)}</span>
+            )}
           </span>
-          <div>
-            <h2 className="shop-hero__name">{shop.name}</h2>
-            <p className="shop-hero__tagline">
-              {[shop.categoryName, shop.locality].filter(Boolean).join(" · ")}
-            </p>
-          </div>
+          <p className="shop-hero__tagline">
+            {[shop.categoryName, shop.locality].filter(Boolean).join(" · ")}
+            {shop.description && <span className="shop-hero__about">{shop.description}</span>}
+          </p>
         </div>
 
         <ul className="shop-hero__facts" role="list">
@@ -161,98 +167,104 @@ function ShopPage({ shop }: { shop: ShopView }) {
         </p>
       )}
 
-      <section className="section" aria-labelledby="about-heading">
-        <h2 className="section__title" id="about-heading">
-          About
-        </h2>
-        {shop.description && <p className="prose">{shop.description}</p>}
-        <ul className="detail-list" role="list">
-          <li>
-            <Icon name="location_on" />
-            {shop.address}
-          </li>
-          <li>
-            <Icon name="call" />
-            <a href={`tel:${shop.phone.replace(/\s/g, "")}`}>{shop.phone}</a>
-          </li>
-          <li>
-            <Icon name="chat" />
-            <MessageShop shop={shop} />
-          </li>
-          {shop.minOrder > 0 && (
-            <li>
-              <Icon name="shopping_bag" />
-              Minimum order {formatINR(shop.minOrder)}
-            </li>
-          )}
-          {shop.freeDeliveryAbove !== null && shop.canDeliver && (
-            <li>
-              <Icon name="local_shipping" />
-              Free delivery above {formatINR(shop.freeDeliveryAbove)}
-            </li>
-          )}
-        </ul>
-      </section>
+      <div className="shop-layout">
+        <div className="shop-layout__grid">
+          <div className="shop-layout__main">
+            <section className="section" aria-labelledby="products-heading">
+              <div className="section__header">
+                <h2 className="section__title" id="products-heading">
+                  Products
+                </h2>
+              </div>
 
-      <ShopReviews shop={shop} />
+              <div className="inline-search shop-products__search">
+                <Icon name="search" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={`Search in ${shop.name}`}
+                  aria-label={`Search in ${shop.name}`}
+                />
+                {search && (
+                  <IconButton icon="close" label="Clear search" onClick={() => setSearch("")} />
+                )}
+              </div>
 
-      <section className="section" aria-labelledby="products-heading">
-        <div className="section__header">
-          <h2 className="section__title" id="products-heading">
-            Products
-          </h2>
+              {products.isError ? (
+                <p className="notice notice--warning" role="alert">
+                  <Icon name="info" />
+                  We couldn't load the products.
+                  <Button variant="text" onClick={() => products.refetch()}>
+                    Try again
+                  </Button>
+                </p>
+              ) : products.isPending ? (
+                <ProductGridSkeleton label="Loading products" />
+              ) : listings.length > 0 ? (
+                <>
+                  <div className="product-grid">
+                    {listings.map((listing) => (
+                      <ProductCard key={listing.productId} listing={listing} showShop={false} />
+                    ))}
+                  </div>
+                  {products.hasNextPage && (
+                    <Button
+                      variant="tonal"
+                      block
+                      loading={products.isFetchingNextPage}
+                      onClick={() => products.fetchNextPage()}
+                    >
+                      Show more
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <EmptyState
+                  icon="search"
+                  title="No products found"
+                  body={text ? "Try a different word." : "This shop hasn't added products yet."}
+                />
+              )}
+            </section>
+          </div>
+          <aside className="shop-layout__aside">
+            <section className="section" aria-labelledby="about-heading">
+              <h2 className="section__title" id="about-heading">
+                Shop details
+              </h2>
+              <ul className="detail-list" role="list">
+                <li>
+                  <Icon name="location_on" />
+                  {shop.address}
+                </li>
+                <li>
+                  <Icon name="call" />
+                  <a href={`tel:${shop.phone.replace(/\s/g, "")}`}>{shop.phone}</a>
+                </li>
+                <li>
+                  <Icon name="chat" />
+                  <MessageShop shop={shop} />
+                </li>
+                {shop.minOrder > 0 && (
+                  <li>
+                    <Icon name="shopping_bag" />
+                    Minimum order {formatINR(shop.minOrder)}
+                  </li>
+                )}
+                {shop.freeDeliveryAbove !== null && shop.canDeliver && (
+                  <li>
+                    <Icon name="local_shipping" />
+                    Free delivery above {formatINR(shop.freeDeliveryAbove)}
+                  </li>
+                )}
+              </ul>
+            </section>
+
+            <ShopReviews shop={shop} />
+          </aside>
         </div>
-
-        <div className="inline-search">
-          <Icon name="search" />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={`Search in ${shop.name}`}
-            aria-label={`Search in ${shop.name}`}
-          />
-          {search && <IconButton icon="close" label="Clear search" onClick={() => setSearch("")} />}
-        </div>
-
-        {products.isError ? (
-          <p className="notice notice--warning" role="alert">
-            <Icon name="info" />
-            We couldn't load the products.
-            <Button variant="text" onClick={() => products.refetch()}>
-              Try again
-            </Button>
-          </p>
-        ) : products.isPending ? (
-          <p className="form-message" role="status">
-            Loading products…
-          </p>
-        ) : listings.length > 0 ? (
-          <>
-            <div className="product-grid">
-              {listings.map((listing) => (
-                <ProductCard key={listing.productId} listing={listing} showShop={false} />
-              ))}
-            </div>
-            {products.hasNextPage && (
-              <Button
-                variant="tonal"
-                block
-                loading={products.isFetchingNextPage}
-                onClick={() => products.fetchNextPage()}
-              >
-                Show more
-              </Button>
-            )}
-          </>
-        ) : (
-          <EmptyState
-            icon="search"
-            title="No products found"
-            body={text ? "Try a different word." : "This shop hasn't added products yet."}
-          />
-        )}
-      </section>
+      </div>
 
       <CartBar shopSlug={shop.slug} />
     </div>

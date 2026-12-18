@@ -18,7 +18,7 @@ export function Hero({ openShopCount, fastestMinutes }: HeroProps) {
       </h1>
 
       <SearchBar
-        placeholder="Search atta, milk, medicines or a shop"
+        placeholder="Search atta, milk or a shop"
         onSearch={(query) => navigate(`/search?q=${encodeURIComponent(query)}`)}
       />
 

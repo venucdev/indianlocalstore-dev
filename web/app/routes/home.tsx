@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { FilterChip } from "~/components/ui/Chip";
+import { ShopGridSkeleton } from "~/components/ui/Skeleton";
 import { Button } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { Icon } from "~/components/ui/Icon";
@@ -13,7 +14,7 @@ import { useDeals } from "~/features/catalog/queries";
 import { useLocationContext } from "~/features/location/location-context";
 import { ShopCard } from "~/features/shops/ShopCard";
 import { useNearbyShops } from "~/features/shops/queries";
-import type { ShopSummary } from "@ils/shared";
+import { showsNewBadges, type ShopSummary } from "@ils/shared";
 
 const SEARCH_RADIUS_KM = 5;
 const HOME_CATEGORY_COUNT = 8;
@@ -143,13 +144,11 @@ export default function Home() {
             </Button>
           </p>
         ) : nearby.isPending ? (
-          <p className="form-message" role="status">
-            Finding shops near you…
-          </p>
+          <ShopGridSkeleton label="Finding shops near you" />
         ) : shops.length > 0 ? (
           <div className="shop-grid">
             {shops.map((shop) => (
-              <ShopCard key={shop.slug} shop={shop} />
+              <ShopCard key={shop.slug} shop={shop} newBadge={showsNewBadges(shops)} />
             ))}
           </div>
         ) : (

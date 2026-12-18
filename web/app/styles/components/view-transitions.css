@@ -1,0 +1,33 @@
+/* Moving between pages: the page cross-fades quickly, while a tapped shop's sign or product's
+   picture grows into the page that opens (see ShopCard and ProductCard). The bars around the page
+   stay still. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--md-sys-motion-duration-short4);
+}
+
+::view-transition-group(shop-sign),
+::view-transition-group(product-media) {
+  animation-duration: var(--md-sys-motion-duration-medium4);
+  animation-timing-function: var(--md-sys-motion-easing-emphasized-decelerate);
+}
+
+.top-app-bar {
+  view-transition-name: top-bar;
+}
+
+.navigation-rail {
+  view-transition-name: navigation-rail;
+}
+
+.navigation-bar {
+  view-transition-name: navigation-bar;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

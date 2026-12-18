@@ -1,6 +1,9 @@
 import { useState } from "react";
 
+import { showsNewBadges } from "@ils/shared";
+
 import { Button } from "~/components/ui/Button";
+import { ShopGridSkeleton } from "~/components/ui/Skeleton";
 import { FilterChip } from "~/components/ui/Chip";
 import { EmptyState } from "~/components/ui/EmptyState";
 import { PageHeader } from "~/components/ui/PageHeader";
@@ -71,13 +74,11 @@ export default function Nearby() {
           action={<Button onClick={() => nearby.refetch()}>Try again</Button>}
         />
       ) : nearby.isPending ? (
-        <p className="form-message" role="status">
-          Finding shops near you…
-        </p>
+        <ShopGridSkeleton label="Finding shops near you" />
       ) : shops.length > 0 ? (
         <div className="shop-grid">
           {shops.map((shop) => (
-            <ShopCard key={shop.slug} shop={shop} />
+            <ShopCard key={shop.slug} shop={shop} newBadge={showsNewBadges(shops)} />
           ))}
         </div>
       ) : (
