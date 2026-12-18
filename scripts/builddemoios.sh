@@ -17,7 +17,7 @@ echo "Demo app will talk to $API"
 
 [ -d node_modules ] || npm install
 
-if ! (cd mobile && npx --yes eas-cli@latest whoami >/dev/null 2>&1); then
+if ! (cd mobile && npx --yes eas-cli@28.5.0 whoami >/dev/null 2>&1); then
   echo "You are not signed in to Expo. Run: npx eas-cli login" >&2
   exit 1
 fi
@@ -25,4 +25,4 @@ fi
 node scripts/lib/demoprofile.mjs set "$API"
 trap 'node scripts/lib/demoprofile.mjs restore' EXIT
 cd mobile
-npx --yes eas-cli@latest build --platform ios --profile demo
+npx --yes eas-cli@28.5.0 build --platform ios --profile demo

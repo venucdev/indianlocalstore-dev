@@ -269,6 +269,25 @@ class TestFinancials:
     def test_a_bad_date_is_refused(self, client):
         assert client.get(reverse("seller-financials"), {"from": "soon"}).status_code == 400
 
+    def test_money_sent_back_to_customers_comes_off_what_was_earned(self, shop, client):
+        from apps.payments.models import Payment, Refund
+
+        order = order_here(shop, price="200.00")
+        deliver(order)
+        payment = Payment.objects.create(
+            order=order, razorpay_order_id="order_R1", amount=order.total_amount, status="paid"
+        )
+        Refund.objects.create(payment=payment, amount=Decimal("50.00"), status="processed")
+        Refund.objects.create(payment=payment, amount=Decimal("20.00"), status="pending")
+        Refund.objects.create(payment=payment, amount=Decimal("99.00"), status="failed")
+
+        body = self.get(client)
+
+        assert body["refunds"] == "70.00"
+        assert body["net"] == "120.00"  # 200 less 10 commission less 70 refunded
+        assert {day["date"]: day for day in body["days"]}["2026-11-24"]["net"] == "120.00"
+        assert body["orders"][0]["net"] == "120.00"
+
     def test_money_adds_up_exactly(self, shop, client):
         for _ in range(3):
             deliver(order_here(shop, price="33.33"))

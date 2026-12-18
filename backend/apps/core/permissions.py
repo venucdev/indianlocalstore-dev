@@ -1,3 +1,4 @@
+from django.conf import settings
 from rest_framework.permissions import BasePermission
 
 
@@ -19,3 +20,12 @@ class IsSeller(_HasRole):
 
 class IsPlatformAdmin(_HasRole):
     role = "admin"
+
+
+class CanReadApiDocs(BasePermission):
+    """Everyone while developing; on the live server only staff signed in to the admin."""
+
+    def has_permission(self, request, view):
+        if settings.API_DOCS_PUBLIC:
+            return True
+        return bool(request.user and request.user.is_authenticated and request.user.is_staff)

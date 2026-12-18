@@ -127,22 +127,51 @@ class TestDeciding:
         ask(auth_client(order.customer), order)
         return order, RefundRequest.objects.get(order=order)
 
-    def test_approving_sends_the_money(self, rzp, auth_client):
+    def test_approving_sends_the_money(self, rzp, auth_client, django_capture_on_commit_callbacks):
         allow_refunds(rzp, status="processed")
         order, request = self.make_request(rzp, auth_client)
 
-        services.approve_refund_request(request, amount=Decimal("80.00"), note="Sorry")
+        with django_capture_on_commit_callbacks(execute=True):
+            services.approve_refund_request(request, amount=Decimal("80.00"), note="Sorry")
 
         request.refresh_from_db()
         order.refresh_from_db()
         assert request.status == "approved" and request.amount == Decimal("80.00")
         assert order.payment_status == Order.PaymentStatus.PARTIALLY_REFUNDED
 
-    def test_approving_with_no_amount_refunds_everything_left(self, rzp, auth_client):
+    def test_razorpay_is_asked_only_after_the_approval_is_saved(
+        self, rzp, auth_client, monkeypatch, django_capture_on_commit_callbacks
+    ):
+        from django.db import connection
+
+        from apps.payments import razorpay
+
+        order, request = self.make_request(rzp, auth_client)
+        outside = len(connection.atomic_blocks)
+        seen = []
+
+        def refund_payment(**kwargs):
+            # Still inside a transaction here would hold row locks during the call, and lose the
+            # refund's record if the transaction then rolled back after Razorpay sent the money.
+            seen.append(len(connection.atomic_blocks))
+            return {"id": "rfnd_X", "status": "pending"}
+
+        monkeypatch.setattr(razorpay, "refund_payment", refund_payment)
+        with django_capture_on_commit_callbacks(execute=True):
+            services.approve_refund_request(request)
+            assert seen == []  # nothing is sent before the commit
+
+        assert seen == [outside]
+        assert Refund.objects.get(payment__order=order).razorpay_refund_id == "rfnd_X"
+
+    def test_approving_with_no_amount_refunds_everything_left(
+        self, rzp, auth_client, django_capture_on_commit_callbacks
+    ):
         allow_refunds(rzp, status="processed")
         order, request = self.make_request(rzp, auth_client)
 
-        services.approve_refund_request(request)
+        with django_capture_on_commit_callbacks(execute=True):
+            services.approve_refund_request(request)
 
         order.refresh_from_db()
         assert order.payment_status == Order.PaymentStatus.REFUNDED

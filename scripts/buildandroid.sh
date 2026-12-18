@@ -26,7 +26,7 @@ fi
 
 cd mobile
 
-if ! npx --yes eas-cli@latest whoami >/dev/null 2>&1; then
+if ! npx --yes eas-cli@28.5.0 whoami >/dev/null 2>&1; then
   echo "You are not signed in to Expo. Run: npx eas-cli login" >&2
   exit 1
 fi
@@ -36,4 +36,4 @@ if [ "${LOCAL:-}" = "1" ]; then
   args+=(--local)
 fi
 
-npx --yes eas-cli@latest "${args[@]}"
+npx --yes eas-cli@28.5.0 "${args[@]}"

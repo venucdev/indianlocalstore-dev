@@ -1,8 +1,10 @@
+import hashlib
 import secrets
 from datetime import timedelta
 
 from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.models import update_last_login
+from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
@@ -23,6 +25,11 @@ OTP_MAX_ATTEMPTS = 5
 OTP_RESEND_COOLDOWN = timedelta(seconds=60)
 OTP_MAX_SENDS_PER_HOUR = 5
 
+# Wrong passwords allowed for one email before it is locked for a while, from any address. The
+# per-address limit alone can be dodged by sending each guess from a different address.
+SIGN_IN_MAX_FAILURES = 10
+SIGN_IN_LOCK = timedelta(minutes=15)
+
 
 class EmailTaken(DomainError):
     code = "validation_error"
@@ -36,6 +43,12 @@ class InvalidCredentials(DomainError):
     code = "invalid_credentials"
     message = "Email or password is incorrect."
     status_code = 401
+
+
+class TooManySignInAttempts(DomainError):
+    code = "too_many_attempts"
+    message = "Too many wrong passwords for this email. Please wait 15 minutes and try again."
+    status_code = 429
 
 
 class EmailNotVerified(DomainError):
@@ -199,14 +212,37 @@ def verify_email_address(*, email: str, code: str) -> User:
     return user
 
 
+def _sign_in_failures_key(email: str) -> str:
+    # Hashed: an email can be longer than the cache's key column.
+    return f"sign-in-failures:{hashlib.sha256(email.encode()).hexdigest()}"
+
+
+def _note_sign_in_failure(email: str) -> None:
+    key = _sign_in_failures_key(email)
+    # The window starts at the first mistake; add() leaves a running count alone.
+    cache.add(key, 0, timeout=int(SIGN_IN_LOCK.total_seconds()))
+    try:
+        cache.incr(key)
+    except ValueError:  # it expired between the two calls
+        cache.set(key, 1, timeout=int(SIGN_IN_LOCK.total_seconds()))
+
+
 def authenticate_user(*, email: str, password: str) -> User:
-    user = User.objects.filter(email=normalize_email(email)).first()
+    email = normalize_email(email)
+    # Unknown emails are counted and locked too, so the answer never shows which emails exist.
+    if cache.get(_sign_in_failures_key(email), 0) >= SIGN_IN_MAX_FAILURES:
+        raise TooManySignInAttempts()
+
+    user = User.objects.filter(email=email).first()
     if user is None:
         # Hash anyway so a missing account takes about as long as a wrong password.
         User().set_password(password)
+        _note_sign_in_failure(email)
         raise InvalidCredentials()
     if not user.is_active or not user.check_password(password):
+        _note_sign_in_failure(email)
         raise InvalidCredentials()
+    cache.delete(_sign_in_failures_key(email))
     if not user.is_verified:
         raise EmailNotVerified()
 
@@ -254,8 +290,9 @@ _PERSONAL_ADDRESS_KEYS = ("recipient_name", "phone")
 def delete_account(user: User, *, password: str) -> None:
     """Close a shopper's account for good, as the privacy policy promises.
 
-    Their name, email, phone, addresses, saved items and notification devices go. The money side
-    of past orders must be kept, so the orders stay, attached to an account that names no one.
+    Their name, email, phone, addresses, saved items, chats and notification devices and browsers
+    go. The money side of past orders must be kept, so the orders stay, attached to an account that
+    names no one.
     """
     from apps.orders.models import Order  # orders builds on users, so import it only when needed
     from apps.orders.state import Status
@@ -280,6 +317,9 @@ def delete_account(user: User, *, password: str) -> None:
     user.addresses.all().delete()
     user.notifications.all().delete()
     user.device_tokens.all().delete()
+    user.web_push_subscriptions.all().delete()
+    # Chats hold whatever was typed (flat numbers, phone numbers), so they go, messages and all.
+    user.conversations.all().delete()
     user.stock_alerts.all().delete()
     user.wishlist_items.all().delete()
     if hasattr(user, "cart"):

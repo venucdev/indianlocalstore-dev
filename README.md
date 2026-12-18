@@ -121,7 +121,8 @@ python manage.py runserver            # http://localhost:8000
 ```
 
 Locally, emails (such as sign-up codes) are printed in the terminal running the server. The API docs
-are at `http://localhost:8000/api/docs/`.
+are at `http://localhost:8000/api/docs/`. On the live server only staff can open them: sign in at
+`/admin/` first (set `API_DOCS_PUBLIC=True` to open them to everyone).
 
 Backend checks:
 

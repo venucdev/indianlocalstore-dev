@@ -25,7 +25,7 @@ import {
   type CartLine,
   type GuestCart,
 } from "@ils/shared";
-import { addToCart, clearShopFromCart, getCart, setLineQuantity } from "./cart";
+import { addToCart, clearShopFromCart, getCart, moveGuestCart, setLineQuantity } from "./cart";
 
 // What someone chose before signing in. It is added to their real cart when they do.
 const GUEST_CART_KEY = "ils.guestCart";
@@ -111,17 +111,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     merging.current = true;
 
     void (async () => {
-      const left: GuestCart = {};
-      let moved = 0;
-      for (const [variantId, quantity] of Object.entries(guest)) {
-        try {
-          await addToCart(variantId, quantity);
-          moved += quantity;
-        } catch (error) {
-          // A size that is gone or sold out is dropped. A network problem keeps it for next time.
-          if (!(error instanceof ApiError)) left[variantId] = quantity;
-        }
-      }
+      const { left, moved } = await moveGuestCart(guest);
       writeStored(GUEST_CART_KEY, left);
       setGuest(left);
       await queryClient.invalidateQueries({ queryKey: cartKey });

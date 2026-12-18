@@ -108,6 +108,64 @@ class TestLogin:
         assert 429 in statuses[10:]
 
 
+class TestGuessingOneAccountsPassword:
+    """The per-address limit can be dodged by changing address, so each account has its own."""
+
+    def guess(self, client, email, attempt, password="wrong-password"):
+        return client.post(
+            reverse("auth-login"),
+            {"email": email, "password": password},
+            format="json",
+            REMOTE_ADDR=f"10.0.{attempt // 250}.{attempt % 250 + 1}",
+        )
+
+    def test_too_many_wrong_passwords_lock_the_account_whatever_the_address(self, api_client):
+        user = UserFactory()
+
+        statuses = [self.guess(api_client, user.email, n).status_code for n in range(12)]
+        right = self.guess(api_client, user.email, 99, password=DEFAULT_PASSWORD)
+
+        assert statuses[:10] == [401] * 10
+        assert statuses[10:] == [429, 429]
+        assert right.status_code == 429
+        assert right.json()["error"]["code"] == "too_many_attempts"
+
+    def test_an_unknown_email_is_locked_the_same_way(self, api_client):
+        statuses = [self.guess(api_client, "nobody@example.com", n).status_code for n in range(11)]
+
+        assert statuses[-1] == 429
+
+    def test_the_lock_wears_off(self, api_client):
+        import time_machine
+
+        user = UserFactory()
+        with time_machine.travel("2026-03-01 10:00 +0530", tick=False) as clock:
+            for n in range(11):
+                self.guess(api_client, user.email, n)
+            clock.shift(16 * 60)
+
+            response = self.guess(api_client, user.email, 50, password=DEFAULT_PASSWORD)
+
+        assert response.status_code == 200
+
+    def test_signing_in_clears_earlier_mistakes(self, api_client):
+        user = UserFactory()
+        for n in range(9):
+            self.guess(api_client, user.email, n)
+        assert self.guess(api_client, user.email, 20, password=DEFAULT_PASSWORD).status_code == 200
+
+        statuses = [self.guess(api_client, user.email, 30 + n).status_code for n in range(9)]
+
+        assert statuses == [401] * 9
+
+    def test_other_accounts_are_not_affected(self, api_client):
+        locked, other = UserFactory(), UserFactory()
+        for n in range(11):
+            self.guess(api_client, locked.email, n)
+
+        assert self.guess(api_client, other.email, 60, password=DEFAULT_PASSWORD).status_code == 200
+
+
 class TestRefresh:
     def test_a_token_for_a_deleted_account_is_refused_not_a_server_error(self, mobile_client):
         user = UserFactory()

@@ -85,8 +85,10 @@ Later, not needed to start: Razorpay, Cloudinary, Firebase, Sentry, Google Play 
 - [ ] Someone answers support (email or phone) and the grievance contact.
 - [ ] A short message for shop owners on how to use the app (the website has a Seller area).
 - [ ] An uptime monitor on `/api/health/` (UptimeRobot, free).
-- [ ] The GitHub scheduled clean-up job: set `CRON_SECRET` and `API_URL` secrets (see
-      `NEEDED-FROM-YOU.md`, section 3). It also keeps the free server awake.
+- [ ] The GitHub scheduled clean-up job: set the `CRON_SECRET` and `API_URL` secrets **and** the
+      repository variable `CRON_ENABLED` = `true` (see `NEEDED-FROM-YOU.md`, section 3). Without
+      the variable it never runs. It also keeps the free server awake. GitHub turns schedules off
+      after 60 days without repository activity, so check the Actions tab now and then.
 - [ ] Test once with a second phone: customer and shop owner at the same time.
 
 ## Phase 8: Add when ready (each optional)

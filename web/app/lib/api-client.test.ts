@@ -187,4 +187,61 @@ describe("when the server is briefly unavailable", () => {
     fetchMock.mockResolvedValueOnce(json({ error: { code: "token_not_valid" } }, 401));
     expect(await client.refreshAccessToken()).toBe("rejected");
   });
+
+  it("does not treat a busy or timed-out refresh as the session being over", async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: { code: "throttled" } }, 429));
+    expect(await client.refreshAccessToken()).toBe("unavailable");
+
+    fetchMock.mockResolvedValueOnce(new Response("Request Timeout", { status: 408 }));
+    expect(await client.refreshAccessToken()).toBe("unavailable");
+  });
+});
+
+describe("two tabs of the site", () => {
+  /** A server that swaps the refresh cookie on every use and refuses the old one afterwards. */
+  function rotatingServer() {
+    const jar = { cookie: "c1" };
+    let issued = 1;
+    const valid = new Set(["c1"]);
+    return async () => {
+      const sent = jar.cookie; // the browser attaches the cookie it has when the request starts
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      if (!valid.delete(sent)) return json({ error: { code: "token_not_valid" } }, 401);
+      jar.cookie = `c${++issued}`;
+      valid.add(jar.cookie);
+      return json({ access: `a${issued}` });
+    };
+  }
+
+  /** navigator.locks as browsers have it: one holder of a name at a time, the rest wait. */
+  function locks() {
+    const queues = new Map<string, Promise<unknown>>();
+    return {
+      request: (name: string, callback: () => Promise<unknown>) => {
+        const before = queues.get(name) ?? Promise.resolve();
+        const run = before.then(callback, callback);
+        queues.set(
+          name,
+          run.catch(() => undefined),
+        );
+        return run;
+      },
+    };
+  }
+
+  it("take turns renewing the session, so neither signs the other out", async () => {
+    fetchMock.mockImplementation(rotatingServer());
+    vi.stubGlobal("navigator", { locks: locks() });
+    vi.resetModules();
+    const firstTab = await import("./api-client");
+    vi.resetModules();
+    const secondTab = await import("./api-client");
+
+    const results = await Promise.all([
+      firstTab.refreshAccessToken(),
+      secondTab.refreshAccessToken(),
+    ]);
+
+    expect(results).toEqual(["ok", "ok"]);
+  });
 });

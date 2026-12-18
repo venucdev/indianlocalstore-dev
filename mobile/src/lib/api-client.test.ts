@@ -63,6 +63,15 @@ describe("refreshAccessToken", () => {
     expect(store.clearRefreshToken).not.toHaveBeenCalled();
   });
 
+  it("keeps the token when the server is busy or the request timed out", async () => {
+    store.readRefreshToken.mockResolvedValue("fine");
+    fetchMock.mockResolvedValueOnce(reply(429)).mockResolvedValueOnce(reply(408));
+
+    expect(await refreshAccessToken()).toBe("unavailable");
+    expect(await refreshAccessToken()).toBe("unavailable");
+    expect(store.clearRefreshToken).not.toHaveBeenCalled();
+  });
+
   it("shares one request between callers, because a second would use up a spent token", async () => {
     store.readRefreshToken.mockResolvedValue("old");
     fetchMock.mockResolvedValue(reply(200, { access: "a", refresh: "r" }));

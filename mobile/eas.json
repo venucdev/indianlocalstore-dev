@@ -1,6 +1,6 @@
-﻿{
+{
   "cli": {
-    "version": "\u003e= 16.0.0",
+    "version": ">= 16.0.0",
     "appVersionSource": "remote"
   },
   "build": {
@@ -18,12 +18,22 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "ILS_RELEASE_BUILD": "1",
+        "EXPO_PUBLIC_DEMO": "",
+        "EXPO_PUBLIC_DEMO_OFFLINE": ""
       }
     },
     "production": {
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "ILS_RELEASE_BUILD": "1",
+        "EXPO_PUBLIC_DEMO": "",
+        "EXPO_PUBLIC_DEMO_OFFLINE": ""
       }
     },
     "offlinedemo": {

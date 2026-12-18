@@ -24,7 +24,7 @@ if not exist node_modules (
 )
 
 cd mobile
-call npx --yes eas-cli@latest whoami >nul 2>&1
+call npx --yes eas-cli@28.5.0 whoami >nul 2>&1
 if errorlevel 1 (
   echo You are not signed in to Expo. Run: npx eas-cli login 1>&2
   exit /b 1
@@ -33,7 +33,7 @@ cd ..
 
 call node scripts\lib\demoprofile.mjs set "%API%" || exit /b 1
 cd mobile
-call npx --yes eas-cli@latest build --platform ios --profile demo
+call npx --yes eas-cli@28.5.0 build --platform ios --profile demo
 set "RESULT=%ERRORLEVEL%"
 cd ..
 call node scripts\lib\demoprofile.mjs restore

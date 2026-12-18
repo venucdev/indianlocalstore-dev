@@ -104,7 +104,10 @@ export function refreshAccessToken(): Promise<RefreshResult> {
         if (tokens.refresh) await saveRefreshToken(tokens.refresh);
         return "ok";
       }
-      if (response.status >= 500) return "unavailable";
+      // Busy, timed out or down says nothing about the token, so keep it.
+      if (response.status >= 500 || response.status === 429 || response.status === 408) {
+        return "unavailable";
+      }
       accessToken = null;
       await clearRefreshToken();
       return "rejected";

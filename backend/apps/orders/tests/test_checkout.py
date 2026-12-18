@@ -351,6 +351,35 @@ class TestRepeatedRequests:
             != checkout(b, variant, idempotency_key=key).pk
         )
 
+    def test_without_a_key_a_database_clash_is_not_answered_with_an_older_order(self, monkeypatch):
+        from django.db import IntegrityError
+
+        user = UserFactory()
+        older = place(user, stocked_variant())
+        variant = stocked_variant()
+        put_in_cart(user, variant)
+
+        def clash(**kwargs):
+            raise IntegrityError("duplicate key")
+
+        monkeypatch.setattr(services, "_place_order", clash)
+
+        with pytest.raises(IntegrityError):
+            checkout(user, variant)
+        assert Order.objects.get(customer=user) == older
+
+    def test_checking_out_is_limited_to_a_few_tries_a_minute(self, auth_client):
+        from django.urls import reverse
+
+        client = auth_client(UserFactory())
+
+        statuses = [
+            client.post(reverse("order-checkout"), {}, format="json").status_code for _ in range(11)
+        ]
+
+        assert statuses[:10] == [400] * 10
+        assert statuses[10] == 429
+
 
 class TestAutoAccept:
     def test_a_shop_on_auto_accept_takes_the_order_at_once(self):

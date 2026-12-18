@@ -9,7 +9,6 @@
   ],
   "scripts": {
     "tokens": "npm run build-tokens --workspace @ils/shared",
-    "api-types": "npm run generate-api-types --workspace @ils/shared",
     "dev:web": "npm run dev --workspace web",
     "mock": "npm start --workspace @ils/mock-server",
     "lint": "npm run lint --workspaces --if-present",

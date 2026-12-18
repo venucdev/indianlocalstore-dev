@@ -24,8 +24,12 @@ charset-normalizer==3.5.3
 cloudinary==1.47.0
     # via -r requirements.in
 cryptography==50.0.2
-    # via djangorestframework-simplejwt
-django==5.2.19
+    # via
+    #   djangorestframework-simplejwt
+    #   http-ece
+    #   py-vapid
+    #   pywebpush
+django==5.2.20
     # via
     #   -r requirements.in
     #   django-anymail
@@ -89,6 +93,7 @@ requests==2.34.2
     # via
     #   -r requirements.in
     #   django-anymail
+    #   pywebpush
     #   razorpay
 rpds-py==2026.9.1
     # via
@@ -97,7 +102,9 @@ rpds-py==2026.9.1
 sentry-sdk==3.0.0
     # via -r requirements.in
 six==1.17.0
-    # via cloudinary
+    # via
+    #   cloudinary
+    #   pywebpush
 sqlparse==0.6.1
     # via django
 typing-extensions==4.16.0

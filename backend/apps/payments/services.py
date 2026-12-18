@@ -183,6 +183,15 @@ def start_refund(order_id, *, reason: str = "", amount: Decimal | None = None) -
 
     Does nothing if the order was never paid, or a refund is already on its way.
     """
+    refund = _record_refund(order_id, reason=reason, amount=amount)
+    if refund is not None:
+        send_refund(refund)
+    return refund
+
+
+def _record_refund(order_id, *, reason: str, amount: Decimal | None) -> Refund | None:
+    """Save a refund as waiting to be sent. Razorpay is asked separately, outside any transaction,
+    so no locks are held while it answers and the record survives whatever happens after."""
     with transaction.atomic():
         order = (
             Order.objects.select_for_update(of=("self",))
@@ -211,7 +220,6 @@ def start_refund(order_id, *, reason: str = "", amount: Decimal | None = None) -
             body=body,
             data={"order_id": str(order.id), "route": f"/orders/{order.id}"},
         )
-    send_refund(refund)
     return refund
 
 
@@ -273,12 +281,31 @@ def finish_refund(*, razorpay_refund_id: str, razorpay_payment_id: str = "") -> 
 
 
 def fail_refund(*, razorpay_refund_id: str) -> None:
-    updated = Refund.objects.filter(
-        razorpay_refund_id=razorpay_refund_id, status=Refund.Status.PENDING
-    ).update(status=Refund.Status.FAILED, updated_at=timezone.now())
-    if updated:
-        # Needs a person: the admin lists failed refunds.
-        logger.error("Razorpay refund %s failed. It needs attention.", razorpay_refund_id)
+    with transaction.atomic():
+        refund = (
+            Refund.objects.select_for_update(of=("self",))
+            .select_related("payment")
+            .filter(razorpay_refund_id=razorpay_refund_id, status=Refund.Status.PENDING)
+            .first()
+        )
+        if refund is None:
+            return
+        refund.status = Refund.Status.FAILED
+        refund.save(update_fields=["status", "updated_at"])
+        # The money never left, so the order goes back to what was really paid and refunded. That
+        # lets the refund be started again (by the admin, or a new request from the customer).
+        refunds = refund.payment.refunds
+        if refunds.filter(status=Refund.Status.PENDING).exists():
+            payment_status = Order.PaymentStatus.REFUND_PENDING
+        elif refunds.filter(status=Refund.Status.PROCESSED).exists():
+            payment_status = Order.PaymentStatus.PARTIALLY_REFUNDED
+        else:
+            payment_status = Order.PaymentStatus.PAID
+        Order.objects.filter(pk=refund.payment.order_id).update(
+            payment_status=payment_status, updated_at=timezone.now()
+        )
+    # Needs a person: the admin lists failed refunds.
+    logger.error("Razorpay refund %s failed. It needs attention.", razorpay_refund_id)
 
 
 def retry_unsent_refunds(*, now=None) -> int:
@@ -380,22 +407,27 @@ def _tell_customer(request: RefundRequest, title: str, body: str) -> None:
     )
 
 
-@transaction.atomic
 def approve_refund_request(
     request: RefundRequest, *, amount: Decimal | None = None, note: str = ""
 ) -> RefundRequest:
     """Say yes, and send the money: all that is left, or `amount` of it."""
-    request = RefundRequest.objects.select_for_update().get(pk=request.pk)
-    if request.status != RefundRequest.Status.OPEN:
-        raise RefundRequestClosed()
-    refund = start_refund(request.order_id, reason=f"Requested: {request.reason}", amount=amount)
-    if refund is None:
-        raise RefundRequestNotAllowed("There is no payment left to refund for this order.")
-    request.status = RefundRequest.Status.APPROVED
-    request.amount = refund.amount
-    request.admin_note = note[:300]
-    request.resolved_at = timezone.now()
-    request.save()
+    with transaction.atomic():
+        request = RefundRequest.objects.select_for_update().get(pk=request.pk)
+        if request.status != RefundRequest.Status.OPEN:
+            raise RefundRequestClosed()
+        refund = _record_refund(
+            request.order_id, reason=f"Requested: {request.reason}", amount=amount
+        )
+        if refund is None:
+            raise RefundRequestNotAllowed("There is no payment left to refund for this order.")
+        request.status = RefundRequest.Status.APPROVED
+        request.amount = refund.amount
+        request.admin_note = note[:300]
+        request.resolved_at = timezone.now()
+        request.save()
+    # Only once the approval and the refund are saved, including when a caller (the admin screen)
+    # wraps this in its own transaction. If Razorpay can't be reached, the cron job sends it later.
+    transaction.on_commit(lambda: send_refund(refund))
     return request
 
 
@@ -420,14 +452,24 @@ def decline_refund_request(request: RefundRequest, *, note: str) -> RefundReques
 
 
 def handle_webhook(*, event_id: str, event: dict) -> str:
-    """Act on one event from Razorpay. Returns what was done, mostly for the logs and tests."""
-    if event_id:
-        try:
-            with transaction.atomic():
-                WebhookEvent.objects.create(event_id=event_id, event_type=event.get("event", ""))
-        except IntegrityError:
-            return "duplicate"
+    """Act on one event from Razorpay. Returns what was done, mostly for the logs and tests.
 
+    The event is recorded in the same transaction that acts on it, so if acting on it fails the
+    record goes too, and Razorpay's resend is handled instead of being taken for a duplicate.
+    """
+    with transaction.atomic():
+        if event_id:
+            try:
+                with transaction.atomic():
+                    WebhookEvent.objects.create(
+                        event_id=event_id, event_type=event.get("event", "")
+                    )
+            except IntegrityError:
+                return "duplicate"
+        return _act_on_webhook(event)
+
+
+def _act_on_webhook(event: dict) -> str:
     kind = event.get("event", "")
     entities = event.get("payload", {})
     payment_entity = entities.get("payment", {}).get("entity", {})

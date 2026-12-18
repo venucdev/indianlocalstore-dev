@@ -101,6 +101,33 @@ class TestDeletingAnAccount:
         assert WishlistItem.objects.filter(user=user).count() == 0
         assert StockAlert.objects.filter(user=user).count() == 0
 
+    def test_forgets_the_browsers_it_alerted(self, auth_client):
+        from apps.notifications.models import WebPushSubscription
+
+        user = UserFactory()
+        WebPushSubscription.objects.create(
+            user=user, endpoint="https://fcm.googleapis.com/fcm/send/x", p256dh="k", auth="a"
+        )
+
+        assert delete(auth_client(user)).status_code == 204
+
+        assert WebPushSubscription.objects.filter(user=user).count() == 0
+
+    def test_removes_the_chats_and_what_was_written_in_them(self, auth_client):
+        from apps.chat.models import Conversation, Message
+        from apps.shops.tests.factories import ShopFactory
+
+        user = UserFactory()
+        shop = ShopFactory()
+        chat = Conversation.objects.create(customer=user, shop=shop)
+        Message.objects.create(conversation=chat, sender=user, body="My flat is 4B, call 98123")
+        Message.objects.create(conversation=chat, sender=shop.owner, body="On our way")
+
+        assert delete(auth_client(user)).status_code == 204
+
+        assert Conversation.objects.filter(customer=user).count() == 0
+        assert Message.objects.filter(conversation__shop=shop).count() == 0
+
     def test_the_account_can_no_longer_sign_in(self, auth_client, api_client):
         user = UserFactory(email="gone@example.com")
         delete(auth_client(user))

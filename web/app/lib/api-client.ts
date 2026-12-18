@@ -89,21 +89,45 @@ export type RefreshResult = "ok" | "rejected" | "unavailable";
 export function refreshAccessToken(): Promise<RefreshResult> {
   refreshInFlight ??= (async (): Promise<RefreshResult> => {
     try {
-      const response = await send("/auth/refresh/", { method: "POST", body: {}, auth: false });
-      if (response.ok) {
-        accessToken = (await response.json()).access;
-        return "ok";
-      }
-      if (response.status >= 500) return "unavailable";
-      accessToken = null;
-      return "rejected";
-    } catch {
-      return "unavailable";
+      return await oneTabAtATime(refreshOnce);
     } finally {
       refreshInFlight = null;
     }
   })();
   return refreshInFlight;
+}
+
+async function refreshOnce(): Promise<RefreshResult> {
+  try {
+    const response = await send("/auth/refresh/", { method: "POST", body: {}, auth: false });
+    if (response.ok) {
+      accessToken = (await response.json()).access;
+      return "ok";
+    }
+    // Busy, timed out or down says nothing about the session, so keep it.
+    if (response.status >= 500 || response.status === 429 || response.status === 408) {
+      return "unavailable";
+    }
+    accessToken = null;
+    return "rejected";
+  } catch {
+    return "unavailable";
+  }
+}
+
+/**
+ * Every tab shares the one refresh cookie. If two tabs renewed at once, both would send the same
+ * cookie, the server would accept the first and refuse the second as already used, and that tab
+ * would sign out. A browser-wide lock makes them take turns: the second then sends the new cookie.
+ */
+async function oneTabAtATime<T>(task: () => Promise<T>): Promise<T> {
+  const locks = (globalThis.navigator as Navigator | undefined)?.locks;
+  if (!locks) return task();
+  let result!: T;
+  await locks.request("ils-session-refresh", async () => {
+    result = await task();
+  });
+  return result;
 }
 
 export async function api<T = void>(path: string, options: RequestOptions = {}): Promise<T> {

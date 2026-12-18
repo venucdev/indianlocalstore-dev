@@ -46,7 +46,10 @@ cryptography==50.0.2
     # via
     #   -c requirements.txt
     #   djangorestframework-simplejwt
-django==5.2.19
+    #   http-ece
+    #   py-vapid
+    #   pywebpush
+django==5.2.20
     # via
     #   -c requirements.txt
     #   -r requirements.in
@@ -94,6 +97,10 @@ gunicorn==27.0.1
     # via
     #   -c requirements.txt
     #   -r requirements.in
+http-ece==1.2.1
+    # via
+    #   -c requirements.txt
+    #   pywebpush
 idna==3.20
     # via
     #   -c requirements.txt
@@ -132,6 +139,10 @@ psycopg-binary==3.3.9
     # via
     #   -c requirements.txt
     #   psycopg
+py-vapid==1.9.6
+    # via
+    #   -c requirements.txt
+    #   pywebpush
 pycparser==3.12
     # via
     #   -c requirements.txt
@@ -155,6 +166,10 @@ pytest-cov==7.1.0
     # via -r requirements-dev.in
 pytest-django==4.14.0
     # via -r requirements-dev.in
+pywebpush==1.14.1
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
 pyyaml==6.0.4
     # via
     #   -c requirements.txt
@@ -174,6 +189,7 @@ requests==2.34.2
     #   -c requirements.txt
     #   -r requirements.in
     #   django-anymail
+    #   pywebpush
     #   razorpay
     #   responses
 responses==0.26.3
@@ -193,6 +209,7 @@ six==1.17.0
     # via
     #   -c requirements.txt
     #   cloudinary
+    #   pywebpush
 sqlparse==0.6.1
     # via
     #   -c requirements.txt

@@ -35,6 +35,7 @@ import { useOnlinePayments, usePayForOrder } from "~/features/payments/queries";
 import { useShop } from "~/features/shops/queries";
 import { ApiError } from "~/lib/api-client";
 import { newId } from "~/lib/id";
+import { useChoiceFromParam } from "~/lib/use-choice-from-param";
 import { radius, space } from "~/theme/spacing";
 
 export default function Checkout() {
@@ -65,7 +66,7 @@ function CheckoutPage({ shop }: { shop: ShopView }) {
   );
   const addresses = useAddresses();
   // Coming back from the address form, ?address= names the one that was just added or edited.
-  const [chosenId, setChosenId] = useState<string | undefined>(addressParam);
+  const [chosenId, setChosenId] = useChoiceFromParam(addressParam);
   const [note, setNote] = useState("");
   const [couponText, setCouponText] = useState("");
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);

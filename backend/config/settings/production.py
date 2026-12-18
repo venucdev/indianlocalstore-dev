@@ -1,9 +1,11 @@
 import logging
 
 import sentry_sdk
+from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
 from .base import env
+from .checks import production_problems
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = False
@@ -22,6 +24,14 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 X_FRAME_OPTIONS = "DENY"
+
+# The API's schema and its docs page describe every endpoint. On the live server only staff, signed
+# in to the admin, can see them.
+API_DOCS_PUBLIC = env.bool("API_DOCS_PUBLIC", default=False)
+
+_problems = production_problems(globals())
+if _problems:
+    raise ImproperlyConfigured("This server can't start: " + " ".join(_problems))
 
 EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
 ANYMAIL = {"BREVO_API_KEY": env("BREVO_API_KEY")}

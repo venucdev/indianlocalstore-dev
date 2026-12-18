@@ -1,7 +1,26 @@
+from urllib.parse import urlsplit
+
 from rest_framework import serializers
 
 from .models import DeviceToken, Notification
 from .services import EXPO_TOKEN
+
+# The push services the big browsers use (Chrome and most others, Firefox, Edge, Safari). Only
+# these are accepted, so a made-up address can't make the server post somewhere else.
+PUSH_SERVICE_DOMAINS = (
+    "fcm.googleapis.com",
+    "push.services.mozilla.com",
+    "notify.windows.com",
+    "push.apple.com",
+)
+
+
+def is_push_service(url: str) -> bool:
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower()
+    return parts.scheme == "https" and any(
+        host == domain or host.endswith(f".{domain}") for domain in PUSH_SERVICE_DOMAINS
+    )
 
 
 class NotificationSerializer(serializers.ModelSerializer):
@@ -35,8 +54,7 @@ class BrowserSubscriptionSerializer(serializers.Serializer):
     keys = BrowserKeysSerializer()
 
     def validate_endpoint(self, value):
-        # Push services are always https; refusing anything else stops us posting to odd places.
-        if not value.startswith("https://"):
+        if not is_push_service(value):
             raise serializers.ValidationError("This isn't a browser push address.")
         return value
 

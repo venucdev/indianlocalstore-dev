@@ -3,6 +3,7 @@
 Days are Indian days. A sale at 11:50 pm belongs to that evening, not to the next UTC day.
 """
 
+from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
@@ -83,11 +84,31 @@ def low_stock(shop, *, limit: int = LOW_STOCK_LIMIT) -> list[dict]:
     ][:limit]
 
 
+def _refunded_by_order(orders: list[Order]) -> defaultdict:
+    """How much of each order has been, or is being, sent back to the customer."""
+    # Imported here: the payments app builds on orders, not the other way round.
+    from apps.payments.models import Refund
+
+    totals: defaultdict = defaultdict(lambda: ZERO)
+    rows = (
+        Refund.objects.filter(
+            payment__order__in=orders,
+            status__in=[Refund.Status.PENDING, Refund.Status.PROCESSED],
+        )
+        .values("payment__order_id")
+        .annotate(total=Sum("amount"))
+    )
+    for row in rows:
+        totals[row["payment__order_id"]] = row["total"]
+    return totals
+
+
 def financials(shop, date_from: date, date_to: date) -> dict:
     """What was earned from orders delivered between the two days, both included.
 
-    Only delivered orders count as earned. Refunds are not live yet (payment is cash only), so the
-    refunds figure is zero until they are.
+    Only delivered orders count as earned. Money sent back to the customer afterwards (a refund
+    on its way or done, not one that failed) comes off what the order earned, as in the payout
+    ledger.
     """
     start, _ = day_bounds(date_from)
     _, end = day_bounds(date_to)
@@ -96,6 +117,7 @@ def financials(shop, date_from: date, date_to: date) -> dict:
             shop=shop, status=Status.DELIVERED, delivered_at__gte=start, delivered_at__lt=end
         ).order_by("-delivered_at", "-id")
     )
+    refunded = _refunded_by_order(delivered)
 
     days: dict[date, dict] = {}
     day = date_from
@@ -108,11 +130,11 @@ def financials(shop, date_from: date, date_to: date) -> dict:
         row["orders"] += 1
         row["gross"] += order.total_amount
         row["commission"] += order.commission_amount
-        row["net"] += order.total_amount - order.commission_amount
+        row["net"] += order.total_amount - order.commission_amount - refunded[order.id]
 
     gross = sum((order.total_amount for order in delivered), ZERO)
     commission = sum((order.commission_amount for order in delivered), ZERO)
-    refunds = ZERO
+    refunds = sum(refunded.values(), ZERO)
 
     return {
         "from": date_from,
@@ -130,7 +152,7 @@ def financials(shop, date_from: date, date_to: date) -> dict:
                 "delivered_at": order.delivered_at,
                 "total": order.total_amount,
                 "commission": order.commission_amount,
-                "net": order.total_amount - order.commission_amount,
+                "net": order.total_amount - order.commission_amount - refunded[order.id],
             }
             for order in delivered
         ],

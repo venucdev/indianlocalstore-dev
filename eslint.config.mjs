@@ -14,7 +14,6 @@ export default tseslint.config(
       "backend/**",
       "scripts/**",
       "**/*.config.{js,ts,cjs,mjs}",
-      "packages/shared/src/generated/**",
       "packages/shared/src/tokens.generated.*",
     ],
   },

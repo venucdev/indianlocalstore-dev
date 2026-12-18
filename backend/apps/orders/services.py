@@ -284,7 +284,10 @@ def place_order(
                 idempotency_key=idempotency_key,
             )
     except IntegrityError:
-        # Two taps of the same button raced; the other one won, so hand back its order.
+        # Two taps of the same button raced; the other one won, so hand back its order. Without a
+        # key there is no way to tell which order was meant, so the error stands.
+        if not idempotency_key:
+            raise
         existing = Order.objects.filter(customer=customer, idempotency_key=idempotency_key).first()
         if existing is None:
             raise
@@ -327,6 +330,9 @@ def _place_order(
     if fulfillment_type == Order.Fulfillment.DELIVERY:
         address = _check_delivery_address(customer, shop, address_id)
 
+    # One checkout at a time per cart: a second one sent at the same moment waits here, then
+    # finds the items already gone instead of ordering (and taking stock for) them twice.
+    Cart.objects.select_for_update().filter(user=customer).first()
     items = list(
         CartItem.objects.filter(cart__user=customer, variant__product__shop=shop).order_by(
             "created_at"

@@ -3,12 +3,15 @@ name: Housekeeping
 # Calls the API every 15 minutes: cancels orders no shop answered, clears old codes and read
 # notifications, and keeps the free-tier server and database awake.
 # Needs two repository secrets: API_URL (https://<your-api-host>, no trailing slash) and CRON_SECRET
-# (the same value as CRON_SECRET on the server). Until both are set the job skips itself.
+# (the same value as CRON_SECRET on the server), and the repository variable CRON_ENABLED=true
+# (see below). Without the variable the job never runs; with it but no secrets it skips itself.
 
 on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+
+permissions: {}
 
 jobs:
   run:

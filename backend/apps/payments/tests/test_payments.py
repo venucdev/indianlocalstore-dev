@@ -364,6 +364,26 @@ class TestWebhook:
         assert WebhookEvent.objects.count() == 1
         assert Notification.objects.filter(user=shop.owner, kind="order_placed").count() == 1
 
+    def test_an_event_that_fails_while_being_handled_is_handled_when_razorpay_resends_it(
+        self, rzp, monkeypatch
+    ):
+        order = online_order()
+        real_confirm = services.confirm_payment
+
+        def database_blip(**kwargs):
+            raise RuntimeError("connection lost")
+
+        monkeypatch.setattr(services, "confirm_payment", database_blip)
+        with pytest.raises(RuntimeError):
+            services.handle_webhook(event_id="evt_retry", event=captured(order))
+
+        monkeypatch.setattr(services, "confirm_payment", real_confirm)
+        outcome = services.handle_webhook(event_id="evt_retry", event=captured(order))
+
+        assert outcome == "payment_confirmed"
+        order.refresh_from_db()
+        assert order.payment_status == "paid"
+
     def test_order_paid_also_confirms(self, rzp, api_client):
         order = online_order()
         event = {
@@ -576,6 +596,28 @@ class TestRefunds:
 
         assert Refund.objects.get().status == "failed"
         assert "needs attention" in caplog.text
+
+    def test_after_a_refund_fails_the_money_can_be_sent_again(
+        self, rzp, api_client, django_capture_on_commit_callbacks
+    ):
+        allow_refunds(rzp)
+        order = online_order()
+        with django_capture_on_commit_callbacks(execute=True):
+            pay(order)
+            order_services.transition_order(
+                order, Status.REJECTED, actor=Actor.SELLER, reason="Out of stock"
+            )
+        event = {
+            "event": "refund.failed",
+            "payload": {"refund": {"entity": {"id": "rfnd_T1", "payment_id": "pay_T1"}}},
+        }
+
+        webhook(api_client, event)
+        order.refresh_from_db()
+        again = services.start_refund(order.pk, reason="Trying again")
+
+        assert order.payment_status == "paid"
+        assert again is not None and again.amount == order.total_amount
 
     def test_when_razorpay_is_down_the_refund_waits_and_is_retried(
         self, rzp, django_capture_on_commit_callbacks

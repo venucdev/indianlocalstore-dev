@@ -199,10 +199,19 @@ Set these on **Render** (production). The same names go in `backend/.env` for lo
 | `PLATFORM_COMMISSION_PERCENT`             | e.g. `5.00` (decision 6.3)                                                | you                                                                           | no      |
 
 On **GitHub** → Settings → Secrets and variables → Actions (for the 15-minute cleanup job in
-`.github/workflows/cron.yml`): `CRON_SECRET` (the same value as on Render) and `API_URL` (the
-Render address, for example `https://ils-api.onrender.com`, with no slash at the end). Until both
-exist the job skips itself. This job is what cancels orders no shop answered, cancels unpaid online
-orders, re-sends stuck refunds, and keeps the free server and database awake.
+`.github/workflows/cron.yml`), three things:
+
+- Secret `CRON_SECRET`: the same value as on Render.
+- Secret `API_URL`: the Render address, for example `https://ils-api.onrender.com`, with no slash
+  at the end.
+- Variable (the **Variables** tab, not Secrets) `CRON_ENABLED` set to `true`. **Without it the job
+  never runs at all**, even with both secrets set.
+
+This job is what cancels orders no shop answered, cancels unpaid online orders, re-sends stuck
+refunds, and keeps the free server and database awake. Two things to know about GitHub's schedules:
+they often run some minutes late, and GitHub switches a scheduled workflow off after 60 days with no
+activity in the repository (it emails you; turn it back on under Actions). For anything you can't
+afford to miss, point an outside scheduler (for example cron-job.org) at the same endpoint as well.
 
 On **Vercel**: `VITE_SENTRY_DSN`. (The Razorpay _public_ key does not need to be set here: the API
 sends it along with each payment. Only the **secret** stays on Render.)

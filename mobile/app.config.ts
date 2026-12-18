@@ -1,5 +1,13 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
+import { releaseBuildProblems } from "./build-guard";
+
+// Refuse to make a release build that would ship pointing at the emulator or as a demo app.
+const PROBLEMS = releaseBuildProblems(process.env);
+if (PROBLEMS.length > 0) {
+  throw new Error(`This build can't go out yet:\n- ${PROBLEMS.join("\n- ")}`);
+}
+
 // Brand colour the palette is built from; keep it in step with packages/shared/tokens.
 const SEED = "#0F7B5F";
 // Two kinds of demo build install beside the real app, each with its own name and app id, and open

@@ -26,6 +26,11 @@ services:
       - type: rewrite
         source: /api/*
         destination: https://ils-api.onrender.com/api/*
+      # A missing build file (a tab left open across a deploy asks for an old one) must be a 404,
+      # not the app's page served as a script. Files that exist are served before any rule.
+      - type: rewrite
+        source: /assets/*
+        destination: /assets/*
       # Every other address is a page of the one-page app.
       - type: rewrite
         source: /*
@@ -47,6 +52,9 @@ services:
       - path: /*
         name: X-Frame-Options
         value: DENY
+      - path: /*
+        name: Permissions-Policy
+        value: geolocation=(self), camera=(), microphone=()
   - type: web
     name: ils-api
     runtime: python
@@ -76,7 +84,9 @@ services:
       # Supabase: the transaction pooler address (port 6543) ending in ?sslmode=require
       - key: DATABASE_URL
         sync: false
-      # One proxy from Vercel's rewrite and one from Render.
+      # One proxy from the website's /api rewrite (ils-web, or Vercel) and one from Render. Calls
+      # straight to ils-api.onrender.com pass only Render's, so the address DRF reads there can be
+      # forged: per-address limits are a speed bump, and sign-in also locks per email.
       - key: NUM_PROXIES
         value: "2"
       - key: PLATFORM_COMMISSION_PERCENT

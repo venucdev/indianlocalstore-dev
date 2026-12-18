@@ -7,10 +7,12 @@ from rest_framework import serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from apps.core.pagination import DefaultPagination
 from apps.core.permissions import IsSeller
+from apps.core.throttles import CheckoutRateThrottle
 from apps.payments import services as payments
 from apps.shops.selectors import get_owned_shop
 
@@ -111,6 +113,7 @@ def _idempotency_key(request):
 
 class CheckoutView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [UserRateThrottle, CheckoutRateThrottle]
 
     @extend_schema(
         request=CheckoutSerializer,

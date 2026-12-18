@@ -151,6 +151,10 @@ def forget_device(user: User, *, token: str) -> None:
 
 # --- Browsers ------------------------------------------------------------------------------------
 
+# Enough for someone's phone, laptop and work computer. Each alert goes to every one of them, so
+# the number is kept small; a new browser past it takes the place of the one unused longest.
+MAX_BROWSERS_PER_PERSON = 10
+
 
 def register_browser(
     user: User, *, endpoint: str, p256dh: str, auth: str, user_agent: str = ""
@@ -166,6 +170,12 @@ def register_browser(
             "user_agent": user_agent[:200],
         },
     )
+    keep = WebPushSubscription.objects.filter(user=user).order_by("-updated_at")[
+        :MAX_BROWSERS_PER_PERSON
+    ]
+    WebPushSubscription.objects.filter(user=user).exclude(
+        pk__in=list(keep.values_list("pk", flat=True))
+    ).delete()
     return subscription
 
 

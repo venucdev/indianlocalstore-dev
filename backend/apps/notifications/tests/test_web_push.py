@@ -10,7 +10,7 @@ from apps.users.tests.factories import UserFactory
 
 pytestmark = pytest.mark.django_db
 
-ENDPOINT = "https://push.example.com/send/abc123"
+ENDPOINT = "https://fcm.googleapis.com/fcm/send/abc123"
 SUBSCRIPTION = {"endpoint": ENDPOINT, "keys": {"p256dh": "BPublicKey", "auth": "authsecret"}}
 
 
@@ -70,6 +70,58 @@ class TestSwitchingAlertsOn:
         )
 
         assert response.status_code == 400
+
+    @pytest.mark.parametrize(
+        "endpoint",
+        [
+            "https://evil.example/x",
+            "https://10.0.0.5/internal",
+            "https://fcm.googleapis.com.evil.example/x",
+            "https://notfcm.googleapis.com/x",
+        ],
+    )
+    def test_only_real_browser_push_services_are_accepted(
+        self, auth_client, browser_push_on, endpoint
+    ):
+        response = auth_client(UserFactory()).post(
+            reverse("web-push"), {**SUBSCRIPTION, "endpoint": endpoint}, format="json"
+        )
+
+        assert response.status_code == 400
+        assert WebPushSubscription.objects.count() == 0
+
+    @pytest.mark.parametrize(
+        "endpoint",
+        [
+            "https://fcm.googleapis.com/fcm/send/a",
+            "https://updates.push.services.mozilla.com/wpush/v2/b",
+            "https://wns2-par02p.notify.windows.com/w/?token=c",
+            "https://web.push.apple.com/d",
+        ],
+    )
+    def test_the_big_browsers_push_services_are_accepted(
+        self, auth_client, browser_push_on, endpoint
+    ):
+        response = auth_client(UserFactory()).post(
+            reverse("web-push"), {**SUBSCRIPTION, "endpoint": endpoint}, format="json"
+        )
+
+        assert response.status_code == 201
+
+    def test_a_person_keeps_a_few_browsers_and_the_oldest_makes_way(
+        self, auth_client, browser_push_on
+    ):
+        user = UserFactory()
+        client = auth_client(user)
+        limit = services.MAX_BROWSERS_PER_PERSON
+        for number in range(limit + 1):
+            endpoint = f"https://fcm.googleapis.com/fcm/send/{number}"
+            client.post(reverse("web-push"), {**SUBSCRIPTION, "endpoint": endpoint}, format="json")
+
+        kept = set(WebPushSubscription.objects.filter(user=user).values_list("endpoint", flat=True))
+        assert len(kept) == limit
+        assert "https://fcm.googleapis.com/fcm/send/0" not in kept
+        assert f"https://fcm.googleapis.com/fcm/send/{limit}" in kept
 
     def test_it_is_not_offered_when_the_server_has_no_keys(self, auth_client):
         response = auth_client(UserFactory()).post(reverse("web-push"), SUBSCRIPTION, format="json")

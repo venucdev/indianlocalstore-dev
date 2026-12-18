@@ -20,6 +20,7 @@ import {
 import type { AuthResponse, RegisterInput, User } from "~/features/auth/types";
 import { forgetDevice } from "~/features/notifications/push";
 import {
+  ApiError,
   onSessionLost,
   refreshAccessToken,
   setAccessToken,
@@ -30,8 +31,17 @@ import { clearRefreshToken, readRefreshToken, saveRefreshToken } from "./token-s
 
 export type AuthStatus = "loading" | "authenticated" | "anonymous";
 
-// A sleeping free-tier server is slow to answer; retry instead of signing the person out.
+// A sleeping free-tier server is slow to answer; retry instead of signing the person out. After the
+// last delay, keep retrying at that pace until the server answers.
 const RESTORE_RETRY_DELAYS_MS = [1500, 4000, 8000];
+
+const restoreRetryDelay = (attempt: number) =>
+  RESTORE_RETRY_DELAYS_MS[Math.min(attempt, RESTORE_RETRY_DELAYS_MS.length) - 1];
+
+/** No connection, a server that is down or busy: none of it says the session is over. */
+const couldNotReachServer = (error: unknown) =>
+  error instanceof ApiError &&
+  (error.status === 0 || error.status >= 500 || error.status === 429 || error.status === 408);
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -75,26 +85,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     onSessionLost(() => void signOutLocally());
 
+    // Keep trying for as long as the server can't be reached: a phone on a train or in a dead zone
+    // must not lose its session. Only a server that refuses the session signs the person out.
     (async () => {
-      let result: RefreshResult = await refreshAccessToken();
-      for (const delay of RESTORE_RETRY_DELAYS_MS) {
-        if (result !== "unavailable" || cancelled) break;
-        await wait(delay);
-        result = await refreshAccessToken();
-      }
-      if (cancelled) return;
-      if (result !== "ok") {
-        await signOutLocally();
-        return;
-      }
-      try {
-        const me = await fetchMe();
-        if (!cancelled) {
-          setUser(me);
-          setStatus("authenticated");
+      for (let attempt = 0; !cancelled; attempt += 1) {
+        if (attempt > 0) await wait(restoreRetryDelay(attempt));
+        if (cancelled) return;
+
+        const result: RefreshResult = await refreshAccessToken();
+        if (cancelled) return;
+        if (result === "unavailable") continue;
+        if (result !== "ok") {
+          await signOutLocally();
+          return;
         }
-      } catch {
-        if (!cancelled) await signOutLocally();
+        try {
+          const me = await fetchMe();
+          if (!cancelled) {
+            setUser(me);
+            setStatus("authenticated");
+          }
+          return;
+        } catch (error) {
+          if (couldNotReachServer(error)) continue;
+          if (!cancelled) await signOutLocally();
+          return;
+        }
       }
     })();
 

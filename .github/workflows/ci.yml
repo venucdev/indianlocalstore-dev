@@ -9,6 +9,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The jobs only read the code. Nothing here may push, comment or publish.
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -29,6 +33,46 @@ jobs:
       - run: ruff format --check .
       - run: python manage.py makemigrations --check --dry-run
       - run: pytest -q
+      # Known security holes in the pinned packages. requirements.txt lists every package pinned
+      # (pip-compile), so auditing the file as written covers them all.
+      - name: Audit Python packages
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt --no-deps --disable-pip
+
+  # The same tests on PostgreSQL, the database the live server uses. SQLite has no row locks, so
+  # only here do select_for_update and the race tests (marked postgres) really run.
+  backend-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ils
+          POSTGRES_PASSWORD: ils
+          POSTGRES_DB: ils
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ils"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      SECRET_KEY: ci-only-not-a-secret
+      DATABASE_URL: postgres://ils:ils@localhost:5432/ils
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q --ds=config.settings.ci_postgres
 
   frontend:
     runs-on: ubuntu-latest
@@ -39,6 +83,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Known critical security holes in what ships (development tools are left out).
+      - run: npm audit --omit=dev --audit-level=critical
       - run: npm run format:check
       - run: npm run lint
       # Expo writes its typed-route file only while the dev server starts, and it isn't committed.

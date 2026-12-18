@@ -154,6 +154,9 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="IndianLocalStore <no-rep
 WEB_APP_URL = env("WEB_APP_URL", default="http://localhost:5173")
 # Lets POST /auth/demo/ sign in as the demo accounts. Only ever on for a demo server.
 DEMO_MODE = env.bool("DEMO_MODE", default=False)
+# Whether anyone may read the API's schema and docs page (/api/schema/, /api/docs/). Production
+# limits them to staff.
+API_DOCS_PUBLIC = env.bool("API_DOCS_PUBLIC", default=True)
 PLATFORM_COMMISSION_PERCENT = Decimal(env("PLATFORM_COMMISSION_PERCENT", default="5.00"))
 
 # Online payments. Without the key id and secret, online checkout is off and cash still works.
